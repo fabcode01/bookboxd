@@ -1,0 +1,74 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // Perfil público; só o próprio dono edita
+    match /users/{uid} {
+      allow read: if true;
+      allow create, update, delete: if isSignedIn() && request.auth.uid == uid;
+
+      // Quem o usuário segue (só o próprio dono adiciona/remove)
+      match /following/{targetUid} {
+        allow read: if isSignedIn();
+        allow write: if isSignedIn() && request.auth.uid == uid;
+      }
+
+      // Quem segue o usuário (qualquer autenticado se adiciona/remove como seguidor)
+      match /followers/{followerUid} {
+        allow read: if isSignedIn();
+        allow create, update, delete: if isSignedIn() && request.auth.uid == followerUid;
+      }
+    }
+
+    // Cache compartilhado de livros
+    match /books/{bookId} {
+      allow read: if true;
+      allow create, update: if isSignedIn();
+      allow delete: if false;
+    }
+
+    // Estante rápida do usuário (ID: "{uid}_{bookId}")
+    match /userBooks/{docId} {
+      allow list: if isSignedIn() && resource.data.uid == request.auth.uid;
+      allow get: if isSignedIn()
+        && (resource == null || resource.data.uid == request.auth.uid);
+      allow create, update: if isSignedIn()
+        && docId.matches('^' + request.auth.uid + '_.*')
+        && request.resource.data.uid == request.auth.uid;
+      allow delete: if isSignedIn() && resource.data.uid == request.auth.uid;
+    }
+
+    // Diário de leitura, resenhas e comentários
+    match /logs/{logId} {
+      allow read: if resource.data.visibility == 'public'
+        || (isSignedIn() && resource.data.uid == request.auth.uid);
+      allow create: if isSignedIn() && request.resource.data.uid == request.auth.uid;
+      allow update, delete: if isSignedIn() && resource.data.uid == request.auth.uid;
+
+      match /comments/{commentId} {
+        allow read: if isSignedIn();
+        allow create: if isSignedIn() && request.resource.data.uid == request.auth.uid;
+        allow update, delete: if isSignedIn() && resource.data.uid == request.auth.uid;
+      }
+    }
+
+    // Listas personalizadas e itens
+    match /lists/{listId} {
+      allow read: if resource.data.isPublic == true
+        || (isSignedIn() && resource.data.ownerUid == request.auth.uid);
+      allow create: if isSignedIn() && request.resource.data.ownerUid == request.auth.uid;
+      allow update, delete: if isSignedIn() && resource.data.ownerUid == request.auth.uid;
+
+      match /items/{bookId} {
+        allow read: if get(/databases/$(database)/documents/lists/$(listId)).data.isPublic == true
+          || (isSignedIn() && get(/databases/$(database)/documents/lists/$(listId)).data.ownerUid == request.auth.uid);
+        allow write: if isSignedIn()
+          && get(/databases/$(database)/documents/lists/$(listId)).data.ownerUid == request.auth.uid;
+      }
+    }
+  }
+}

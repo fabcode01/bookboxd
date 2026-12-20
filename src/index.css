@@ -1,0 +1,115 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-serif: "Lora", ui-serif, Georgia, Cambria, "Times New Roman", serif;
+
+  --color-canvas: #0e1116;
+  --color-surface: #151a22;
+  --color-surface-elevated: #1c222d;
+  --color-surface-hover: #222938;
+  --color-border-subtle: #262e3d;
+  --color-border-strong: #344054;
+  --color-text-primary: #eef2f6;
+  --color-text-secondary: #9aa5b5;
+  --color-text-muted: #697586;
+
+  --color-accent: #10e072;
+  --color-accent-hover: #2cf088;
+  --color-accent-soft: #10e0721a;
+  --color-star: #f5b942;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    background-color: var(--color-canvas);
+    color: var(--color-text-primary);
+    font-family: var(--font-sans);
+  }
+
+  body {
+    min-height: 100vh;
+    background:
+      radial-gradient(ellipse 80% 45% at 50% -10%, rgba(16, 224, 114, 0.08), transparent 65%),
+      var(--color-canvas);
+  }
+
+  /* Scrollbar discreta para dark mode */
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #0e1116;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #273040;
+    border-radius: 999px;
+    border: 2px solid #0e1116;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #37445a;
+  }
+}
+
+/* Sutil efeito de brilho de capa estilo Letterboxd */
+.book-cover-frame {
+  position: relative;
+  overflow: hidden;
+  border-radius: 0.5rem;
+  box-shadow:
+    0 1px 0 0 rgba(255, 255, 255, 0.06) inset,
+    0 10px 24px -10px rgba(0, 0, 0, 0.65);
+  transition:
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 180ms ease,
+    border-color 180ms ease;
+}
+
+.group:hover .book-cover-frame,
+.book-cover-frame:focus-visible {
+  transform: translateY(-3px);
+  box-shadow:
+    0 0 0 2px #10e072,
+    0 18px 32px -12px rgba(0, 0, 0, 0.8);
+}
+
+.font-serif-editorial {
+  font-family: var(--font-serif);
+}
+
+@keyframes modalIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-modal-in {
+  animation: modalIn 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.03) 25%,
+    rgba(255, 255, 255, 0.08) 50%,
+    rgba(255, 255, 255, 0.03) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite linear;
+}
