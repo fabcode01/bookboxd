@@ -94,7 +94,7 @@ export function Navbar({
       role="search"
     >
       <Search
-        className="pointer-events-none absolute left-3.5 h-4 w-4 text-[#697586]"
+        className="pointer-events-none absolute left-3.5 h-4 w-4 text-[#7f8f87]"
         aria-hidden="true"
       />
       <input
@@ -115,7 +115,7 @@ export function Navbar({
         }}
         placeholder="Buscar título, autor ou ISBN..."
         aria-label="Buscar livros por título, autor ou ISBN"
-        className="h-10 w-full rounded-full border border-[#262e3d] bg-[#151a22] pl-10 pr-10 text-base text-[#eef2f6] placeholder-[#697586] outline-none transition-all focus:border-[#10e072]/70 focus:bg-[#1c222d] focus:ring-2 focus:ring-[#10e072]/15 md:h-9.5 md:pr-16 md:text-sm [&::-webkit-search-cancel-button]:hidden"
+        className="h-10 w-full rounded-full border border-[#263631] bg-[#16211e]/80 pl-10 pr-10 text-base text-[#f5f2e9] placeholder-[#7f8f87] outline-none transition-all hover:border-[#374c44] focus:border-[#f2b84b]/70 focus:bg-[#1d2a26] focus:ring-4 focus:ring-[#f2b84b]/10 md:h-10 md:pr-16 md:text-sm [&::-webkit-search-cancel-button]:hidden"
       />
       <button type="submit" className="sr-only" tabIndex={-1}>
         Buscar
@@ -125,12 +125,12 @@ export function Navbar({
           type="button"
           onClick={handleClear}
           aria-label="Limpar busca"
-          className="absolute right-2.5 inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-[#9aa5b5] transition-colors hover:bg-[#262e3d] hover:text-[#eef2f6] md:h-5 md:w-5"
+          className="absolute right-2.5 inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-[#a8b6ae] transition-colors hover:bg-[#263631] hover:text-[#f5f2e9] md:h-5 md:w-5"
         >
           <X className="h-4 w-4 md:h-3.5 md:w-3.5" />
         </button>
       ) : (
-        <kbd className="pointer-events-none absolute right-2.5 hidden rounded border border-[#2d3748] bg-[#1c222d] px-1.5 py-0.5 text-[10px] font-medium text-[#697586] md:inline-block">
+        <kbd className="pointer-events-none absolute right-2.5 hidden rounded border border-[#2e403a] bg-[#1d2a26] px-1.5 py-0.5 text-[10px] font-medium text-[#7f8f87] md:inline-block">
           Ctrl K
         </kbd>
       )}
@@ -139,15 +139,15 @@ export function Navbar({
 
   return (
     <>
-      <header className="sticky top-0 z-40 border-b border-[#262e3d]/80 bg-[#0e1116]/90 pt-[env(safe-area-inset-top)] backdrop-blur-xl">
+      <header className="sticky top-0 z-40 border-b border-[#263631]/70 bg-[#0f1715]/85 pt-[env(safe-area-inset-top)] backdrop-blur-xl">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex h-14 items-center justify-between gap-3 md:h-16 md:gap-4">
+          <div className="flex h-14 items-center justify-between gap-3 md:h-[4.5rem] md:gap-4">
             {/* Esquerda: Marca + Navegação */}
             <div className="flex shrink-0 items-center gap-6 lg:gap-8">
               <button
                 type="button"
                 onClick={() => onChangeSection('discover')}
-                className="shrink-0 cursor-pointer focus:outline-none"
+                className="shrink-0 cursor-pointer rounded-lg"
                 aria-label="Ir para o início do Bookbox"
               >
                 <BrandLogo />
@@ -161,18 +161,18 @@ export function Navbar({
                       key={id}
                       type="button"
                       onClick={() => onChangeSection(id)}
-                      className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
+                      className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
                         isActive
-                          ? 'bg-[#1c222d] text-[#eef2f6]'
-                          : 'text-[#9aa5b5] hover:bg-[#151a22] hover:text-[#eef2f6]'
+                          ? 'bg-[#1d2a26] text-[#f5f2e9] ring-1 ring-inset ring-[#374c44]/70'
+                          : 'text-[#a8b6ae] hover:bg-[#16211e] hover:text-[#f5f2e9]'
                       }`}
                     >
                       <Icon
-                        className={`h-4 w-4 ${isActive ? 'text-[#10e072]' : 'text-[#697586]'}`}
+                        className={`h-4 w-4 ${isActive ? 'text-[#f2b84b]' : 'text-[#7f8f87]'}`}
                       />
                       {label}
                       {id === 'diary' && savedCount > 0 && (
-                        <span className="ml-0.5 rounded-full bg-[#10e072]/15 px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-[#10e072]">
+                        <span className="ml-0.5 rounded-full bg-[#f2b84b]/15 px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-[#f2b84b]">
                           {savedCount}
                         </span>
                       )}
@@ -190,7 +190,7 @@ export function Navbar({
               {isAdmin && (
                 <span
                   title="Conta administradora"
-                  className="inline-flex h-7 items-center gap-1 rounded-full border border-[#f5b942]/40 bg-[#f5b942]/12 px-2 text-[10px] font-bold uppercase tracking-wider text-[#f5b942] sm:px-2.5"
+                  className="inline-flex h-7 items-center gap-1 rounded-full border border-[#ffc65c]/40 bg-[#ffc65c]/12 px-2 text-[10px] font-bold uppercase tracking-wider text-[#ffc65c] sm:px-2.5"
                 >
                   <ShieldCheck className="h-3 w-3 shrink-0" />
                   Admin
@@ -201,7 +201,7 @@ export function Navbar({
                 <button
                   type="button"
                   onClick={onSignIn}
-                  className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full bg-[#10e072] px-3 text-xs font-bold text-[#07120c] transition-colors hover:bg-[#2cf088] sm:px-3.5"
+                  className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full bg-[#f2b84b] px-3 text-xs font-bold text-[#1c1405] shadow-[0_8px_20px_-10px_rgba(242,184,75,0.8)] transition-colors hover:bg-[#ffcd6d] sm:px-3.5"
                 >
                   <LogIn className="h-3.5 w-3.5" />
                   Entrar
@@ -215,8 +215,8 @@ export function Navbar({
                 aria-label="Abrir perfil"
                 className={`inline-flex h-9 cursor-pointer items-center gap-2 rounded-full border p-1 transition-colors ${
                   activeSection === 'profile'
-                    ? 'border-[#10e072] bg-[#10e072]/10'
-                    : 'border-[#262e3d] bg-[#151a22] hover:border-[#344054] hover:bg-[#1c222d]'
+                    ? 'border-[#f2b84b] bg-[#f2b84b]/10'
+                    : 'border-[#263631] bg-[#16211e] hover:border-[#374c44] hover:bg-[#1d2a26]'
                 } ${user ? 'sm:pr-3' : 'pr-1 sm:pr-3'}`}
               >
                 {user?.photoURL ? (
@@ -227,15 +227,15 @@ export function Navbar({
                     referrerPolicy="no-referrer"
                   />
                 ) : user ? (
-                  <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#10e072]/20 text-[11px] font-bold text-[#10e072]">
+                  <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#f2b84b]/20 text-[11px] font-bold text-[#f2b84b]">
                     {(user.displayName ?? user.email ?? 'U')[0].toUpperCase()}
                   </span>
                 ) : (
-                  <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#1c222d] text-[#9aa5b5]">
+                  <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#1d2a26] text-[#a8b6ae]">
                     <User className="h-4 w-4" />
                   </span>
                 )}
-                <span className="hidden max-w-28 truncate text-xs font-semibold text-[#eef2f6] sm:inline">
+                <span className="hidden max-w-28 truncate text-xs font-semibold text-[#f5f2e9] sm:inline">
                   {user ? user.displayName?.split(' ')[0] ?? 'Perfil' : 'Perfil'}
                 </span>
               </button>
@@ -246,7 +246,7 @@ export function Navbar({
                   onClick={onSignOut}
                   title="Sair"
                   aria-label="Sair da conta"
-                  className="hidden h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[#262e3d] bg-[#151a22] text-[#9aa5b5] transition-colors hover:border-[#344054] hover:text-[#eef2f6] sm:inline-flex"
+                  className="hidden h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[#263631] bg-[#16211e] text-[#a8b6ae] transition-colors hover:border-[#374c44] hover:text-[#f5f2e9] sm:inline-flex"
                 >
                   <LogOut className="h-3.5 w-3.5" />
                 </button>
@@ -261,10 +261,10 @@ export function Navbar({
 
       {/* Navegação mobile fixa no rodapé (safe-area iPhone) */}
       <nav
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-[#262e3d]/80 bg-[#0e1116]/92 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-[#263631]/70 bg-[#0f1715]/92 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden"
         aria-label="Navegação mobile"
       >
-        <div className="mx-auto grid max-w-lg grid-cols-5 px-1 py-1.5">
+        <div className="mx-auto grid max-w-lg grid-cols-5 px-2 py-2">
           {NAV_ITEMS.map(({ id, label, icon: Icon }) => {
             const isActive = activeSection === id;
             return (
@@ -272,14 +272,17 @@ export function Navbar({
                 key={id}
                 type="button"
                 onClick={() => onChangeSection(id)}
-                className={`relative inline-flex min-h-12 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 text-[10px] font-medium transition-colors active:bg-[#1c222d]/60 sm:text-[11px] ${
-                  isActive ? 'text-[#10e072]' : 'text-[#9aa5b5]'
+                aria-current={isActive ? 'page' : undefined}
+                className={`relative inline-flex min-h-12 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 text-[10px] font-semibold transition-colors active:bg-[#1d2a26]/60 sm:text-[11px] ${
+                  isActive
+                    ? 'bg-[#16211e] text-[#f2b84b] ring-1 ring-inset ring-[#374c44]/60'
+                    : 'text-[#a8b6ae]'
                 }`}
               >
                 <span className="relative">
                   <Icon className="h-5 w-5" />
                   {id === 'diary' && savedCount > 0 && (
-                    <span className="absolute -right-2.5 -top-1.5 inline-flex min-w-4 items-center justify-center rounded-full bg-[#10e072] px-1 text-[9px] font-bold leading-3.5 tabular-nums text-[#07120c]">
+                    <span className="absolute -right-2.5 -top-1.5 inline-flex min-w-4 items-center justify-center rounded-full bg-[#f2b84b] px-1 text-[9px] font-bold leading-3.5 tabular-nums text-[#1c1405]">
                       {savedCount > 99 ? '99+' : savedCount}
                     </span>
                   )}

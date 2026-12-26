@@ -514,7 +514,7 @@ export function useChallenges(
         creatorAvatarUrl: user?.photoURL ?? undefined,
         books: orderedBooks,
         participantsCount: 1,
-        accentColor: '#10e072',
+        accentColor: '#f2b84b',
         createdAt: now,
         updatedAt: now,
       });

@@ -53,16 +53,16 @@ export function ChallengesView({
   return (
     <section className="mx-auto max-w-6xl space-y-6">
       {/* Cabeçalho */}
-      <div className="flex flex-col gap-4 border-b border-[#262e3d] pb-5 sm:flex-row sm:items-end sm:justify-between">
+      <div className="flex flex-col gap-4 border-b border-[#263631] pb-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="mb-1 inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#10e072]">
+          <p className="mb-1.5 inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#f2b84b]">
             <Trophy className="h-3.5 w-3.5" />
             Desafios de leitura
           </p>
-          <h1 className="font-serif-editorial text-2xl font-bold text-[#eef2f6] sm:text-3xl">
+          <h1 className="font-serif-editorial text-2xl font-bold text-balance text-[#f5f2e9] sm:text-[2rem] sm:leading-tight">
             Packs, sagas e metas literárias
           </h1>
-          <p className="mt-1 max-w-xl text-sm text-[#9aa5b5]">
+          <p className="mt-1.5 max-w-xl text-sm leading-relaxed text-[#a8b6ae]">
             Escolha desafios prontos como Duna e Harry Potter ou crie o seu próprio pack para
             compartilhar com outros leitores.
           </p>
@@ -71,7 +71,7 @@ export function ChallengesView({
         <button
           type="button"
           onClick={onOpenCreate}
-          className="inline-flex w-fit cursor-pointer items-center gap-1.5 rounded-xl bg-[#10e072] px-4 py-2.5 text-xs font-bold text-[#07120c] transition-colors hover:bg-[#2cf088]"
+          className="inline-flex w-fit shrink-0 cursor-pointer items-center gap-1.5 rounded-xl bg-[#f2b84b] px-4 py-2.5 text-xs font-bold text-[#1c1405] shadow-[0_12px_28px_-14px_rgba(242,184,75,0.9)] transition-colors hover:bg-[#ffcd6d]"
         >
           <Plus className="h-4 w-4" />
           Criar desafio
@@ -97,18 +97,18 @@ export function ChallengesView({
 
       {/* Resumo rápido */}
       {(inProgressCount > 0 || completedCount > 0) && (
-        <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-[#262e3d] bg-[#151a22] px-4 py-3 text-xs sm:px-5">
-          <span className="inline-flex items-center gap-2 font-medium text-[#eef2f6]">
-            <span className="inline-flex h-2 w-2 rounded-full bg-[#f5b942]" />
+        <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-[#263631] bg-[#16211e] px-4 py-3 text-xs sm:px-5">
+          <span className="inline-flex items-center gap-2 font-medium text-[#f5f2e9]">
+            <span className="inline-flex h-2 w-2 rounded-full bg-[#ffc65c]" />
             <strong className="tabular-nums">{inProgressCount}</strong> em andamento
           </span>
-          <span className="h-3.5 w-px bg-[#262e3d]" aria-hidden="true" />
-          <span className="inline-flex items-center gap-2 font-medium text-[#eef2f6]">
-            <Trophy className="h-3.5 w-3.5 text-[#10e072]" />
+          <span className="h-3.5 w-px bg-[#263631]" aria-hidden="true" />
+          <span className="inline-flex items-center gap-2 font-medium text-[#f5f2e9]">
+            <Trophy className="h-3.5 w-3.5 text-[#f2b84b]" />
             <strong className="tabular-nums">{completedCount}</strong>{' '}
             {completedCount === 1 ? 'concluído' : 'concluídos'}
           </span>
-          <span className="ml-auto hidden text-[11px] text-[#697586] sm:inline">
+          <span className="ml-auto hidden text-[11px] text-[#7f8f87] sm:inline">
             Veja seu histórico completo na aba Desafios do Perfil
           </span>
         </div>
@@ -123,10 +123,11 @@ export function ChallengesView({
               key={id}
               type="button"
               onClick={() => setActiveTab(id)}
-              className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-all ${
+              aria-pressed={isActive}
+              className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-4 py-2 text-xs font-semibold transition-all ${
                 isActive
-                  ? 'border-[#10e072] bg-[#10e072]/15 text-[#10e072]'
-                  : 'border-[#262e3d] bg-[#151a22] text-[#9aa5b5] hover:border-[#344054] hover:text-[#eef2f6]'
+                  ? 'border-[#f2b84b]/70 bg-[#f2b84b]/12 text-[#f2b84b]'
+                  : 'border-[#263631] bg-[#16211e]/70 text-[#a8b6ae] hover:border-[#374c44] hover:bg-[#1d2a26] hover:text-[#f5f2e9]'
               }`}
             >
               {Icon && <Icon className="h-3.5 w-3.5" />}
@@ -140,26 +141,26 @@ export function ChallengesView({
       {isLoading && filtered.length === 0 ? (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {[0, 1, 2].map((i) => (
-            <div key={i} className="skeleton-shimmer h-72 rounded-2xl border border-[#262e3d]" />
+            <div key={i} className="skeleton-shimmer h-72 rounded-2xl border border-[#263631]" />
           ))}
         </div>
       ) : filtered.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-[#262e3d] bg-[#151a22]/60 px-6 py-16 text-center">
-          <Trophy className="h-8 w-8 text-[#697586]" />
-          <h2 className="mt-3 text-base font-semibold text-[#eef2f6]">
+        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-[#263631] bg-[#16211e]/60 px-6 py-16 text-center">
+          <Trophy className="h-8 w-8 text-[#7f8f87]" />
+          <h2 className="mt-3 text-base font-semibold text-[#f5f2e9]">
             {activeTab === 'community'
               ? 'Nenhum desafio da comunidade ainda'
               : activeTab === 'mine'
                 ? 'Você ainda não entrou ou criou desafios'
                 : 'Nenhum desafio encontrado'}
           </h2>
-          <p className="mt-1 max-w-sm text-sm text-[#9aa5b5]">
+          <p className="mt-1 max-w-sm text-sm text-[#a8b6ae]">
             Crie o seu primeiro pack de livros e compartilhe o link com os amigos!
           </p>
           <button
             type="button"
             onClick={onOpenCreate}
-            className="mt-5 inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#10e072] px-4 py-2 text-xs font-bold text-[#07120c] hover:bg-[#2cf088]"
+            className="mt-5 inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#f2b84b] px-4 py-2 text-xs font-bold text-[#1c1405] hover:bg-[#ffcd6d]"
           >
             <Plus className="h-4 w-4" />
             Criar desafio

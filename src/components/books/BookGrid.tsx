@@ -32,7 +32,7 @@ export function BookGrid({
       >
         {Array.from({ length: 12 }).map((_, idx) => (
           <div key={idx} className="flex flex-col">
-            <div className="skeleton-shimmer aspect-[2/3] w-full rounded-lg border border-[#262e3d]/50" />
+            <div className="skeleton-shimmer aspect-[2/3] w-full rounded-lg border border-[#263631]/50" />
             <div className="skeleton-shimmer mt-2.5 h-3.5 w-4/5 rounded" />
             <div className="skeleton-shimmer mt-1.5 h-3 w-1/2 rounded" />
           </div>
@@ -43,19 +43,19 @@ export function BookGrid({
 
   if (error) {
     return (
-      <div className="flex flex-col items-center justify-center rounded-2xl border border-[#262e3d] bg-[#151a22] px-6 py-16 text-center">
+      <div className="flex flex-col items-center justify-center rounded-2xl border border-[#263631] bg-[#16211e] px-6 py-16 text-center">
         <span className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-rose-500/10 text-rose-400">
           <AlertCircle className="h-6 w-6" />
         </span>
-        <h3 className="mt-4 text-base font-semibold text-[#eef2f6]">
+        <h3 className="mt-4 text-base font-semibold text-[#f5f2e9]">
           Ops, algo deu errado
         </h3>
-        <p className="mt-1.5 max-w-md text-sm text-[#9aa5b5]">{error}</p>
+        <p className="mt-1.5 max-w-md text-sm text-[#a8b6ae]">{error}</p>
         {onRetry && (
           <button
             type="button"
             onClick={onRetry}
-            className="mt-5 inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#10e072] px-4 py-2 text-sm font-semibold text-[#08120c] transition-colors hover:bg-[#2cf088]"
+            className="mt-5 inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#f2b84b] px-4 py-2 text-sm font-semibold text-[#1c1405] transition-colors hover:bg-[#ffcd6d]"
           >
             <RefreshCw className="h-4 w-4" />
             Tentar novamente
@@ -67,12 +67,12 @@ export function BookGrid({
 
   if (books.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-[#262e3d] bg-[#151a22]/60 px-6 py-16 text-center">
-        <span className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-[#1c222d] text-[#697586]">
+      <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-[#263631] bg-[#16211e]/60 px-6 py-16 text-center">
+        <span className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-[#1d2a26] text-[#7f8f87]">
           <BookMarked className="h-6 w-6" />
         </span>
-        <h3 className="mt-4 text-base font-semibold text-[#eef2f6]">{emptyTitle}</h3>
-        <p className="mt-1.5 max-w-md text-sm text-[#9aa5b5]">{emptyDescription}</p>
+        <h3 className="mt-4 text-base font-semibold text-[#f5f2e9]">{emptyTitle}</h3>
+        <p className="mt-1.5 max-w-md text-sm text-[#a8b6ae]">{emptyDescription}</p>
       </div>
     );
   }

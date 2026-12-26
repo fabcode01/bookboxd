@@ -155,14 +155,14 @@ export function UserProfileView({
       <button
         type="button"
         onClick={onBack}
-        className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-medium text-[#9aa5b5] transition-colors hover:text-[#eef2f6]"
+        className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-medium text-[#a8b6ae] transition-colors hover:text-[#f5f2e9]"
       >
         <ArrowLeft className="h-4 w-4" />
         Voltar
       </button>
 
       {/* Cabeçalho do perfil */}
-      <div className="rounded-2xl border border-[#262e3d] bg-[#151a22] p-4 sm:p-6">
+      <div className="rounded-2xl border border-[#263631] bg-[#16211e] p-4 sm:p-6">
         {/* Linha superior: Identidade + Seguidores/Seguindo separados */}
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between sm:gap-5">
           <div className="flex min-w-0 items-center gap-3.5 sm:gap-4">
@@ -170,19 +170,19 @@ export function UserProfileView({
               <img
                 src={avatarUrl}
                 alt={displayName}
-                className="h-14 w-14 shrink-0 rounded-full border border-[#10e072]/40 object-cover sm:h-16 sm:w-16"
+                className="h-14 w-14 shrink-0 rounded-full border border-[#f2b84b]/40 object-cover sm:h-16 sm:w-16"
                 referrerPolicy="no-referrer"
               />
             ) : (
-              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border border-[#10e072]/40 bg-[#10e072]/10 text-xl font-bold text-[#10e072] sm:h-16 sm:w-16">
+              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border border-[#f2b84b]/40 bg-[#f2b84b]/10 text-xl font-bold text-[#f2b84b] sm:h-16 sm:w-16">
                 {displayName[0]?.toUpperCase() ?? 'L'}
               </div>
             )}
             <div className="min-w-0 flex-1">
-              <h1 className="font-serif-editorial truncate text-xl font-bold text-[#eef2f6] sm:text-2xl">
+              <h1 className="font-serif-editorial truncate text-xl font-bold text-[#f5f2e9] sm:text-2xl">
                 {displayName}
               </h1>
-              <p className="truncate text-xs text-[#9aa5b5]">@{username}</p>
+              <p className="truncate text-xs text-[#a8b6ae]">@{username}</p>
 
               {!isMe && currentUser && (
                 <button
@@ -191,8 +191,8 @@ export function UserProfileView({
                   onClick={() => void handleToggleFollow()}
                   className={`mt-3 inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-4 py-1.5 text-xs font-bold transition-all disabled:opacity-60 ${
                     isFollowing
-                      ? 'border border-[#10e072]/50 bg-[#10e072]/15 text-[#10e072] hover:border-rose-500/50 hover:bg-rose-500/10 hover:text-rose-300'
-                      : 'bg-[#10e072] text-[#07120c] hover:bg-[#2cf088]'
+                      ? 'border border-[#f2b84b]/50 bg-[#f2b84b]/15 text-[#f2b84b] hover:border-rose-500/50 hover:bg-rose-500/10 hover:text-rose-300'
+                      : 'bg-[#f2b84b] text-[#1c1405] hover:bg-[#ffcd6d]'
                   }`}
                 >
                   {isFollowing ? (
@@ -212,61 +212,61 @@ export function UserProfileView({
           </div>
 
           {/* Seguidores e Seguindo separados no topo */}
-          <div className="flex w-full items-center justify-around gap-2 rounded-xl border border-[#262e3d] bg-[#0e1116]/70 px-2 py-1.5 sm:w-auto sm:justify-start sm:self-start">
+          <div className="flex w-full items-center justify-around gap-2 rounded-xl border border-[#263631] bg-[#0f1715]/70 px-2 py-1.5 sm:w-auto sm:justify-start sm:self-start">
             <button
               type="button"
               onClick={() => setActiveTab('followers')}
-              className="flex flex-1 cursor-pointer items-baseline justify-center gap-1.5 rounded-lg px-3 py-1.5 transition-colors hover:bg-[#1c222d] sm:flex-initial"
+              className="flex flex-1 cursor-pointer items-baseline justify-center gap-1.5 rounded-lg px-3 py-1.5 transition-colors hover:bg-[#1d2a26] sm:flex-initial"
             >
-              <span className="text-sm font-bold tabular-nums text-[#eef2f6]">
+              <span className="text-sm font-bold tabular-nums text-[#f5f2e9]">
                 {followers.length}
               </span>
-              <span className="text-xs text-[#9aa5b5]">Seguidores</span>
+              <span className="text-xs text-[#a8b6ae]">Seguidores</span>
             </button>
-            <span className="h-4 w-px bg-[#262e3d]" aria-hidden="true" />
+            <span className="h-4 w-px bg-[#263631]" aria-hidden="true" />
             <button
               type="button"
               onClick={() => setActiveTab('following')}
-              className="flex flex-1 cursor-pointer items-baseline justify-center gap-1.5 rounded-lg px-3 py-1.5 transition-colors hover:bg-[#1c222d] sm:flex-initial"
+              className="flex flex-1 cursor-pointer items-baseline justify-center gap-1.5 rounded-lg px-3 py-1.5 transition-colors hover:bg-[#1d2a26] sm:flex-initial"
             >
-              <span className="text-sm font-bold tabular-nums text-[#eef2f6]">
+              <span className="text-sm font-bold tabular-nums text-[#f5f2e9]">
                 {following.length}
               </span>
-              <span className="text-xs text-[#9aa5b5]">Seguindo</span>
+              <span className="text-xs text-[#a8b6ae]">Seguindo</span>
             </button>
           </div>
         </div>
 
         {/* Estatísticas de leitura separadas abaixo */}
-        <div className="mt-5 grid grid-cols-3 gap-4 border-t border-[#262e3d]/80 pt-4 text-center sm:max-w-md sm:text-left">
+        <div className="mt-5 grid grid-cols-3 gap-4 border-t border-[#263631]/80 pt-4 text-center sm:max-w-md sm:text-left">
           <button
             type="button"
             onClick={() => setActiveTab('reviews')}
-            className="cursor-pointer rounded-lg p-1 transition-colors hover:bg-[#1c222d]"
+            className="cursor-pointer rounded-lg p-1 transition-colors hover:bg-[#1d2a26]"
           >
-            <p className="text-xl font-bold tabular-nums text-[#eef2f6]">{stats.reviews}</p>
-            <p className="text-[11px] uppercase tracking-wider text-[#697586]">Reviews</p>
+            <p className="text-xl font-bold tabular-nums text-[#f5f2e9]">{stats.reviews}</p>
+            <p className="text-[11px] uppercase tracking-wider text-[#7f8f87]">Reviews</p>
           </button>
           <div className="p-1">
-            <p className="text-xl font-bold tabular-nums text-[#eef2f6]">
+            <p className="text-xl font-bold tabular-nums text-[#f5f2e9]">
               {stats.pagesThisYear.toLocaleString('pt-BR')}
             </p>
-            <p className="text-[11px] uppercase tracking-wider text-[#697586]">
+            <p className="text-[11px] uppercase tracking-wider text-[#7f8f87]">
               Págs {new Date().getFullYear()}
             </p>
           </div>
           <div className="p-1">
-            <p className="inline-flex items-center gap-1 text-xl font-bold tabular-nums text-[#10e072]">
-              <Star className="h-4 w-4 fill-[#10e072]" />
+            <p className="inline-flex items-center gap-1 text-xl font-bold tabular-nums text-[#f2b84b]">
+              <Star className="h-4 w-4 fill-[#f2b84b]" />
               {stats.avg > 0 ? stats.avg.toFixed(1) : '—'}
             </p>
-            <p className="text-[11px] uppercase tracking-wider text-[#697586]">Média</p>
+            <p className="text-[11px] uppercase tracking-wider text-[#7f8f87]">Média</p>
           </div>
         </div>
       </div>
 
       {/* Abas */}
-      <div className="flex items-center gap-2 border-b border-[#262e3d]">
+      <div className="flex items-center gap-2 border-b border-[#263631]">
         {(
           [
             { id: 'reviews', label: `Reviews (${publicLogs.length})` },
@@ -280,8 +280,8 @@ export function UserProfileView({
             onClick={() => setActiveTab(tab.id)}
             className={`cursor-pointer border-b-2 px-3 py-2.5 text-xs font-semibold transition-colors ${
               activeTab === tab.id
-                ? 'border-[#10e072] text-[#eef2f6]'
-                : 'border-transparent text-[#9aa5b5] hover:text-[#eef2f6]'
+                ? 'border-[#f2b84b] text-[#f5f2e9]'
+                : 'border-transparent text-[#a8b6ae] hover:text-[#f5f2e9]'
             }`}
           >
             {tab.label}
@@ -292,11 +292,11 @@ export function UserProfileView({
       {activeTab === 'reviews' && (
         <div className="space-y-4">
           {isLoadingLogs ? (
-            <div className="skeleton-shimmer h-36 rounded-xl border border-[#262e3d]" />
+            <div className="skeleton-shimmer h-36 rounded-xl border border-[#263631]" />
           ) : publicLogs.length === 0 ? (
-            <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-[#262e3d] bg-[#151a22]/60 px-6 py-14 text-center">
-              <BookOpen className="h-7 w-7 text-[#697586]" />
-              <p className="mt-2.5 text-sm text-[#9aa5b5]">
+            <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-[#263631] bg-[#16211e]/60 px-6 py-14 text-center">
+              <BookOpen className="h-7 w-7 text-[#7f8f87]" />
+              <p className="mt-2.5 text-sm text-[#a8b6ae]">
                 @{username} ainda não publicou nenhuma review.
               </p>
             </div>
@@ -306,10 +306,10 @@ export function UserProfileView({
               return (
                 <article
                   key={log.id}
-                  className="rounded-xl border border-[#262e3d] bg-[#151a22] p-3.5 sm:p-5"
+                  className="rounded-xl border border-[#263631] bg-[#16211e] p-3.5 sm:p-5"
                 >
                   <div className="flex gap-3 sm:gap-4">
-                    <div className="h-24 w-16 shrink-0 overflow-hidden rounded-md border border-[#262e3d] bg-[#0e1116] sm:h-28 sm:w-20">
+                    <div className="h-24 w-16 shrink-0 overflow-hidden rounded-md border border-[#263631] bg-[#0f1715] sm:h-28 sm:w-20">
                       {log.bookSnapshot.coverUrl && (
                         <img
                           src={log.bookSnapshot.coverUrl}
@@ -320,10 +320,10 @@ export function UserProfileView({
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-baseline justify-between gap-2">
-                        <h3 className="font-serif-editorial text-lg font-semibold text-[#eef2f6]">
+                        <h3 className="font-serif-editorial text-lg font-semibold text-[#f5f2e9]">
                           {log.bookSnapshot.title}
                         </h3>
-                        <span className="text-[11px] tabular-nums text-[#697586]">
+                        <span className="text-[11px] tabular-nums text-[#7f8f87]">
                           {new Date(`${log.readDate}T12:00:00`).toLocaleDateString('pt-BR', {
                             day: '2-digit',
                             month: 'short',
@@ -331,7 +331,7 @@ export function UserProfileView({
                           })}
                         </span>
                       </div>
-                      <p className="text-xs text-[#9aa5b5]">
+                      <p className="text-xs text-[#a8b6ae]">
                         {log.bookSnapshot.authors.join(', ')}
                       </p>
                       <div className="mt-2 flex flex-wrap items-center gap-3">
@@ -339,7 +339,7 @@ export function UserProfileView({
                           <StarRating value={log.rating} readOnly size="sm" showValue />
                         ) : null}
                         {log.isReread && (
-                          <span className="inline-flex items-center gap-1 rounded bg-[#1c222d] px-2 py-0.5 text-[11px] text-[#9aa5b5]">
+                          <span className="inline-flex items-center gap-1 rounded bg-[#1d2a26] px-2 py-0.5 text-[11px] text-[#a8b6ae]">
                             <RotateCcw className="h-3 w-3" />
                             Releitura
                           </span>
@@ -353,13 +353,13 @@ export function UserProfileView({
                               onClick={() =>
                                 setRevealedSpoilers((prev) => ({ ...prev, [log.id]: true }))
                               }
-                              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#f5b942]/40 bg-[#f5b942]/10 px-3 py-1.5 text-xs font-medium text-[#f5b942]"
+                              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#ffc65c]/40 bg-[#ffc65c]/10 px-3 py-1.5 text-xs font-medium text-[#ffc65c]"
                             >
                               <Eye className="h-3.5 w-3.5" />
                               Contém spoilers — clique para revelar
                             </button>
                           ) : (
-                            <p className="font-serif-editorial whitespace-pre-line text-sm leading-relaxed text-[#c3cdd9]">
+                            <p className="font-serif-editorial whitespace-pre-line text-sm leading-relaxed text-[#cbd6cf]">
                               {log.reviewText}
                             </p>
                           )}
@@ -382,7 +382,7 @@ export function UserProfileView({
       {(activeTab === 'followers' || activeTab === 'following') && (
         <div className="grid gap-3 sm:grid-cols-2">
           {(activeTab === 'followers' ? followers : following).length === 0 ? (
-            <p className="col-span-full rounded-xl border border-dashed border-[#262e3d] bg-[#151a22]/50 py-10 text-center text-xs text-[#697586]">
+            <p className="col-span-full rounded-xl border border-dashed border-[#263631] bg-[#16211e]/50 py-10 text-center text-xs text-[#7f8f87]">
               {activeTab === 'followers'
                 ? 'Nenhum seguidor ainda.'
                 : 'Não está seguindo ninguém ainda.'}
@@ -393,7 +393,7 @@ export function UserProfileView({
                 key={person.uid}
                 type="button"
                 onClick={() => onOpenUser(person)}
-                className="flex cursor-pointer items-center gap-3 rounded-xl border border-[#262e3d] bg-[#151a22] p-3 text-left transition-colors hover:border-[#10e072]/60"
+                className="flex cursor-pointer items-center gap-3 rounded-xl border border-[#263631] bg-[#16211e] p-3 text-left transition-colors hover:border-[#f2b84b]/60"
               >
                 {person.avatarUrl ? (
                   <img
@@ -403,15 +403,15 @@ export function UserProfileView({
                     referrerPolicy="no-referrer"
                   />
                 ) : (
-                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#10e072]/15 text-sm font-bold text-[#10e072]">
+                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#f2b84b]/15 text-sm font-bold text-[#f2b84b]">
                     {person.displayName[0]?.toUpperCase() ?? 'L'}
                   </span>
                 )}
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-semibold text-[#eef2f6]">
+                  <p className="truncate text-sm font-semibold text-[#f5f2e9]">
                     {person.displayName}
                   </p>
-                  <p className="truncate text-xs text-[#697586]">@{person.username}</p>
+                  <p className="truncate text-xs text-[#7f8f87]">@{person.username}</p>
                 </div>
               </button>
             ))

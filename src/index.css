@@ -4,20 +4,25 @@
   --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
   --font-serif: "Lora", ui-serif, Georgia, Cambria, "Times New Roman", serif;
 
-  --color-canvas: #0e1116;
-  --color-surface: #151a22;
-  --color-surface-elevated: #1c222d;
-  --color-surface-hover: #222938;
-  --color-border-subtle: #262e3d;
-  --color-border-strong: #344054;
-  --color-text-primary: #eef2f6;
-  --color-text-secondary: #9aa5b5;
-  --color-text-muted: #697586;
+  /* Superfícies — verde-tinta profundo */
+  --color-canvas: #0f1715;
+  --color-surface: #16211e;
+  --color-surface-elevated: #1d2a26;
+  --color-surface-hover: #24332e;
+  --color-border-subtle: #263631;
+  --color-border-strong: #374c44;
 
-  --color-accent: #10e072;
-  --color-accent-hover: #2cf088;
-  --color-accent-soft: #10e0721a;
-  --color-star: #f5b942;
+  /* Tipografia — papel quente */
+  --color-text-primary: #f5f2e9;
+  --color-text-secondary: #a8b6ae;
+  --color-text-muted: #7f8f87;
+
+  /* Destaque — luz de leitura (âmbar) */
+  --color-accent: #f2b84b;
+  --color-accent-hover: #ffcd6d;
+  --color-accent-soft: #f2b84b1a;
+  --color-accent-contrast: #1c1405;
+  --color-star: #ffc65c;
 }
 
 @layer base {
@@ -35,8 +40,15 @@
     min-height: 100dvh;
     overflow-x: clip;
     background:
-      radial-gradient(ellipse 80% 45% at 50% -10%, rgba(16, 224, 114, 0.08), transparent 65%),
+      radial-gradient(ellipse 70% 42% at 50% -12%, rgba(242, 184, 75, 0.11), transparent 62%),
+      radial-gradient(ellipse 55% 38% at 100% 0%, rgba(63, 122, 99, 0.12), transparent 60%),
       var(--color-canvas);
+    background-repeat: no-repeat;
+  }
+
+  ::selection {
+    background: rgba(242, 184, 75, 0.28);
+    color: #ffe2a8;
   }
 
   /* Evita zoom automático do iOS Safari ao focar inputs/textareas/selects */
@@ -54,46 +66,74 @@
     height: 10px;
   }
   ::-webkit-scrollbar-track {
-    background: #0e1116;
+    background: #0f1715;
   }
   ::-webkit-scrollbar-thumb {
-    background: #273040;
+    background: #263631;
     border-radius: 999px;
-    border: 2px solid #0e1116;
+    border: 2px solid #0f1715;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: #37445a;
+    background: #374c44;
+  }
+
+  :focus-visible {
+    outline: 2px solid rgba(242, 184, 75, 0.75);
+    outline-offset: 2px;
   }
 }
 
-/* Sutil efeito de brilho de capa estilo Letterboxd */
+/* Entrada suave do conteúdo ao trocar de seção */
+@keyframes pageIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+main > * {
+  animation: pageIn 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  main > * {
+    animation: none;
+  }
+}
+
+/* Capa de livro: profundidade + brilho âmbar no foco/hover */
 .book-cover-frame {
   position: relative;
   overflow: hidden;
-  border-radius: 0.5rem;
+  border-radius: 0.625rem;
   box-shadow:
-    0 1px 0 0 rgba(255, 255, 255, 0.06) inset,
-    0 10px 24px -10px rgba(0, 0, 0, 0.65);
+    0 1px 0 0 rgba(255, 246, 226, 0.08) inset,
+    0 2px 4px -2px rgba(0, 0, 0, 0.5),
+    0 14px 28px -14px rgba(0, 0, 0, 0.8);
   transition:
-    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 180ms ease,
-    border-color 180ms ease;
+    transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 200ms ease,
+    border-color 200ms ease;
 }
 
 @media (hover: hover) {
   .group:hover .book-cover-frame {
-    transform: translateY(-3px);
+    transform: translateY(-4px);
     box-shadow:
-      0 0 0 2px #10e072,
-      0 18px 32px -12px rgba(0, 0, 0, 0.8);
+      0 0 0 2px #f2b84b,
+      0 22px 36px -14px rgba(0, 0, 0, 0.9);
   }
 }
 
 .book-cover-frame:focus-visible {
-  transform: translateY(-3px);
+  transform: translateY(-4px);
   box-shadow:
-    0 0 0 2px #10e072,
-    0 18px 32px -12px rgba(0, 0, 0, 0.8);
+    0 0 0 2px #f2b84b,
+    0 22px 36px -14px rgba(0, 0, 0, 0.9);
 }
 
 .no-scrollbar {
@@ -111,6 +151,7 @@
 
 .font-serif-editorial {
   font-family: var(--font-serif);
+  letter-spacing: -0.01em;
 }
 
 @keyframes modalIn {
@@ -125,7 +166,7 @@
 }
 
 .animate-modal-in {
-  animation: modalIn 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  animation: modalIn 200ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @keyframes shimmer {
@@ -140,9 +181,9 @@
 .skeleton-shimmer {
   background: linear-gradient(
     90deg,
-    rgba(255, 255, 255, 0.03) 25%,
-    rgba(255, 255, 255, 0.08) 50%,
-    rgba(255, 255, 255, 0.03) 75%
+    rgba(245, 242, 233, 0.03) 25%,
+    rgba(245, 242, 233, 0.08) 50%,
+    rgba(245, 242, 233, 0.03) 75%
   );
   background-size: 200% 100%;
   animation: shimmer 1.5s infinite linear;

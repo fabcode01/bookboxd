@@ -34,7 +34,7 @@ export function StarRating({
     return (
       <div key={starIndex} className="relative inline-flex items-center justify-center">
         {/* Base vazia */}
-        <Star className={`${iconClass} text-[#2f394b]`} strokeWidth={1.75} />
+        <Star className={`${iconClass} text-[#33443d]`} strokeWidth={1.75} />
 
         {/* Preenchimento (inteiro ou metade esquerda) */}
         {(isFull || isHalf) && (
@@ -43,7 +43,7 @@ export function StarRating({
             style={{ width: isFull ? '100%' : '50%' }}
           >
             <Star
-              className={`${iconClass} fill-[#10e072] text-[#10e072]`}
+              className={`${iconClass} fill-[#ffc65c] text-[#ffc65c]`}
               strokeWidth={1.75}
             />
           </span>
@@ -79,7 +79,7 @@ export function StarRating({
     >
       {[1, 2, 3, 4, 5].map(renderStar)}
       {showValue && (
-        <span className="ml-1.5 text-xs font-semibold tabular-nums text-[#9aa5b5]">
+        <span className="ml-1.5 text-xs font-semibold tabular-nums text-[#cbd6cf]">
           {displayValue > 0 ? displayValue.toFixed(1) : 'Sem nota'}
         </span>
       )}
