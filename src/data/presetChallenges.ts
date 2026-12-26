@@ -25,7 +25,7 @@ export const PRESET_CHALLENGES: ReadingChallenge[] = [
         publishedYear: 1965,
         pageCount: 680,
         order: 1,
-        searchQuery: 'Dune Frank Herbert',
+        searchQuery: 'Duna Frank Herbert',
       },
       {
         bookId: 'preset_dune_2',
@@ -34,7 +34,7 @@ export const PRESET_CHALLENGES: ReadingChallenge[] = [
         publishedYear: 1969,
         pageCount: 272,
         order: 2,
-        searchQuery: 'Dune Messiah Frank Herbert',
+        searchQuery: 'Messias de Duna Frank Herbert',
       },
       {
         bookId: 'preset_dune_3',
@@ -43,7 +43,7 @@ export const PRESET_CHALLENGES: ReadingChallenge[] = [
         publishedYear: 1976,
         pageCount: 444,
         order: 3,
-        searchQuery: 'Children of Dune Frank Herbert',
+        searchQuery: 'Filhos de Duna Frank Herbert',
       },
       {
         bookId: 'preset_dune_4',
@@ -52,7 +52,7 @@ export const PRESET_CHALLENGES: ReadingChallenge[] = [
         publishedYear: 1981,
         pageCount: 496,
         order: 4,
-        searchQuery: 'God Emperor of Dune Frank Herbert',
+        searchQuery: 'Imperador Deus de Duna Frank Herbert',
       },
       {
         bookId: 'preset_dune_5',
@@ -61,7 +61,7 @@ export const PRESET_CHALLENGES: ReadingChallenge[] = [
         publishedYear: 1984,
         pageCount: 480,
         order: 5,
-        searchQuery: 'Heretics of Dune Frank Herbert',
+        searchQuery: 'Hereges de Duna Frank Herbert',
       },
       {
         bookId: 'preset_dune_6',
@@ -70,7 +70,7 @@ export const PRESET_CHALLENGES: ReadingChallenge[] = [
         publishedYear: 1985,
         pageCount: 464,
         order: 6,
-        searchQuery: 'Chapterhouse Dune Frank Herbert',
+        searchQuery: 'Casa Capitular Duna Frank Herbert',
       },
     ],
   },
@@ -96,7 +96,7 @@ export const PRESET_CHALLENGES: ReadingChallenge[] = [
         publishedYear: 1997,
         pageCount: 264,
         order: 1,
-        searchQuery: "Harry Potter and the Philosopher's Stone Rowling",
+        searchQuery: 'Harry Potter e a Pedra Filosofal',
       },
       {
         bookId: 'preset_hp_2',
@@ -105,7 +105,7 @@ export const PRESET_CHALLENGES: ReadingChallenge[] = [
         publishedYear: 1998,
         pageCount: 288,
         order: 2,
-        searchQuery: 'Harry Potter and the Chamber of Secrets Rowling',
+        searchQuery: 'Harry Potter e a Câmara Secreta',
       },
       {
         bookId: 'preset_hp_3',
@@ -114,7 +114,7 @@ export const PRESET_CHALLENGES: ReadingChallenge[] = [
         publishedYear: 1999,
         pageCount: 348,
         order: 3,
-        searchQuery: 'Harry Potter and the Prisoner of Azkaban Rowling',
+        searchQuery: 'Harry Potter e o Prisioneiro de Azkaban',
       },
       {
         bookId: 'preset_hp_4',
@@ -123,7 +123,7 @@ export const PRESET_CHALLENGES: ReadingChallenge[] = [
         publishedYear: 2000,
         pageCount: 584,
         order: 4,
-        searchQuery: 'Harry Potter and the Goblet of Fire Rowling',
+        searchQuery: 'Harry Potter e o Cálice de Fogo',
       },
       {
         bookId: 'preset_hp_5',
@@ -132,7 +132,7 @@ export const PRESET_CHALLENGES: ReadingChallenge[] = [
         publishedYear: 2003,
         pageCount: 704,
         order: 5,
-        searchQuery: 'Harry Potter and the Order of the Phoenix Rowling',
+        searchQuery: 'Harry Potter e a Ordem da Fênix',
       },
       {
         bookId: 'preset_hp_6',
@@ -141,7 +141,7 @@ export const PRESET_CHALLENGES: ReadingChallenge[] = [
         publishedYear: 2005,
         pageCount: 512,
         order: 6,
-        searchQuery: 'Harry Potter and the Half-Blood Prince Rowling',
+        searchQuery: 'Harry Potter e o Enigma do Príncipe',
       },
       {
         bookId: 'preset_hp_7',
@@ -150,7 +150,7 @@ export const PRESET_CHALLENGES: ReadingChallenge[] = [
         publishedYear: 2007,
         pageCount: 592,
         order: 7,
-        searchQuery: 'Harry Potter and the Deathly Hallows Rowling',
+        searchQuery: 'Harry Potter e as Relíquias da Morte',
       },
     ],
   },

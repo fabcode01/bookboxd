@@ -28,7 +28,7 @@ import type {
 
 const STORAGE_CUSTOM_CHALLENGES = 'bookbox:customChallenges:v1';
 const STORAGE_USER_CHALLENGES = 'bookbox:userChallenges:v1';
-const STORAGE_PRESET_COVERS = 'bookbox:presetCovers:v1';
+const STORAGE_PRESET_COVERS = 'bookbox:presetCovers:v2';
 const DEMO_UID = 'local-demo-user';
 
 function readStorage<T>(key: string, fallback: T): T {
@@ -252,8 +252,9 @@ export function useChallenges(
         missing.map(async (book) => {
           try {
             const res = await searchBooks(book.searchQuery!, {
-              maxResults: 3,
+              maxResults: 5,
               requireCover: true,
+              preferPortuguese: true,
             });
             const found = res.books.find((item) => item.coverLarge ?? item.thumbnail);
             const url = found?.coverLarge ?? found?.thumbnail;

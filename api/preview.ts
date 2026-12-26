@@ -32,13 +32,13 @@ const PRESET_PREVIEWS: Record<
     title: 'Saga Duna',
     description:
       'A jornada completa da hexalogia original de Frank Herbert por Arrakis — 6 livros em ordem.',
-    firstBookQuery: 'Dune Frank Herbert',
+    firstBookQuery: 'Duna Frank Herbert',
   },
   preset_harry_potter: {
     title: 'Saga Harry Potter',
     description:
       'Todos os 7 livros da jornada mágica em Hogwarts, da Pedra Filosofal às Relíquias da Morte.',
-    firstBookQuery: "Harry Potter and the Philosopher's Stone Rowling",
+    firstBookQuery: 'Harry Potter e a Pedra Filosofal',
   },
 };
 
@@ -76,9 +76,51 @@ function getOrigin(req: VercelReq): string {
 }
 
 async function resolveFirstBookCoverFromQuery(query: string): Promise<string | undefined> {
+  const apiKey = process.env.VITE_GOOGLE_BOOKS_API_KEY?.trim();
+  if (apiKey) {
+    try {
+      const gbRes = await fetch(
+        `https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(query)}&langRestrict=pt&maxResults=5&printType=books&key=${encodeURIComponent(apiKey)}`
+      );
+      if (gbRes.ok) {
+        const gbData = (await gbRes.json()) as {
+          items?: Array<{
+            volumeInfo?: {
+              language?: string;
+              imageLinks?: { thumbnail?: string; small?: string; medium?: string; large?: string };
+            };
+          }>;
+        };
+        const match =
+          gbData.items?.find(
+            (i) =>
+              i.volumeInfo?.language?.toLowerCase().startsWith('pt') &&
+              (i.volumeInfo?.imageLinks?.large ??
+                i.volumeInfo?.imageLinks?.medium ??
+                i.volumeInfo?.imageLinks?.thumbnail)
+          ) ??
+          gbData.items?.find(
+            (i) =>
+              i.volumeInfo?.imageLinks?.large ??
+              i.volumeInfo?.imageLinks?.medium ??
+              i.volumeInfo?.imageLinks?.thumbnail
+          );
+        const cover = upgradeHttps(
+          match?.volumeInfo?.imageLinks?.large ??
+            match?.volumeInfo?.imageLinks?.medium ??
+            match?.volumeInfo?.imageLinks?.small ??
+            match?.volumeInfo?.imageLinks?.thumbnail
+        );
+        if (cover) return cover;
+      }
+    } catch {
+      // fallback Open Library
+    }
+  }
+
   try {
     const res = await fetch(
-      `https://openlibrary.org/search.json?q=${encodeURIComponent(query)}&limit=3&fields=cover_i`
+      `https://openlibrary.org/search.json?q=${encodeURIComponent(`${query} language:por`)}&limit=3&fields=cover_i`
     );
     if (!res.ok) return undefined;
     const data = (await res.json()) as { docs?: Array<{ cover_i?: number }> };

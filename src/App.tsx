@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
   AlertCircle,
+  Bookmark,
+  BookOpen,
+  Check,
   CheckCircle2,
   Cloud,
   Heart,
@@ -15,6 +18,7 @@ import {
 import { Navbar, type NavSection } from './components/layout/Navbar';
 import { BookDetailModal } from './components/books/BookDetailModal';
 import { ReadBooksView } from './components/books/ReadBooksView';
+import { ShelfBooksView } from './components/books/ShelfBooksView';
 import { DiscoverView } from './components/discover/DiscoverView';
 import { DiaryView } from './components/diary/DiaryView';
 import { FeedView } from './components/social/FeedView';
@@ -46,7 +50,9 @@ export default function App() {
     useState<ReadingChallenge | null>(null);
   const [isCreateChallengeOpen, setIsCreateChallengeOpen] = useState(false);
   const [editingChallenge, setEditingChallenge] = useState<ReadingChallenge | null>(null);
-  const [profileTab, setProfileTab] = useState<'overview' | 'challenges'>('overview');
+  const [profileTab, setProfileTab] = useState<
+    'overview' | 'reading' | 'want_to_read' | 'challenges'
+  >('overview');
 
   const debouncedQuery = useDebounce(searchQuery, 420);
   const effectiveSearchQuery = immediateQuery ?? debouncedQuery;
@@ -62,6 +68,7 @@ export default function App() {
     setBookStatus,
     markBookRead,
     unmarkBookRead,
+    removeFromShelf,
     toggleFavorite,
     setBookRating,
     addLog,
@@ -259,7 +266,12 @@ export default function App() {
   const activeBannerError = authError ?? syncError;
 
   const favoriteBooks = Object.values(userBooks).filter((b) => b.isFavorite);
-  const wantToReadBooks = Object.values(userBooks).filter((b) => b.status === 'want_to_read');
+  const readingBooks = Object.values(userBooks)
+    .filter((b) => b.status === 'reading')
+    .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  const wantToReadBooks = Object.values(userBooks)
+    .filter((b) => b.status === 'want_to_read')
+    .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -359,6 +371,22 @@ export default function App() {
             onDeleteLog={deleteLog}
             onUnmarkRead={unmarkBookRead}
             onUncheckChallengeBook={toggleChallengeBook}
+          />
+        )}
+
+        {(activeSection === 'reading_books' || activeSection === 'want_to_read_books') && (
+          <ShelfBooksView
+            shelfStatus={activeSection === 'reading_books' ? 'reading' : 'want_to_read'}
+            userBooks={userBooks}
+            onBack={() => {
+              setProfileTab(activeSection === 'reading_books' ? 'reading' : 'want_to_read');
+              setActiveSection('profile');
+            }}
+            onExplore={() => setActiveSection('discover')}
+            onSelectBook={setSelectedBook}
+            onSetStatus={setBookStatus}
+            onToggleFavorite={toggleFavorite}
+            onRemoveFromShelf={removeFromShelf}
           />
         )}
 
@@ -603,11 +631,11 @@ export default function App() {
             </div>
 
             {/* Abas do Perfil */}
-            <div className="flex items-center gap-2 border-b border-[#262e3d]">
+            <div className="no-scrollbar touch-scroll-x -mx-4 flex items-center gap-1 overflow-x-auto border-b border-[#262e3d] px-4 sm:mx-0 sm:gap-2 sm:px-0">
               <button
                 type="button"
                 onClick={() => setProfileTab('overview')}
-                className={`cursor-pointer border-b-2 px-3 py-2.5 text-xs font-semibold transition-colors ${
+                className={`shrink-0 cursor-pointer border-b-2 px-3 py-2.5 text-xs font-semibold transition-colors ${
                   profileTab === 'overview'
                     ? 'border-[#10e072] text-[#eef2f6]'
                     : 'border-transparent text-[#9aa5b5] hover:text-[#eef2f6]'
@@ -617,8 +645,32 @@ export default function App() {
               </button>
               <button
                 type="button"
+                onClick={() => setProfileTab('reading')}
+                className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 border-b-2 px-3 py-2.5 text-xs font-semibold transition-colors ${
+                  profileTab === 'reading'
+                    ? 'border-[#f5b942] text-[#eef2f6]'
+                    : 'border-transparent text-[#9aa5b5] hover:text-[#eef2f6]'
+                }`}
+              >
+                <BookOpen className="h-3.5 w-3.5 text-[#f5b942]" />
+                Lendo agora ({readingBooks.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => setProfileTab('want_to_read')}
+                className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 border-b-2 px-3 py-2.5 text-xs font-semibold transition-colors ${
+                  profileTab === 'want_to_read'
+                    ? 'border-[#10e072] text-[#eef2f6]'
+                    : 'border-transparent text-[#9aa5b5] hover:text-[#eef2f6]'
+                }`}
+              >
+                <Bookmark className="h-3.5 w-3.5 text-[#9aa5b5]" />
+                Quero ler ({wantToReadBooks.length})
+              </button>
+              <button
+                type="button"
                 onClick={() => setProfileTab('challenges')}
-                className={`inline-flex cursor-pointer items-center gap-1.5 border-b-2 px-3 py-2.5 text-xs font-semibold transition-colors ${
+                className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 border-b-2 px-3 py-2.5 text-xs font-semibold transition-colors ${
                   profileTab === 'challenges'
                     ? 'border-[#10e072] text-[#eef2f6]'
                     : 'border-transparent text-[#9aa5b5] hover:text-[#eef2f6]'
@@ -667,6 +719,121 @@ export default function App() {
                   })}
                 </div>
               </div>
+            ) : profileTab === 'reading' || profileTab === 'want_to_read' ? (
+              /* Abas Lendo agora e Quero ler no Perfil */
+              (() => {
+                const isReadingTab = profileTab === 'reading';
+                const list = isReadingTab ? readingBooks : wantToReadBooks;
+                const fullPageSection: NavSection = isReadingTab
+                  ? 'reading_books'
+                  : 'want_to_read_books';
+
+                return (
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between gap-2">
+                      <h2 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#9aa5b5]">
+                        {isReadingTab ? (
+                          <BookOpen className="h-3.5 w-3.5 text-[#f5b942]" />
+                        ) : (
+                          <Bookmark className="h-3.5 w-3.5 text-[#10e072]" />
+                        )}
+                        {isReadingTab ? 'Lendo agora' : 'Quero ler'} ({list.length})
+                      </h2>
+                      <button
+                        type="button"
+                        onClick={() => setActiveSection(fullPageSection)}
+                        className="cursor-pointer text-xs font-semibold text-[#10e072] hover:underline"
+                      >
+                        Abrir página completa →
+                      </button>
+                    </div>
+
+                    {list.length === 0 ? (
+                      <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-[#262e3d] bg-[#151a22]/60 px-6 py-12 text-center">
+                        {isReadingTab ? (
+                          <BookOpen className="h-7 w-7 text-[#697586]" />
+                        ) : (
+                          <Bookmark className="h-7 w-7 text-[#697586]" />
+                        )}
+                        <p className="mt-2.5 text-sm text-[#9aa5b5]">
+                          {isReadingTab
+                            ? 'Nenhum livro em leitura no momento.'
+                            : 'Você ainda não adicionou livros em “Quero ler”.'}
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => setActiveSection('discover')}
+                          className="mt-4 cursor-pointer rounded-full bg-[#10e072] px-4 py-2 text-xs font-bold text-[#07120c] hover:bg-[#2cf088]"
+                        >
+                          Explorar livros
+                        </button>
+                      </div>
+                    ) : (
+                      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 md:grid-cols-4">
+                        {list.map((item) => {
+                          const bookObj: Book = {
+                            id: item.bookId,
+                            title: item.bookSnapshot.title,
+                            authors: item.bookSnapshot.authors,
+                            publishedYear: item.bookSnapshot.publishedYear,
+                            pageCount: item.bookSnapshot.pageCount,
+                            categories: item.bookSnapshot.categories ?? [],
+                            description: '',
+                            thumbnail: item.bookSnapshot.coverUrl,
+                            coverLarge: item.bookSnapshot.coverUrl,
+                            source: item.bookId.startsWith('ol_')
+                              ? 'open_library'
+                              : 'google_books',
+                          };
+                          return (
+                            <div
+                              key={item.bookId}
+                              className="flex flex-col rounded-xl border border-[#262e3d] bg-[#151a22] p-2.5"
+                            >
+                              <button
+                                type="button"
+                                onClick={() => setSelectedBook(bookObj)}
+                                className="group w-full cursor-pointer text-left focus:outline-none"
+                              >
+                                <div className="book-cover-frame aspect-[2/3] w-full border border-[#262e3d]/80 bg-[#0e1116]">
+                                  {item.bookSnapshot.coverUrl ? (
+                                    <img
+                                      src={item.bookSnapshot.coverUrl}
+                                      alt={item.bookSnapshot.title}
+                                      loading="lazy"
+                                      className="h-full w-full object-cover"
+                                    />
+                                  ) : (
+                                    <div className="flex h-full w-full items-center justify-center p-3 text-center">
+                                      <span className="font-serif-editorial line-clamp-3 text-xs font-semibold text-[#eef2f6]">
+                                        {item.bookSnapshot.title}
+                                      </span>
+                                    </div>
+                                  )}
+                                </div>
+                                <p className="mt-2 line-clamp-1 text-xs font-semibold text-[#eef2f6] group-hover:text-[#10e072]">
+                                  {item.bookSnapshot.title}
+                                </p>
+                                <p className="line-clamp-1 text-[11px] text-[#697586]">
+                                  {item.bookSnapshot.authors[0]}
+                                </p>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setBookStatus(bookObj, 'read')}
+                                className="mt-2 inline-flex w-full cursor-pointer items-center justify-center gap-1 rounded-lg bg-[#10e072]/12 px-2 py-1.5 text-[11px] font-semibold text-[#10e072] transition-colors hover:bg-[#10e072] hover:text-[#07120c]"
+                              >
+                                <Check className="h-3 w-3" />
+                                Marcar lido
+                              </button>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                );
+              })()
             ) : (
               /* Aba de Desafios no Perfil: Em andamento + Concluídos */
               <div className="space-y-8">

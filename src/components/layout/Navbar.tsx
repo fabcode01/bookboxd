@@ -11,7 +11,9 @@ export type NavSection =
   | 'social'
   | 'lists'
   | 'profile'
-  | 'read_books';
+  | 'read_books'
+  | 'reading_books'
+  | 'want_to_read_books';
 
 interface NavbarProps {
   activeSection: NavSection;

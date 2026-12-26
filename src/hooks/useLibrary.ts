@@ -361,6 +361,34 @@ export function useLibrary(user: User | null) {
     [logs, userBooks, user]
   );
 
+  const removeFromShelf = useCallback(
+    (bookId: string) => {
+      const existing = userBooks[bookId];
+      if (!existing) return;
+
+      if (user && db) {
+        setRemoteBooks((prev) => {
+          const copy = { ...prev };
+          delete copy[bookId];
+          return copy;
+        });
+        void deleteDoc(doc(db, COLLECTIONS.userBooks, existing.id)).catch((err) => {
+          console.error('Erro ao remover livro da estante:', err);
+          setRemoteBooks((prev) => ({ ...prev, [bookId]: existing }));
+          setSyncError('Não foi possível remover o livro da estante.');
+        });
+        return;
+      }
+
+      setLocalBooks((prev) => {
+        const copy = { ...prev };
+        delete copy[bookId];
+        return copy;
+      });
+    },
+    [userBooks, user]
+  );
+
   const toggleFavorite = useCallback(
     (book: Book) => {
       void persistUserBook(book, (existing) => ({
@@ -721,6 +749,7 @@ export function useLibrary(user: User | null) {
     setBookStatus,
     markBookRead,
     unmarkBookRead,
+    removeFromShelf,
     toggleFavorite,
     setBookRating,
     addLog,

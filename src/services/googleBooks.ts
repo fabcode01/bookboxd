@@ -122,6 +122,33 @@ function normalizeKey(book: Book): string {
   return `${title}|${author}`;
 }
 
+function isPortugueseLanguage(lang?: string): boolean {
+  if (!lang) return false;
+  const norm = lang.toLowerCase();
+  return norm === 'por' || norm === 'pt' || norm.startsWith('pt-') || norm.startsWith('pt_');
+}
+
+function sortPortugueseFirst(books: Book[]): Book[] {
+  const pt: Book[] = [];
+  const other: Book[] = [];
+  for (const book of books) {
+    if (isPortugueseLanguage(book.language)) pt.push(book);
+    else other.push(book);
+  }
+  return [...pt, ...other];
+}
+
+function interleaveGroups(groups: Book[][]): Book[] {
+  const result: Book[] = [];
+  const maxLen = groups.reduce((max, g) => Math.max(max, g.length), 0);
+  for (let i = 0; i < maxLen; i += 1) {
+    for (const group of groups) {
+      if (i < group.length) result.push(group[i]);
+    }
+  }
+  return result;
+}
+
 function curateBooks(raw: Book[], options: { requireCover?: boolean } = {}): Book[] {
   const seen = new Set<string>();
   const result: Book[] = [];
@@ -233,18 +260,21 @@ export async function searchBooks(
     maxResults?: number;
     signal?: AbortSignal;
     preferPortuguese?: boolean;
+    strictPortuguese?: boolean;
     requireCover?: boolean;
     orderBy?: 'relevance' | 'newest';
   } = {}
 ): Promise<SearchBooksResult> {
   const query = rawQuery.trim();
   const maxResults = options.maxResults ?? 20;
+  const preferPortuguese = options.preferPortuguese ?? true;
+  const strictPortuguese = options.strictPortuguese ?? false;
 
   if (!query) {
     return { books: [], totalItems: 0, provider: 'google_books' };
   }
 
-  const cacheKey = `search:${query}:${maxResults}:${options.preferPortuguese ? 'pt' : 'any'}:${options.orderBy ?? 'relevance'}`;
+  const cacheKey = `search:${query}:${maxResults}:${preferPortuguese ? (strictPortuguese ? 'pt-strict' : 'pt') : 'any'}:${options.requireCover ? 'cov' : 'all'}:${options.orderBy ?? 'relevance'}`;
   const cached = getCached(cacheKey);
   if (cached) return cached;
 
@@ -253,47 +283,96 @@ export async function searchBooks(
   const apiKey = hasGoogleApiKey();
   let googleRateLimited = false;
 
-  const params = new URLSearchParams({
-    q: formattedQuery,
-    maxResults: String(Math.min(maxResults + 8, 40)),
-    printType: 'books',
-    orderBy: options.orderBy ?? 'relevance',
-  });
+  const fetchGoogle = async (restrictPt: boolean) => {
+    const params = new URLSearchParams({
+      q: formattedQuery,
+      maxResults: String(Math.min(maxResults + 16, 40)),
+      printType: 'books',
+      orderBy: options.orderBy ?? 'relevance',
+    });
 
-  if (options.preferPortuguese && !isbn) {
-    params.set('langRestrict', 'pt');
-  }
-  if (apiKey) {
-    params.set('key', apiKey);
-  }
+    if (restrictPt && !isbn) {
+      params.set('langRestrict', 'pt');
+    }
+    if (apiKey) {
+      params.set('key', apiKey);
+    }
 
-  // 1) Tenta Google Books API primeiro
-  try {
     const response = await fetch(`${GOOGLE_BOOKS_ENDPOINT}?${params.toString()}`, {
       signal: options.signal,
     });
 
     if (response.status === 429) {
       googleRateLimited = true;
-    } else if (response.ok) {
-      const data = (await response.json()) as GoogleBooksResponse;
-      const mapped = (data.items ?? [])
-        .map(mapGoogleBook)
-        .filter((b): b is Book => b !== null);
-      const curated = curateBooks(mapped, { requireCover: options.requireCover }).slice(
-        0,
-        maxResults
-      );
+      return { books: [] as Book[], totalItems: 0 };
+    }
+    if (!response.ok) {
+      return { books: [] as Book[], totalItems: 0 };
+    }
+    const data = (await response.json()) as GoogleBooksResponse;
+    const mapped = (data.items ?? [])
+      .map(mapGoogleBook)
+      .filter((b): b is Book => b !== null);
+    return { books: mapped, totalItems: data.totalItems ?? mapped.length };
+  };
 
-      if (curated.length > 0) {
+  // 1) Tenta Google Books API primeiro (priorizando edições PT-BR)
+  try {
+    const primary = await fetchGoogle(preferPortuguese);
+    const curatedPrimary = curateBooks(sortPortugueseFirst(primary.books), {
+      requireCover: options.requireCover,
+    });
+    const ptOnly = curatedPrimary.filter((b) => isPortugueseLanguage(b.language));
+
+    if (strictPortuguese && !isbn) {
+      if (ptOnly.length > 0) {
         const result: SearchBooksResult = {
-          books: curated,
-          totalItems: data.totalItems ?? curated.length,
+          books: ptOnly.slice(0, maxResults),
+          totalItems: primary.totalItems,
           provider: 'google_books',
         };
         setCached(cacheKey, result);
         return result;
       }
+    } else if (preferPortuguese && !isbn) {
+      // Se achou pelo menos 3 em PT-BR, foca 100% em PT-BR; senão completa com outros
+      const chosen =
+        ptOnly.length >= 3
+          ? ptOnly.slice(0, maxResults)
+          : curatedPrimary.slice(0, maxResults);
+      if (chosen.length > 0) {
+        const result: SearchBooksResult = {
+          books: chosen,
+          totalItems: primary.totalItems,
+          provider: 'google_books',
+        };
+        setCached(cacheKey, result);
+        return result;
+      }
+      // Se não achou nada com langRestrict=pt, tenta busca global para não deixar vazio
+      if (!googleRateLimited) {
+        const fallback = await fetchGoogle(false);
+        const curatedFallback = curateBooks(sortPortugueseFirst(fallback.books), {
+          requireCover: options.requireCover,
+        }).slice(0, maxResults);
+        if (curatedFallback.length > 0) {
+          const result: SearchBooksResult = {
+            books: curatedFallback,
+            totalItems: fallback.totalItems,
+            provider: 'google_books',
+          };
+          setCached(cacheKey, result);
+          return result;
+        }
+      }
+    } else if (curatedPrimary.length > 0) {
+      const result: SearchBooksResult = {
+        books: curatedPrimary.slice(0, maxResults),
+        totalItems: primary.totalItems,
+        provider: 'google_books',
+      };
+      setCached(cacheKey, result);
+      return result;
     }
   } catch (err) {
     if (err instanceof DOMException && err.name === 'AbortError') {
@@ -301,36 +380,50 @@ export async function searchBooks(
     }
   }
 
-  // 2) Fallback automático: Open Library
-  const olParams = new URLSearchParams({
-    q: isbn ? `isbn:${isbn}` : query,
-    limit: String(Math.min(maxResults + 12, 40)),
-    fields:
-      'key,title,author_name,first_publish_year,number_of_pages_median,subject,isbn,cover_i,publisher,language',
-  });
+  // 2) Fallback automático: Open Library (priorizando idioma português)
+  const fetchOpenLibrary = async (restrictPor: boolean) => {
+    const q = isbn ? `isbn:${isbn}` : restrictPor ? `${query} language:por` : query;
+    const olParams = new URLSearchParams({
+      q,
+      limit: String(Math.min(maxResults + 16, 40)),
+      fields:
+        'key,title,author_name,first_publish_year,number_of_pages_median,subject,isbn,cover_i,publisher,language',
+    });
 
-  const olResponse = await fetch(`${OPEN_LIBRARY_SEARCH}?${olParams.toString()}`, {
-    signal: options.signal,
-  });
+    const olResponse = await fetch(`${OPEN_LIBRARY_SEARCH}?${olParams.toString()}`, {
+      signal: options.signal,
+    });
 
-  if (!olResponse.ok) {
-    throw new Error('Não foi possível consultar o catálogo de livros agora.');
+    if (!olResponse.ok) {
+      throw new Error('Não foi possível consultar o catálogo de livros agora.');
+    }
+
+    const olData = (await olResponse.json()) as OpenLibrarySearchResponse;
+    const mapped = (olData.docs ?? [])
+      .map((doc) => mapOpenLibraryDoc(doc))
+      .filter((b): b is Book => b !== null);
+    return { books: mapped, totalItems: olData.numFound ?? mapped.length };
+  };
+
+  let olPrimary = await fetchOpenLibrary(preferPortuguese && !isbn);
+  if (preferPortuguese && !isbn && olPrimary.books.length < 3 && !strictPortuguese) {
+    const olBroad = await fetchOpenLibrary(false);
+    olPrimary = {
+      books: [...olPrimary.books, ...olBroad.books],
+      totalItems: Math.max(olPrimary.totalItems, olBroad.totalItems),
+    };
   }
 
-  const olData = (await olResponse.json()) as OpenLibrarySearchResponse;
-  const mapped = (olData.docs ?? [])
-    .map((doc) => mapOpenLibraryDoc(doc))
-    .filter((b): b is Book => b !== null);
-
-  // Prioriza resultados com capa; completa com sem capa apenas se não for requireCover
-  const withCover = curateBooks(mapped, { requireCover: true });
+  const prioritized = sortPortugueseFirst(olPrimary.books);
+  // Prioriza resultados com capa (mantendo PT-BR na frente)
+  const withCover = curateBooks(prioritized, { requireCover: true });
   const curated = options.requireCover
     ? withCover.slice(0, maxResults)
-    : curateBooks([...withCover, ...mapped]).slice(0, maxResults);
+    : curateBooks([...withCover, ...prioritized]).slice(0, maxResults);
 
   const result: SearchBooksResult = {
     books: curated,
-    totalItems: olData.numFound ?? curated.length,
+    totalItems: olPrimary.totalItems,
     provider: 'open_library',
     googleRateLimited,
   };
@@ -343,6 +436,8 @@ export interface DiscoverShelfSpec {
   title: string;
   subtitle?: string;
   googleQuery: string;
+  /** Consultas curadas para trazer livros populares em PT-BR com capa no Google Books. */
+  ptQueries: string[];
   openLibrarySubject?: string;
   isTrending?: boolean;
   categoryLabel?: string;
@@ -353,8 +448,9 @@ export const DISCOVER_SHELVES: DiscoverShelfSpec[] = [
   {
     id: 'trending',
     title: 'Em alta agora',
-    subtitle: 'Ficção em destaque para começar sua próxima leitura',
-    googleQuery: 'subject:fiction',
+    subtitle: 'Destaques populares em português para sua próxima leitura',
+    googleQuery: 'Torto Arado',
+    ptQueries: ['Torto Arado', 'Carla Madeira', 'Raphael Montes', 'Taylor Jenkins Reid'],
     isTrending: true,
     categoryLabel: 'Em alta',
   },
@@ -362,39 +458,67 @@ export const DISCOVER_SHELVES: DiscoverShelfSpec[] = [
     id: 'brazilian',
     title: 'Literatura brasileira',
     subtitle: 'Grandes vozes nacionais em edições com capa e sinopse',
-    googleQuery: '"Machado de Assis" OR "Clarice Lispector" OR "Jorge Amado"',
+    googleQuery: 'inauthor:"Machado de Assis"',
+    ptQueries: [
+      'inauthor:"Machado de Assis"',
+      'inauthor:"Clarice Lispector"',
+      'inauthor:"Jorge Amado"',
+    ],
     openLibrarySubject: 'brazilian_literature',
     categoryLabel: 'Brasileira',
   },
   {
     id: 'scifi',
     title: 'Ficção científica',
-    subtitle: 'Mundos distantes, distopias e futuros possíveis',
-    googleQuery: 'subject:"science fiction"',
+    subtitle: 'Mundos distantes, distopias e futuros possíveis em PT-BR',
+    googleQuery: 'Duna Frank Herbert',
+    ptQueries: [
+      'Duna Frank Herbert',
+      'inauthor:"Isaac Asimov"',
+      'Admirável Mundo Novo',
+      'Fahrenheit 451',
+    ],
     openLibrarySubject: 'science_fiction',
     categoryLabel: 'Ficção Científica',
   },
   {
     id: 'fantasy',
     title: 'Fantasia & Aventura',
-    subtitle: 'Sagas épicas, magia e universos inesquecíveis',
-    googleQuery: 'subject:fantasy',
+    subtitle: 'Sagas épicas, magia e universos inesquecíveis em PT-BR',
+    googleQuery: 'O Senhor dos Anéis',
+    ptQueries: [
+      'O Senhor dos Anéis',
+      'inauthor:"J. K. Rowling"',
+      'inauthor:"Rick Riordan"',
+      'As Crônicas de Gelo e Fogo',
+    ],
     openLibrarySubject: 'fantasy',
     categoryLabel: 'Fantasia',
   },
   {
     id: 'mystery',
     title: 'Suspense & Mistério',
-    subtitle: 'Tramas tensas e reviravoltas até a última página',
-    googleQuery: 'subject:mystery',
+    subtitle: 'Tramas tensas e reviravoltas até a última página em PT-BR',
+    googleQuery: 'inauthor:"Agatha Christie"',
+    ptQueries: [
+      'inauthor:"Agatha Christie"',
+      'inauthor:"Harlan Coben"',
+      'inauthor:"Stephen King"',
+    ],
     openLibrarySubject: 'mystery_and_detective_stories',
     categoryLabel: 'Suspense',
   },
   {
     id: 'classics',
     title: 'Clássicos atemporais',
-    subtitle: 'Obras essenciais que marcaram gerações',
-    googleQuery: 'subject:classics',
+    subtitle: 'Obras essenciais traduzidas que marcaram gerações',
+    googleQuery: 'inauthor:"Jane Austen"',
+    ptQueries: [
+      'inauthor:"Jane Austen"',
+      'inauthor:"Dostoiévski"',
+      'Cem Anos de Solidão',
+      'O Pequeno Príncipe',
+    ],
     openLibrarySubject: 'classics',
     categoryLabel: 'Clássicos',
   },
@@ -405,28 +529,56 @@ export async function fetchDiscoverShelf(
   options: { limit?: number; signal?: AbortSignal } = {}
 ): Promise<SearchBooksResult> {
   const limit = options.limit ?? 14;
-  const cacheKey = `shelf:${shelf.id}:${limit}`;
+  const cacheKey = `shelf:${shelf.id}:${limit}:pt`;
   const cached = getCached(cacheKey);
   if (cached) return cached;
 
   const apiKey = hasGoogleApiKey();
   let googleRateLimited = false;
 
-  // Se o usuário já configurou a chave do Google Books, prioriza Google Books em PT-BR!
+  // Se há chave do Google Books, busca prateleiras curadas em PT-BR e intercala autores/títulos
   if (apiKey) {
     try {
-      const gbResult = await searchBooks(shelf.googleQuery, {
-        maxResults: limit,
-        signal: options.signal,
-        preferPortuguese: true,
-        requireCover: true,
-        orderBy: shelf.orderBy ?? 'relevance',
-      });
-      if (gbResult.provider === 'google_books' && gbResult.books.length >= 4) {
-        setCached(cacheKey, gbResult);
-        return gbResult;
+      const queries = shelf.ptQueries.length ? shelf.ptQueries : [shelf.googleQuery];
+      const settled = await Promise.allSettled(
+        queries.map((q) =>
+          searchBooks(q, {
+            maxResults: Math.max(8, Math.ceil(limit / queries.length) + 4),
+            signal: options.signal,
+            preferPortuguese: true,
+            strictPortuguese: true,
+            requireCover: true,
+            orderBy: shelf.orderBy ?? 'relevance',
+          })
+        )
+      );
+
+      const groups: Book[][] = [];
+      for (const item of settled) {
+        if (item.status === 'fulfilled') {
+          if (item.value.googleRateLimited) googleRateLimited = true;
+          if (item.value.provider === 'google_books' && item.value.books.length > 0) {
+            groups.push(item.value.books);
+          }
+        } else if (item.reason instanceof DOMException && item.reason.name === 'AbortError') {
+          throw item.reason;
+        }
       }
-      googleRateLimited = Boolean(gbResult.googleRateLimited);
+
+      const interleaved = curateBooks(interleaveGroups(groups), { requireCover: true }).slice(
+        0,
+        limit
+      );
+
+      if (interleaved.length >= 4) {
+        const result: SearchBooksResult = {
+          books: interleaved,
+          totalItems: interleaved.length,
+          provider: 'google_books',
+        };
+        setCached(cacheKey, result);
+        return result;
+      }
     } catch (err) {
       if (err instanceof DOMException && err.name === 'AbortError') throw err;
     }
@@ -434,10 +586,10 @@ export async function fetchDiscoverShelf(
     googleRateLimited = true;
   }
 
-  // Sem chave (ou em caso de 429): Open Library Trending / Subjects (rápido e cheio de capas HD)
+  // Sem chave (ou em caso de 429): Open Library priorizando obras com edição em português
   const url = shelf.isTrending
-    ? `${OPEN_LIBRARY_TRENDING}?limit=${limit + 10}`
-    : `${OPEN_LIBRARY_SUBJECT}/${shelf.openLibrarySubject ?? 'fiction'}.json?limit=${limit + 12}`;
+    ? `${OPEN_LIBRARY_TRENDING}?limit=${limit + 12}`
+    : `${OPEN_LIBRARY_SUBJECT}/${shelf.openLibrarySubject ?? 'fiction'}.json?limit=${limit + 16}`;
 
   const response = await fetch(url, { signal: options.signal });
   if (!response.ok) {
@@ -448,7 +600,10 @@ export async function fetchDiscoverShelf(
   const mapped = (data.works ?? [])
     .map((doc) => mapOpenLibraryDoc(doc, shelf.categoryLabel))
     .filter((b): b is Book => b !== null);
-  const curated = curateBooks(mapped, { requireCover: true }).slice(0, limit);
+  const curated = curateBooks(sortPortugueseFirst(mapped), { requireCover: true }).slice(
+    0,
+    limit
+  );
 
   const result: SearchBooksResult = {
     books: curated,

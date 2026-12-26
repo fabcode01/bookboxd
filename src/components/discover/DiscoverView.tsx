@@ -92,7 +92,7 @@ export function DiscoverView({
           ? await searchBooks(trimmedQuery, {
               maxResults: 24,
               signal,
-              preferPortuguese: Boolean(hasApiKey),
+              preferPortuguese: true,
             })
           : await fetchDiscoverShelf(activeShelf!, { limit: 24, signal });
         setGridBooks(result.books);
