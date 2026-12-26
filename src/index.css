@@ -26,13 +26,26 @@
     background-color: var(--color-canvas);
     color: var(--color-text-primary);
     font-family: var(--font-sans);
+    overflow-x: clip;
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
   }
 
   body {
-    min-height: 100vh;
+    min-height: 100dvh;
+    overflow-x: clip;
     background:
       radial-gradient(ellipse 80% 45% at 50% -10%, rgba(16, 224, 114, 0.08), transparent 65%),
       var(--color-canvas);
+  }
+
+  /* Evita zoom automático do iOS Safari ao focar inputs/textareas/selects */
+  @media (max-width: 639px) {
+    input,
+    textarea,
+    select {
+      font-size: 16px;
+    }
   }
 
   /* Scrollbar discreta para dark mode */
@@ -67,12 +80,33 @@
     border-color 180ms ease;
 }
 
-.group:hover .book-cover-frame,
+@media (hover: hover) {
+  .group:hover .book-cover-frame {
+    transform: translateY(-3px);
+    box-shadow:
+      0 0 0 2px #10e072,
+      0 18px 32px -12px rgba(0, 0, 0, 0.8);
+  }
+}
+
 .book-cover-frame:focus-visible {
   transform: translateY(-3px);
   box-shadow:
     0 0 0 2px #10e072,
     0 18px 32px -12px rgba(0, 0, 0, 0.8);
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.touch-scroll-x {
+  -webkit-overflow-scrolling: touch;
 }
 
 .font-serif-editorial {

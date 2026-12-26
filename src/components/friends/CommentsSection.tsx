@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { User } from 'firebase/auth';
 import {
   addDoc,
@@ -30,6 +30,7 @@ export function CommentsSection({
   const [text, setText] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (!db || !user) {
@@ -92,6 +93,7 @@ export function CommentsSection({
       await addDoc(collection(db, COLLECTIONS.logs, logId, COLLECTIONS.comments), payload);
       setText('');
       setIsOpen(true);
+      inputRef.current?.blur();
     } catch (err) {
       console.error('Erro ao enviar comentário:', err);
       const code = (err as { code?: string })?.code;
@@ -201,18 +203,20 @@ export function CommentsSection({
           {/* Novo comentário */}
           <form onSubmit={(e) => void handleSubmit(e)} className="flex items-center gap-2">
             <input
+              ref={inputRef}
               type="text"
+              enterKeyHint="send"
               value={text}
               onChange={(e) => setText(e.target.value)}
               placeholder="Escreva um comentário..."
               maxLength={600}
-              className="h-9 flex-1 rounded-lg border border-[#262e3d] bg-[#0e1116] px-3 text-xs text-[#eef2f6] placeholder-[#697586] outline-none transition-colors focus:border-[#10e072]"
+              className="h-10 flex-1 rounded-lg border border-[#262e3d] bg-[#0e1116] px-3 text-base text-[#eef2f6] placeholder-[#697586] outline-none transition-colors focus:border-[#10e072] sm:h-9 sm:text-xs"
             />
             <button
               type="submit"
               disabled={!text.trim() || isSubmitting}
               aria-label="Enviar comentário"
-              className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg bg-[#10e072] px-3 text-xs font-bold text-[#07120c] transition-colors hover:bg-[#2cf088] disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-lg bg-[#10e072] px-3.5 text-xs font-bold text-[#07120c] transition-colors hover:bg-[#2cf088] disabled:cursor-not-allowed disabled:opacity-50 sm:h-9 sm:px-3"
             >
               <Send className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Enviar</span>

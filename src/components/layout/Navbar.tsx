@@ -1,9 +1,17 @@
 import { useEffect, useRef } from 'react';
-import { BookOpen, Compass, LogIn, LogOut, Rss, Search, User, Users, X } from 'lucide-react';
+import { BookOpen, Compass, LogIn, LogOut, Rss, Search, ShieldCheck, Trophy, User, Users, X } from 'lucide-react';
 import type { User as FirebaseUser } from 'firebase/auth';
 import { BrandLogo } from '../ui/BrandLogo';
 
-export type NavSection = 'discover' | 'feed' | 'diary' | 'social' | 'lists' | 'profile';
+export type NavSection =
+  | 'discover'
+  | 'feed'
+  | 'challenges'
+  | 'diary'
+  | 'social'
+  | 'lists'
+  | 'profile'
+  | 'read_books';
 
 interface NavbarProps {
   activeSection: NavSection;
@@ -13,6 +21,7 @@ interface NavbarProps {
   onSearchSubmit: (value: string) => void;
   savedCount: number;
   isFirebaseConfigured: boolean;
+  isAdmin?: boolean;
   user: FirebaseUser | null;
   onSignIn: () => void;
   onSignOut: () => void;
@@ -21,6 +30,7 @@ interface NavbarProps {
 const NAV_ITEMS: Array<{ id: NavSection; label: string; icon: typeof Compass }> = [
   { id: 'discover', label: 'Descobrir', icon: Compass },
   { id: 'feed', label: 'Feed', icon: Rss },
+  { id: 'challenges', label: 'Desafios', icon: Trophy },
   { id: 'diary', label: 'Diário', icon: BookOpen },
   { id: 'social', label: 'Pessoas', icon: Users },
 ];
@@ -33,6 +43,7 @@ export function Navbar({
   onSearchSubmit,
   savedCount,
   isFirebaseConfigured,
+  isAdmin = false,
   user,
   onSignIn,
   onSignOut,
@@ -53,176 +64,230 @@ export function Navbar({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
+  const blurSearchInput = () => {
+    inputRef.current?.blur();
+    if (document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur();
+    }
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     onChangeSection('discover');
     onSearchSubmit(searchQuery);
+    blurSearchInput();
   };
 
-  return (
-    <header className="sticky top-0 z-40 border-b border-[#262e3d]/80 bg-[#0e1116]/85 backdrop-blur-xl">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-        {/* Esquerda: Marca + Navegação */}
-        <div className="flex items-center gap-6 lg:gap-8">
-          <button
-            type="button"
-            onClick={() => onChangeSection('discover')}
-            className="shrink-0 cursor-pointer focus:outline-none"
-            aria-label="Ir para o início do Bookbox"
-          >
-            <BrandLogo />
-          </button>
+  const handleClear = () => {
+    onSearchChange('');
+    onSearchSubmit('');
+    blurSearchInput();
+  };
 
-          <nav className="hidden items-center gap-1 md:flex" aria-label="Principal">
-            {NAV_ITEMS.map(({ id, label, icon: Icon }) => {
-              const isActive = activeSection === id;
-              return (
-                <button
-                  key={id}
-                  type="button"
-                  onClick={() => onChangeSection(id)}
-                  className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
-                    isActive
-                      ? 'bg-[#1c222d] text-[#eef2f6]'
-                      : 'text-[#9aa5b5] hover:bg-[#151a22] hover:text-[#eef2f6]'
-                  }`}
-                >
-                  <Icon
-                    className={`h-4 w-4 ${isActive ? 'text-[#10e072]' : 'text-[#697586]'}`}
-                  />
-                  {label}
-                  {id === 'diary' && savedCount > 0 && (
-                    <span className="ml-0.5 rounded-full bg-[#10e072]/15 px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-[#10e072]">
-                      {savedCount}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </nav>
-        </div>
-
-        {/* Centro/Direita: Busca rápida */}
-        <form
-          onSubmit={handleSubmit}
-          className="relative flex w-full max-w-md items-center"
-          role="search"
+  const renderSearchForm = (formClassName: string, attachRef: boolean) => (
+    <form
+      onSubmit={handleSubmit}
+      action="."
+      className={`relative flex items-center ${formClassName}`}
+      role="search"
+    >
+      <Search
+        className="pointer-events-none absolute left-3.5 h-4 w-4 text-[#697586]"
+        aria-hidden="true"
+      />
+      <input
+        ref={attachRef ? inputRef : undefined}
+        type="search"
+        enterKeyHint="search"
+        inputMode="search"
+        autoComplete="off"
+        autoCorrect="off"
+        autoCapitalize="none"
+        spellCheck={false}
+        value={searchQuery}
+        onChange={(e) => {
+          onSearchChange(e.target.value);
+          if (activeSection !== 'discover') {
+            onChangeSection('discover');
+          }
+        }}
+        placeholder="Buscar título, autor ou ISBN..."
+        aria-label="Buscar livros por título, autor ou ISBN"
+        className="h-10 w-full rounded-full border border-[#262e3d] bg-[#151a22] pl-10 pr-10 text-base text-[#eef2f6] placeholder-[#697586] outline-none transition-all focus:border-[#10e072]/70 focus:bg-[#1c222d] focus:ring-2 focus:ring-[#10e072]/15 md:h-9.5 md:pr-16 md:text-sm [&::-webkit-search-cancel-button]:hidden"
+      />
+      <button type="submit" className="sr-only" tabIndex={-1}>
+        Buscar
+      </button>
+      {searchQuery ? (
+        <button
+          type="button"
+          onClick={handleClear}
+          aria-label="Limpar busca"
+          className="absolute right-2.5 inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-[#9aa5b5] transition-colors hover:bg-[#262e3d] hover:text-[#eef2f6] md:h-5 md:w-5"
         >
-          <Search
-            className="pointer-events-none absolute left-3 h-4 w-4 text-[#697586]"
-            aria-hidden="true"
-          />
-          <input
-            ref={inputRef}
-            type="search"
-            value={searchQuery}
-            onChange={(e) => {
-              onSearchChange(e.target.value);
-              if (activeSection !== 'discover') {
-                onChangeSection('discover');
-              }
-            }}
-            placeholder="Buscar título, autor ou ISBN..."
-            aria-label="Buscar livros por título, autor ou ISBN"
-            className="h-9.5 w-full rounded-full border border-[#262e3d] bg-[#151a22] pl-9 pr-16 text-sm text-[#eef2f6] placeholder-[#697586] outline-none transition-all focus:border-[#10e072]/70 focus:bg-[#1c222d] focus:ring-2 focus:ring-[#10e072]/15 [&::-webkit-search-cancel-button]:hidden"
-          />
-          {searchQuery ? (
-            <button
-              type="button"
-              onClick={() => onSearchChange('')}
-              aria-label="Limpar busca"
-              className="absolute right-2.5 inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-full text-[#9aa5b5] transition-colors hover:bg-[#262e3d] hover:text-[#eef2f6]"
-            >
-              <X className="h-3.5 w-3.5" />
-            </button>
-          ) : (
-            <kbd className="pointer-events-none absolute right-2.5 hidden rounded border border-[#2d3748] bg-[#1c222d] px-1.5 py-0.5 text-[10px] font-medium text-[#697586] sm:inline-block">
-              Ctrl K
-            </kbd>
-          )}
-        </form>
+          <X className="h-4 w-4 md:h-3.5 md:w-3.5" />
+        </button>
+      ) : (
+        <kbd className="pointer-events-none absolute right-2.5 hidden rounded border border-[#2d3748] bg-[#1c222d] px-1.5 py-0.5 text-[10px] font-medium text-[#697586] md:inline-block">
+          Ctrl K
+        </kbd>
+      )}
+    </form>
+  );
 
-        {/* Direita: Avatar (Perfil) + Auth */}
-        <div className="flex shrink-0 items-center gap-2">
-          {!user && isFirebaseConfigured && (
-            <button
-              type="button"
-              onClick={onSignIn}
-              className="hidden h-9 cursor-pointer items-center gap-1.5 rounded-full bg-[#10e072] px-3.5 text-xs font-bold text-[#07120c] transition-colors hover:bg-[#2cf088] sm:inline-flex"
-            >
-              <LogIn className="h-3.5 w-3.5" />
-              Entrar
-            </button>
-          )}
+  return (
+    <>
+      <header className="sticky top-0 z-40 border-b border-[#262e3d]/80 bg-[#0e1116]/90 pt-[env(safe-area-inset-top)] backdrop-blur-xl">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="flex h-14 items-center justify-between gap-3 md:h-16 md:gap-4">
+            {/* Esquerda: Marca + Navegação */}
+            <div className="flex shrink-0 items-center gap-6 lg:gap-8">
+              <button
+                type="button"
+                onClick={() => onChangeSection('discover')}
+                className="shrink-0 cursor-pointer focus:outline-none"
+                aria-label="Ir para o início do Bookbox"
+              >
+                <BrandLogo />
+              </button>
 
-          <button
-            type="button"
-            onClick={() => onChangeSection('profile')}
-            title="Abrir perfil"
-            aria-label="Abrir perfil"
-            className={`inline-flex h-9 cursor-pointer items-center gap-2 rounded-full border p-1 transition-colors ${
-              activeSection === 'profile'
-                ? 'border-[#10e072] bg-[#10e072]/10'
-                : 'border-[#262e3d] bg-[#151a22] hover:border-[#344054] hover:bg-[#1c222d]'
-            } ${user ? 'sm:pr-3' : 'pr-1 sm:pr-3'}`}
-          >
-            {user?.photoURL ? (
-              <img
-                src={user.photoURL}
-                alt={user.displayName ?? 'Avatar'}
-                className="h-7 w-7 rounded-full object-cover"
-                referrerPolicy="no-referrer"
-              />
-            ) : user ? (
-              <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#10e072]/20 text-[11px] font-bold text-[#10e072]">
-                {(user.displayName ?? user.email ?? 'U')[0].toUpperCase()}
-              </span>
-            ) : (
-              <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#1c222d] text-[#9aa5b5]">
-                <User className="h-4 w-4" />
-              </span>
-            )}
-            <span className="hidden max-w-28 truncate text-xs font-semibold text-[#eef2f6] sm:inline">
-              {user ? user.displayName?.split(' ')[0] ?? 'Perfil' : 'Perfil'}
-            </span>
-          </button>
+              <nav className="hidden items-center gap-1 md:flex" aria-label="Principal">
+                {NAV_ITEMS.map(({ id, label, icon: Icon }) => {
+                  const isActive = activeSection === id;
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      onClick={() => onChangeSection(id)}
+                      className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
+                        isActive
+                          ? 'bg-[#1c222d] text-[#eef2f6]'
+                          : 'text-[#9aa5b5] hover:bg-[#151a22] hover:text-[#eef2f6]'
+                      }`}
+                    >
+                      <Icon
+                        className={`h-4 w-4 ${isActive ? 'text-[#10e072]' : 'text-[#697586]'}`}
+                      />
+                      {label}
+                      {id === 'diary' && savedCount > 0 && (
+                        <span className="ml-0.5 rounded-full bg-[#10e072]/15 px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-[#10e072]">
+                          {savedCount}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </nav>
+            </div>
 
-          {user && (
-            <button
-              type="button"
-              onClick={onSignOut}
-              title="Sair"
-              aria-label="Sair da conta"
-              className="hidden h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[#262e3d] bg-[#151a22] text-[#9aa5b5] transition-colors hover:border-[#344054] hover:text-[#eef2f6] sm:inline-flex"
-            >
-              <LogOut className="h-3.5 w-3.5" />
-            </button>
-          )}
+            {/* Centro (desktop): Busca rápida */}
+            {renderSearchForm('hidden w-full max-w-md md:flex', true)}
+
+            {/* Direita: Selo Admin + Avatar (Perfil) + Auth */}
+            <div className="flex shrink-0 items-center gap-2">
+              {isAdmin && (
+                <span
+                  title="Conta administradora"
+                  className="inline-flex h-7 items-center gap-1 rounded-full border border-[#f5b942]/40 bg-[#f5b942]/12 px-2 text-[10px] font-bold uppercase tracking-wider text-[#f5b942] sm:px-2.5"
+                >
+                  <ShieldCheck className="h-3 w-3 shrink-0" />
+                  Admin
+                </span>
+              )}
+
+              {!user && isFirebaseConfigured && (
+                <button
+                  type="button"
+                  onClick={onSignIn}
+                  className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full bg-[#10e072] px-3 text-xs font-bold text-[#07120c] transition-colors hover:bg-[#2cf088] sm:px-3.5"
+                >
+                  <LogIn className="h-3.5 w-3.5" />
+                  Entrar
+                </button>
+              )}
+
+              <button
+                type="button"
+                onClick={() => onChangeSection('profile')}
+                title="Abrir perfil"
+                aria-label="Abrir perfil"
+                className={`inline-flex h-9 cursor-pointer items-center gap-2 rounded-full border p-1 transition-colors ${
+                  activeSection === 'profile'
+                    ? 'border-[#10e072] bg-[#10e072]/10'
+                    : 'border-[#262e3d] bg-[#151a22] hover:border-[#344054] hover:bg-[#1c222d]'
+                } ${user ? 'sm:pr-3' : 'pr-1 sm:pr-3'}`}
+              >
+                {user?.photoURL ? (
+                  <img
+                    src={user.photoURL}
+                    alt={user.displayName ?? 'Avatar'}
+                    className="h-7 w-7 rounded-full object-cover"
+                    referrerPolicy="no-referrer"
+                  />
+                ) : user ? (
+                  <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#10e072]/20 text-[11px] font-bold text-[#10e072]">
+                    {(user.displayName ?? user.email ?? 'U')[0].toUpperCase()}
+                  </span>
+                ) : (
+                  <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#1c222d] text-[#9aa5b5]">
+                    <User className="h-4 w-4" />
+                  </span>
+                )}
+                <span className="hidden max-w-28 truncate text-xs font-semibold text-[#eef2f6] sm:inline">
+                  {user ? user.displayName?.split(' ')[0] ?? 'Perfil' : 'Perfil'}
+                </span>
+              </button>
+
+              {user && (
+                <button
+                  type="button"
+                  onClick={onSignOut}
+                  title="Sair"
+                  aria-label="Sair da conta"
+                  className="hidden h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[#262e3d] bg-[#151a22] text-[#9aa5b5] transition-colors hover:border-[#344054] hover:text-[#eef2f6] sm:inline-flex"
+                >
+                  <LogOut className="h-3.5 w-3.5" />
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* Linha 2 (mobile): Busca em largura total para conforto no iPhone */}
+          <div className="pb-3 md:hidden">{renderSearchForm('w-full', false)}</div>
         </div>
-      </div>
+      </header>
 
-      {/* Navegação mobile compacta */}
+      {/* Navegação mobile fixa no rodapé (safe-area iPhone) */}
       <nav
-        className="flex items-center justify-around border-t border-[#262e3d]/60 px-2 py-1.5 md:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-[#262e3d]/80 bg-[#0e1116]/92 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden"
         aria-label="Navegação mobile"
       >
-        {NAV_ITEMS.map(({ id, label, icon: Icon }) => {
-          const isActive = activeSection === id;
-          return (
-            <button
-              key={id}
-              type="button"
-              onClick={() => onChangeSection(id)}
-              className={`inline-flex cursor-pointer flex-col items-center gap-0.5 rounded-lg px-3 py-1 text-[11px] font-medium transition-colors ${
-                isActive ? 'text-[#10e072]' : 'text-[#9aa5b5]'
-              }`}
-            >
-              <Icon className="h-4 w-4" />
-              {label}
-            </button>
-          );
-        })}
+        <div className="mx-auto grid max-w-lg grid-cols-5 px-1 py-1.5">
+          {NAV_ITEMS.map(({ id, label, icon: Icon }) => {
+            const isActive = activeSection === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                onClick={() => onChangeSection(id)}
+                className={`relative inline-flex min-h-12 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 text-[10px] font-medium transition-colors active:bg-[#1c222d]/60 sm:text-[11px] ${
+                  isActive ? 'text-[#10e072]' : 'text-[#9aa5b5]'
+                }`}
+              >
+                <span className="relative">
+                  <Icon className="h-5 w-5" />
+                  {id === 'diary' && savedCount > 0 && (
+                    <span className="absolute -right-2.5 -top-1.5 inline-flex min-w-4 items-center justify-center rounded-full bg-[#10e072] px-1 text-[9px] font-bold leading-3.5 tabular-nums text-[#07120c]">
+                      {savedCount > 99 ? '99+' : savedCount}
+                    </span>
+                  )}
+                </span>
+                <span>{label}</span>
+              </button>
+            );
+          })}
+        </div>
       </nav>
-    </header>
+    </>
   );
 }

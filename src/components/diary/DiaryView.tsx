@@ -135,12 +135,12 @@ export function DiaryView({
             return (
               <article
                 key={log.id}
-                className={`flex gap-4 rounded-xl border bg-[#151a22] p-4 transition-colors sm:gap-5 sm:p-5 ${
+                className={`flex gap-3 rounded-xl border bg-[#151a22] p-3.5 transition-colors sm:gap-5 sm:p-5 ${
                   isEditing ? 'border-[#10e072]/60' : 'border-[#262e3d]'
                 }`}
               >
                 {/* Capa */}
-                <div className="h-28 w-20 shrink-0 overflow-hidden rounded-md border border-[#262e3d] bg-[#0e1116]">
+                <div className="h-24 w-16 shrink-0 overflow-hidden rounded-md border border-[#262e3d] bg-[#0e1116] sm:h-28 sm:w-20">
                   {log.bookSnapshot.coverUrl ? (
                     <img
                       src={log.bookSnapshot.coverUrl}
@@ -299,7 +299,7 @@ export function DiaryView({
                             value={readDate}
                             onChange={(e) => setReadDate(e.target.value)}
                             required
-                            className="rounded-md border border-[#262e3d] bg-[#151a22] px-2.5 py-1 text-xs text-[#eef2f6] outline-none focus:border-[#10e072]"
+                            className="rounded-md border border-[#262e3d] bg-[#151a22] px-2.5 py-1.5 text-base text-[#eef2f6] outline-none focus:border-[#10e072] sm:py-1 sm:text-xs"
                           />
                         </label>
 
@@ -322,7 +322,7 @@ export function DiaryView({
                         onChange={(e) => setReviewText(e.target.value)}
                         rows={3}
                         placeholder="Escreva ou edite suas impressões sobre o livro..."
-                        className="font-serif-editorial w-full resize-y rounded-lg border border-[#262e3d] bg-[#151a22] p-3 text-sm text-[#eef2f6] placeholder-[#697586] outline-none focus:border-[#10e072]"
+                        className="font-serif-editorial w-full resize-y rounded-lg border border-[#262e3d] bg-[#151a22] p-3 text-base text-[#eef2f6] placeholder-[#697586] outline-none focus:border-[#10e072] sm:text-sm"
                       />
 
                       <div className="flex flex-wrap items-center justify-between gap-3">

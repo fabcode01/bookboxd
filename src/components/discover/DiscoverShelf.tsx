@@ -75,18 +75,24 @@ export function DiscoverShelf({
 
       <div
         ref={scrollerRef}
-        className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 [scrollbar-width:thin]"
+        className="no-scrollbar touch-scroll-x -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:gap-4 sm:px-0 sm:[scrollbar-width:thin]"
       >
         {isLoading
           ? Array.from({ length: 7 }).map((_, idx) => (
-              <div key={idx} className="w-36 shrink-0 sm:w-40 lg:w-44">
+              <div
+                key={idx}
+                className="w-[37vw] min-w-[132px] max-w-[160px] shrink-0 sm:w-40 lg:w-44"
+              >
                 <div className="skeleton-shimmer aspect-[2/3] w-full rounded-lg border border-[#262e3d]/50" />
                 <div className="skeleton-shimmer mt-2.5 h-3.5 w-4/5 rounded" />
                 <div className="skeleton-shimmer mt-1.5 h-3 w-1/2 rounded" />
               </div>
             ))
           : books.map((book) => (
-              <div key={book.id} className="w-36 shrink-0 snap-start sm:w-40 lg:w-44">
+              <div
+                key={book.id}
+                className="w-[37vw] min-w-[132px] max-w-[160px] shrink-0 snap-start sm:w-40 lg:w-44"
+              >
                 <BookCard
                   book={book}
                   userState={userBooks[book.id]}

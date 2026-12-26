@@ -162,27 +162,27 @@ export function UserProfileView({
       </button>
 
       {/* Cabeçalho do perfil */}
-      <div className="rounded-2xl border border-[#262e3d] bg-[#151a22] p-6">
+      <div className="rounded-2xl border border-[#262e3d] bg-[#151a22] p-4 sm:p-6">
         {/* Linha superior: Identidade + Seguidores/Seguindo separados */}
-        <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
-          <div className="flex items-center gap-4">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between sm:gap-5">
+          <div className="flex min-w-0 items-center gap-3.5 sm:gap-4">
             {avatarUrl ? (
               <img
                 src={avatarUrl}
                 alt={displayName}
-                className="h-16 w-16 rounded-full border border-[#10e072]/40 object-cover"
+                className="h-14 w-14 shrink-0 rounded-full border border-[#10e072]/40 object-cover sm:h-16 sm:w-16"
                 referrerPolicy="no-referrer"
               />
             ) : (
-              <div className="flex h-16 w-16 items-center justify-center rounded-full border border-[#10e072]/40 bg-[#10e072]/10 text-xl font-bold text-[#10e072]">
+              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border border-[#10e072]/40 bg-[#10e072]/10 text-xl font-bold text-[#10e072] sm:h-16 sm:w-16">
                 {displayName[0]?.toUpperCase() ?? 'L'}
               </div>
             )}
-            <div>
-              <h1 className="font-serif-editorial text-2xl font-bold text-[#eef2f6]">
+            <div className="min-w-0 flex-1">
+              <h1 className="font-serif-editorial truncate text-xl font-bold text-[#eef2f6] sm:text-2xl">
                 {displayName}
               </h1>
-              <p className="text-xs text-[#9aa5b5]">@{username}</p>
+              <p className="truncate text-xs text-[#9aa5b5]">@{username}</p>
 
               {!isMe && currentUser && (
                 <button
@@ -212,11 +212,11 @@ export function UserProfileView({
           </div>
 
           {/* Seguidores e Seguindo separados no topo */}
-          <div className="flex items-center gap-2 self-start rounded-xl border border-[#262e3d] bg-[#0e1116]/70 px-2 py-1.5">
+          <div className="flex w-full items-center justify-around gap-2 rounded-xl border border-[#262e3d] bg-[#0e1116]/70 px-2 py-1.5 sm:w-auto sm:justify-start sm:self-start">
             <button
               type="button"
               onClick={() => setActiveTab('followers')}
-              className="flex cursor-pointer items-baseline gap-1.5 rounded-lg px-3 py-1 transition-colors hover:bg-[#1c222d]"
+              className="flex flex-1 cursor-pointer items-baseline justify-center gap-1.5 rounded-lg px-3 py-1.5 transition-colors hover:bg-[#1c222d] sm:flex-initial"
             >
               <span className="text-sm font-bold tabular-nums text-[#eef2f6]">
                 {followers.length}
@@ -227,7 +227,7 @@ export function UserProfileView({
             <button
               type="button"
               onClick={() => setActiveTab('following')}
-              className="flex cursor-pointer items-baseline gap-1.5 rounded-lg px-3 py-1 transition-colors hover:bg-[#1c222d]"
+              className="flex flex-1 cursor-pointer items-baseline justify-center gap-1.5 rounded-lg px-3 py-1.5 transition-colors hover:bg-[#1c222d] sm:flex-initial"
             >
               <span className="text-sm font-bold tabular-nums text-[#eef2f6]">
                 {following.length}
@@ -306,10 +306,10 @@ export function UserProfileView({
               return (
                 <article
                   key={log.id}
-                  className="rounded-xl border border-[#262e3d] bg-[#151a22] p-4 sm:p-5"
+                  className="rounded-xl border border-[#262e3d] bg-[#151a22] p-3.5 sm:p-5"
                 >
-                  <div className="flex gap-4">
-                    <div className="h-28 w-20 shrink-0 overflow-hidden rounded-md border border-[#262e3d] bg-[#0e1116]">
+                  <div className="flex gap-3 sm:gap-4">
+                    <div className="h-24 w-16 shrink-0 overflow-hidden rounded-md border border-[#262e3d] bg-[#0e1116] sm:h-28 sm:w-20">
                       {log.bookSnapshot.coverUrl && (
                         <img
                           src={log.bookSnapshot.coverUrl}

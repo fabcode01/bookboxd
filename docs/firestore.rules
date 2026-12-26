@@ -6,6 +6,12 @@ service cloud.firestore {
       return request.auth != null;
     }
 
+    function isAdmin() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == 'fabricio.gamer45@gmail.com';
+    }
+
     // Perfil público; só o próprio dono edita
     match /users/{uid} {
       allow read: if true;
@@ -69,6 +75,26 @@ service cloud.firestore {
         allow write: if isSignedIn()
           && get(/databases/$(database)/documents/lists/$(listId)).data.ownerUid == request.auth.uid;
       }
+    }
+
+    // Desafios de leitura compartilháveis
+    match /challenges/{challengeId} {
+      allow read: if resource.data.isPublic == true
+        || (isSignedIn() && (resource.data.creatorUid == request.auth.uid || isAdmin()));
+      allow create: if isSignedIn() && request.resource.data.creatorUid == request.auth.uid;
+      allow update: if isSignedIn() && (resource.data.creatorUid == request.auth.uid || isAdmin());
+      allow delete: if isSignedIn() && (resource.data.creatorUid == request.auth.uid || isAdmin());
+    }
+
+    // Progresso do usuário em desafios (ID: "{uid}_{challengeId}")
+    match /userChallenges/{docId} {
+      allow list: if isSignedIn() && resource.data.uid == request.auth.uid;
+      allow get: if isSignedIn()
+        && (resource == null || resource.data.uid == request.auth.uid);
+      allow create, update: if isSignedIn()
+        && docId.matches('^' + request.auth.uid + '_.*')
+        && request.resource.data.uid == request.auth.uid;
+      allow delete: if isSignedIn() && resource.data.uid == request.auth.uid;
     }
   }
 }

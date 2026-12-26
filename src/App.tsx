@@ -1,39 +1,57 @@
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   AlertCircle,
+  CheckCircle2,
   Cloud,
   Heart,
   LogIn,
   LogOut,
   Plus,
+  ShieldCheck,
   Star,
+  Trophy,
   X,
 } from 'lucide-react';
 import { Navbar, type NavSection } from './components/layout/Navbar';
 import { BookDetailModal } from './components/books/BookDetailModal';
+import { ReadBooksView } from './components/books/ReadBooksView';
 import { DiscoverView } from './components/discover/DiscoverView';
 import { DiaryView } from './components/diary/DiaryView';
 import { FeedView } from './components/social/FeedView';
 import { SocialView } from './components/social/SocialView';
 import { UserProfileView } from './components/social/UserProfileView';
+import { ChallengesView } from './components/challenges/ChallengesView';
+import { ChallengeDetailModal } from './components/challenges/ChallengeDetailModal';
+import { CreateChallengeModal } from './components/challenges/CreateChallengeModal';
 import { useDebounce } from './hooks/useDebounce';
 import { useAuth } from './hooks/useAuth';
 import { useLibrary } from './hooks/useLibrary';
 import { useSocial } from './hooks/useSocial';
+import { useChallenges } from './hooks/useChallenges';
 import { isFirebaseConfigured } from './services/firebase';
-import type { Book, SocialUserRef } from './types/bookbox';
+import { isAdminUser } from './utils/admin';
+import type { Book, ReadingChallenge, SocialUserRef } from './types/bookbox';
 
 export default function App() {
   const [activeSection, setActiveSection] = useState<NavSection>('discover');
   const [searchQuery, setSearchQuery] = useState('');
+  const [immediateQuery, setImmediateQuery] = useState<string | null>(null);
   const [selectedBook, setSelectedBook] = useState<Book | null>(null);
   const [viewedUser, setViewedUser] = useState<SocialUserRef | null>(null);
   const [socialInitialTab, setSocialInitialTab] = useState<'following' | 'followers'>('following');
   const [socialReturnSection, setSocialReturnSection] = useState<NavSection>('feed');
+  const [selectedChallengeId, setSelectedChallengeId] = useState<string | null>(null);
+  const [sharedChallengeFallback, setSharedChallengeFallback] =
+    useState<ReadingChallenge | null>(null);
+  const [isCreateChallengeOpen, setIsCreateChallengeOpen] = useState(false);
+  const [editingChallenge, setEditingChallenge] = useState<ReadingChallenge | null>(null);
+  const [profileTab, setProfileTab] = useState<'overview' | 'challenges'>('overview');
 
   const debouncedQuery = useDebounce(searchQuery, 420);
+  const effectiveSearchQuery = immediateQuery ?? debouncedQuery;
 
   const { user, profile, authError, signInWithGoogle, logout, clearAuthError } = useAuth();
+  const isAdmin = isAdminUser(user);
   const {
     userBooks,
     logs,
@@ -41,6 +59,8 @@ export default function App() {
     isCloud,
     syncError,
     setBookStatus,
+    markBookRead,
+    unmarkBookRead,
     toggleFavorite,
     setBookRating,
     addLog,
@@ -59,6 +79,63 @@ export default function App() {
     unfollowUser,
     isFollowing,
   } = useSocial(user, profile);
+  const {
+    allChallenges,
+    userChallenges,
+    inProgressEntries,
+    completedEntries,
+    isLoadingChallenges,
+    challengeError,
+    currentUid,
+    getChallengeStats,
+    isBookCompletedInChallenge,
+    joinChallenge,
+    leaveChallenge,
+    toggleChallengeBook,
+    createChallenge,
+    updateChallenge,
+    deleteChallenge,
+    fetchChallengeById,
+    clearChallengeError,
+  } = useChallenges(user, profile, userBooks);
+
+  // Abre desafio compartilhado via link (?challenge=<id>)
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const sharedId = params.get('challenge');
+    if (!sharedId) return;
+
+    let cancelled = false;
+    setActiveSection('challenges');
+    void fetchChallengeById(sharedId).then((found) => {
+      if (cancelled || !found) return;
+      setSharedChallengeFallback(found);
+      setSelectedChallengeId(found.id);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [fetchChallengeById]);
+
+  const activeChallenge =
+    (selectedChallengeId
+      ? allChallenges.find((c) => c.id === selectedChallengeId) ??
+        (sharedChallengeFallback?.id === selectedChallengeId ? sharedChallengeFallback : null)
+      : null);
+
+  const openChallengeModal = (challenge: ReadingChallenge) => {
+    setSharedChallengeFallback(challenge);
+    setSelectedChallengeId(challenge.id);
+  };
+
+  const closeChallengeModal = () => {
+    setSelectedChallengeId(null);
+    const url = new URL(window.location.href);
+    if (url.searchParams.has('challenge')) {
+      url.searchParams.delete('challenge');
+      window.history.replaceState({}, '', url.pathname + (url.search || '') + url.hash);
+    }
+  };
 
   const openSocialTab = (tab: 'following' | 'followers', from: NavSection = activeSection) => {
     setViewedUser(null);
@@ -77,6 +154,89 @@ export default function App() {
     setActiveSection('social');
   };
 
+  const handleToggleChallengeBook = async (challenge: ReadingChallenge, bookId: string) => {
+    const book = challenge.books.find((b) => b.bookId === bookId);
+    const wasCompleted = book ? isBookCompletedInChallenge(challenge, book) : false;
+    await toggleChallengeBook(challenge, bookId);
+    if (!book) return;
+
+    const norm = (s: string) =>
+      s
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9]/g, '');
+
+    if (!wasCompleted) {
+      const targetNorm = norm(book.title);
+      const alreadyRead = Object.values(userBooks).some(
+        (ub) =>
+          ub.status === 'read' &&
+          (ub.bookId === book.bookId || norm(ub.bookSnapshot.title) === targetNorm)
+      );
+      if (!alreadyRead) {
+        markBookRead({
+          id: book.bookId,
+          title: book.title,
+          authors: book.authors,
+          publishedYear: book.publishedYear,
+          pageCount: book.pageCount,
+          categories: [challenge.category],
+          description: '',
+          thumbnail: book.coverUrl,
+          coverLarge: book.coverUrl,
+          source: book.bookId.startsWith('ol_') ? 'open_library' : 'google_books',
+        });
+      }
+    } else {
+      unmarkBookRead(book.bookId);
+    }
+  };
+
+  // Estatísticas do perfil incluindo livros já concluídos em desafios (sem duplicar)
+  const profileStats = useMemo(() => {
+    const norm = (s: string) =>
+      s
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9]/g, '');
+
+    const readItems = Object.values(userBooks).filter((b) => b.status === 'read');
+    const seenIds = new Set(readItems.map((b) => b.bookId));
+    const seenTitles = new Set(readItems.map((b) => norm(b.bookSnapshot.title)));
+    const currentYear = String(new Date().getFullYear());
+
+    let extraRead = 0;
+    let extraPages = 0;
+
+    for (const progress of Object.values(userChallenges)) {
+      const challenge = allChallenges.find((c) => c.id === progress.challengeId);
+      if (!challenge) continue;
+      const isUpdatedThisYear = progress.updatedAt.startsWith(currentYear);
+
+      for (const completedId of progress.completedBookIds) {
+        const chBook = challenge.books.find((b) => b.bookId === completedId);
+        if (!chBook) continue;
+        const normTitle = norm(chBook.title);
+        if (seenIds.has(chBook.bookId) || seenTitles.has(normTitle)) continue;
+
+        seenIds.add(chBook.bookId);
+        seenTitles.add(normTitle);
+        extraRead += 1;
+        if (isUpdatedThisYear) {
+          extraPages += chBook.pageCount ?? 0;
+        }
+      }
+    }
+
+    return {
+      totalRead: stats.totalRead + extraRead,
+      pagesReadThisYear: stats.pagesReadThisYear + extraPages,
+      averageRating: stats.averageRating,
+    };
+  }, [stats, userBooks, userChallenges, allChallenges]);
+
   const activeBannerError = authError ?? syncError;
 
   const favoriteBooks = Object.values(userBooks).filter((b) => b.isFavorite);
@@ -91,13 +251,18 @@ export default function App() {
           setActiveSection(section);
         }}
         searchQuery={searchQuery}
-        onSearchChange={setSearchQuery}
+        onSearchChange={(val) => {
+          setSearchQuery(val);
+          setImmediateQuery(val === '' ? '' : null);
+        }}
         onSearchSubmit={(val) => {
           setSearchQuery(val);
+          setImmediateQuery(val);
           setActiveSection('discover');
         }}
         savedCount={logs.length}
         isFirebaseConfigured={isFirebaseConfigured}
+        isAdmin={isAdmin}
         user={user}
         onSignIn={() => void signInWithGoogle()}
         onSignOut={() => void logout()}
@@ -124,10 +289,10 @@ export default function App() {
         </div>
       )}
 
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 pb-16 pt-8 sm:px-6 lg:px-8">
+      <main className="mx-auto w-full max-w-7xl flex-1 px-4 pb-10 pt-5 sm:px-6 sm:pt-8 md:pb-16 lg:px-8">
         {activeSection === 'discover' && (
           <DiscoverView
-            searchQuery={debouncedQuery}
+            searchQuery={effectiveSearchQuery}
             userBooks={userBooks}
             onSelectBook={setSelectedBook}
             onSetStatus={setBookStatus}
@@ -156,6 +321,43 @@ export default function App() {
             onExplore={() => setActiveSection('discover')}
             onUpdateLog={updateLog}
             onDeleteLog={deleteLog}
+          />
+        )}
+
+        {activeSection === 'read_books' && (
+          <ReadBooksView
+            userBooks={userBooks}
+            logs={logs}
+            userChallenges={userChallenges}
+            allChallenges={allChallenges}
+            averageRating={profileStats.averageRating}
+            onBack={() => setActiveSection('profile')}
+            onExplore={() => setActiveSection('discover')}
+            onSetRating={setBookRating}
+            onToggleFavorite={toggleFavorite}
+            onCreateLog={addLog}
+            onUpdateLog={updateLog}
+            onDeleteLog={deleteLog}
+            onUnmarkRead={unmarkBookRead}
+            onUncheckChallengeBook={toggleChallengeBook}
+          />
+        )}
+
+        {activeSection === 'challenges' && (
+          <ChallengesView
+            allChallenges={allChallenges}
+            currentUid={currentUid}
+            inProgressCount={inProgressEntries.length}
+            completedCount={completedEntries.length}
+            isLoading={isLoadingChallenges}
+            error={challengeError}
+            onClearError={clearChallengeError}
+            getChallengeStats={getChallengeStats}
+            onSelectChallenge={openChallengeModal}
+            onOpenCreate={() => {
+              setEditingChallenge(null);
+              setIsCreateChallengeOpen(true);
+            }}
           />
         )}
 
@@ -193,7 +395,7 @@ export default function App() {
 
         {activeSection === 'lists' && (
           <section className="mx-auto max-w-5xl">
-            <div className="mb-6 flex items-end justify-between border-b border-[#262e3d] pb-4">
+            <div className="mb-6 flex flex-col gap-3 border-b border-[#262e3d] pb-4 sm:flex-row sm:items-end sm:justify-between">
               <div>
                 <h1 className="font-serif-editorial text-2xl font-bold text-[#eef2f6] sm:text-3xl">
                   Listas personalizadas
@@ -205,7 +407,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setActiveSection('discover')}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#262e3d] bg-[#151a22] px-3.5 py-2 text-xs font-semibold text-[#eef2f6] transition-colors hover:border-[#10e072] hover:text-[#10e072]"
+                className="inline-flex w-fit cursor-pointer items-center gap-1.5 rounded-lg border border-[#262e3d] bg-[#151a22] px-3.5 py-2 text-xs font-semibold text-[#eef2f6] transition-colors hover:border-[#10e072] hover:text-[#10e072]"
               >
                 <Plus className="h-4 w-4" />
                 Nova lista (em breve)
@@ -221,7 +423,7 @@ export default function App() {
                 },
                 {
                   title: 'Lidos em 2026',
-                  count: stats.totalRead,
+                  count: profileStats.totalRead,
                   desc: 'Todos os livros finalizados ao longo do ano.',
                 },
                 {
@@ -256,28 +458,34 @@ export default function App() {
         )}
 
         {activeSection === 'profile' && (
-          <section className="mx-auto max-w-4xl space-y-8">
-            <div className="rounded-2xl border border-[#262e3d] bg-[#151a22] p-6">
+          <section className="mx-auto max-w-4xl space-y-6 sm:space-y-8">
+            <div className="rounded-2xl border border-[#262e3d] bg-[#151a22] p-4 sm:p-6">
               {/* Linha superior: Identidade + Seguidores/Seguindo separados no topo */}
-              <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
-                <div className="flex items-center gap-4">
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between sm:gap-5">
+                <div className="flex min-w-0 items-center gap-3.5 sm:gap-4">
                   {user?.photoURL ? (
                     <img
                       src={user.photoURL}
                       alt={user.displayName ?? 'Avatar'}
-                      className="h-16 w-16 rounded-full border border-[#10e072]/40 object-cover"
+                      className="h-14 w-14 shrink-0 rounded-full border border-[#10e072]/40 object-cover sm:h-16 sm:w-16"
                       referrerPolicy="no-referrer"
                     />
                   ) : (
-                    <div className="flex h-16 w-16 items-center justify-center rounded-full border border-[#10e072]/40 bg-[#10e072]/10 text-xl font-bold text-[#10e072]">
+                    <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border border-[#10e072]/40 bg-[#10e072]/10 text-xl font-bold text-[#10e072] sm:h-16 sm:w-16">
                       {(user?.displayName ?? 'B')[0].toUpperCase()}
                     </div>
                   )}
-                  <div>
+                  <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <h1 className="font-serif-editorial text-2xl font-bold text-[#eef2f6]">
+                      <h1 className="font-serif-editorial truncate text-xl font-bold text-[#eef2f6] sm:text-2xl">
                         {user ? user.displayName ?? 'Leitor' : 'Leitor (Visitante)'}
                       </h1>
+                      {isAdmin && (
+                        <span className="inline-flex items-center gap-1 rounded-full border border-[#f5b942]/40 bg-[#f5b942]/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#f5b942]">
+                          <ShieldCheck className="h-3 w-3" />
+                          Admin
+                        </span>
+                      )}
                       {isCloud && (
                         <span className="inline-flex items-center gap-1 rounded-full bg-[#10e072]/15 px-2.5 py-0.5 text-[10px] font-semibold text-[#10e072]">
                           <Cloud className="h-3 w-3" />
@@ -285,7 +493,7 @@ export default function App() {
                         </span>
                       )}
                     </div>
-                    <p className="mt-0.5 text-xs text-[#9aa5b5]">
+                    <p className="mt-0.5 break-all text-xs text-[#9aa5b5] sm:break-normal">
                       {user
                         ? `@${profile?.username ?? user.email?.split('@')[0] ?? 'leitor'} · ${user.email}`
                         : 'Entre com sua conta Google para salvar livros, notas e resenhas na nuvem.'}
@@ -317,11 +525,11 @@ export default function App() {
                 </div>
 
                 {/* Seguidores e Seguindo separados no topo */}
-                <div className="flex items-center gap-2 self-start rounded-xl border border-[#262e3d] bg-[#0e1116]/70 px-2 py-1.5">
+                <div className="flex w-full items-center justify-around gap-2 rounded-xl border border-[#262e3d] bg-[#0e1116]/70 px-2 py-1.5 sm:w-auto sm:justify-start sm:self-start">
                   <button
                     type="button"
                     onClick={() => openSocialTab('followers')}
-                    className="flex cursor-pointer items-baseline gap-1.5 rounded-lg px-3 py-1 transition-colors hover:bg-[#1c222d]"
+                    className="flex flex-1 cursor-pointer items-baseline justify-center gap-1.5 rounded-lg px-3 py-1.5 transition-colors hover:bg-[#1c222d] sm:flex-initial"
                   >
                     <span className="text-sm font-bold tabular-nums text-[#eef2f6]">
                       {followers.length}
@@ -332,7 +540,7 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => openSocialTab('following')}
-                    className="flex cursor-pointer items-baseline gap-1.5 rounded-lg px-3 py-1 transition-colors hover:bg-[#1c222d]"
+                    className="flex flex-1 cursor-pointer items-baseline justify-center gap-1.5 rounded-lg px-3 py-1.5 transition-colors hover:bg-[#1c222d] sm:flex-initial"
                   >
                     <span className="text-sm font-bold tabular-nums text-[#eef2f6]">
                       {following.length}
@@ -344,15 +552,22 @@ export default function App() {
 
               {/* Estatísticas de leitura separadas abaixo */}
               <div className="mt-5 grid grid-cols-3 gap-4 border-t border-[#262e3d]/80 pt-4 text-center sm:max-w-md sm:text-left">
-                <div>
-                  <p className="text-xl font-bold tabular-nums text-[#eef2f6]">
-                    {stats.totalRead}
+                <button
+                  type="button"
+                  onClick={() => setActiveSection('read_books')}
+                  className="group -m-1.5 cursor-pointer rounded-xl p-1.5 transition-colors hover:bg-[#1c222d]"
+                  title="Ver e editar livros lidos"
+                >
+                  <p className="text-xl font-bold tabular-nums text-[#eef2f6] transition-colors group-hover:text-[#10e072]">
+                    {profileStats.totalRead}
                   </p>
-                  <p className="text-[11px] uppercase tracking-wider text-[#697586]">Lidos</p>
-                </div>
+                  <p className="text-[11px] uppercase tracking-wider text-[#697586] group-hover:text-[#10e072]/90">
+                    Lidos →
+                  </p>
+                </button>
                 <div>
                   <p className="text-xl font-bold tabular-nums text-[#eef2f6]">
-                    {stats.pagesReadThisYear.toLocaleString('pt-BR')}
+                    {profileStats.pagesReadThisYear.toLocaleString('pt-BR')}
                   </p>
                   <p className="text-[11px] uppercase tracking-wider text-[#697586]">
                     Págs {new Date().getFullYear()}
@@ -361,55 +576,221 @@ export default function App() {
                 <div>
                   <p className="inline-flex items-center gap-1 text-xl font-bold tabular-nums text-[#10e072]">
                     <Star className="h-4 w-4 fill-[#10e072]" />
-                    {stats.averageRating > 0 ? stats.averageRating.toFixed(1) : '—'}
+                    {profileStats.averageRating > 0 ? profileStats.averageRating.toFixed(1) : '—'}
                   </p>
                   <p className="text-[11px] uppercase tracking-wider text-[#697586]">Média</p>
                 </div>
               </div>
             </div>
 
-            {/* 4 Favoritos (estilo Letterboxd) */}
-            <div>
-              <h2 className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#697586]">
-                <Heart className="h-3.5 w-3.5 text-[#f5b942]" />4 livros favoritos
-              </h2>
-              <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-                {[0, 1, 2, 3].map((idx) => {
-                  const fav = favoriteBooks[idx];
-                  return (
-                    <div
-                      key={idx}
-                      className="flex aspect-[2/3] flex-col items-center justify-center overflow-hidden rounded-lg border border-dashed border-[#2d3748] bg-[#151a22] text-center"
-                    >
-                      {fav?.bookSnapshot.coverUrl ? (
-                        <img
-                          src={fav.bookSnapshot.coverUrl}
-                          alt={fav.bookSnapshot.title}
-                          className="h-full w-full object-cover"
-                        />
-                      ) : fav ? (
-                        <p className="font-serif-editorial p-3 text-sm font-semibold text-[#eef2f6]">
-                          {fav.bookSnapshot.title}
-                        </p>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => setActiveSection('discover')}
-                          className="cursor-pointer p-3 text-xs text-[#697586] transition-colors hover:text-[#10e072]"
-                        >
-                          + Escolher favorito
-                        </button>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
+            {/* Abas do Perfil */}
+            <div className="flex items-center gap-2 border-b border-[#262e3d]">
+              <button
+                type="button"
+                onClick={() => setProfileTab('overview')}
+                className={`cursor-pointer border-b-2 px-3 py-2.5 text-xs font-semibold transition-colors ${
+                  profileTab === 'overview'
+                    ? 'border-[#10e072] text-[#eef2f6]'
+                    : 'border-transparent text-[#9aa5b5] hover:text-[#eef2f6]'
+                }`}
+              >
+                Favoritos
+              </button>
+              <button
+                type="button"
+                onClick={() => setProfileTab('challenges')}
+                className={`inline-flex cursor-pointer items-center gap-1.5 border-b-2 px-3 py-2.5 text-xs font-semibold transition-colors ${
+                  profileTab === 'challenges'
+                    ? 'border-[#10e072] text-[#eef2f6]'
+                    : 'border-transparent text-[#9aa5b5] hover:text-[#eef2f6]'
+                }`}
+              >
+                <Trophy className="h-3.5 w-3.5 text-[#10e072]" />
+                Desafios ({inProgressEntries.length + completedEntries.length})
+              </button>
             </div>
+
+            {profileTab === 'overview' ? (
+              /* 4 Favoritos (estilo Letterboxd) */
+              <div>
+                <h2 className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#697586]">
+                  <Heart className="h-3.5 w-3.5 text-[#f5b942]" />4 livros favoritos
+                </h2>
+                <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+                  {[0, 1, 2, 3].map((idx) => {
+                    const fav = favoriteBooks[idx];
+                    return (
+                      <div
+                        key={idx}
+                        className="flex aspect-[2/3] flex-col items-center justify-center overflow-hidden rounded-lg border border-dashed border-[#2d3748] bg-[#151a22] text-center"
+                      >
+                        {fav?.bookSnapshot.coverUrl ? (
+                          <img
+                            src={fav.bookSnapshot.coverUrl}
+                            alt={fav.bookSnapshot.title}
+                            className="h-full w-full object-cover"
+                          />
+                        ) : fav ? (
+                          <p className="font-serif-editorial p-3 text-sm font-semibold text-[#eef2f6]">
+                            {fav.bookSnapshot.title}
+                          </p>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => setActiveSection('discover')}
+                            className="cursor-pointer p-3 text-xs text-[#697586] transition-colors hover:text-[#10e072]"
+                          >
+                            + Escolher favorito
+                          </button>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            ) : (
+              /* Aba de Desafios no Perfil: Em andamento + Concluídos */
+              <div className="space-y-8">
+                {/* Em andamento */}
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <h2 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#9aa5b5]">
+                      <span className="h-2 w-2 rounded-full bg-[#f5b942]" />
+                      Em andamento ({inProgressEntries.length})
+                    </h2>
+                    <button
+                      type="button"
+                      onClick={() => setActiveSection('challenges')}
+                      className="cursor-pointer text-xs font-medium text-[#10e072] hover:underline"
+                    >
+                      Explorar desafios
+                    </button>
+                  </div>
+
+                  {inProgressEntries.length === 0 ? (
+                    <div className="rounded-xl border border-dashed border-[#262e3d] bg-[#151a22]/50 px-4 py-8 text-center text-xs text-[#697586]">
+                      Você não tem nenhum desafio em andamento no momento.
+                    </div>
+                  ) : (
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      {inProgressEntries.map(({ progress, challenge }) => {
+                        const stats = challenge
+                          ? getChallengeStats(challenge)
+                          : {
+                              completedCount: progress.completedBookIds.length,
+                              totalBooks: progress.challengeSnapshot.totalBooks,
+                              percent:
+                                progress.challengeSnapshot.totalBooks > 0
+                                  ? Math.round(
+                                      (progress.completedBookIds.length /
+                                        progress.challengeSnapshot.totalBooks) *
+                                        100
+                                    )
+                                  : 0,
+                            };
+
+                        return (
+                          <button
+                            key={progress.id}
+                            type="button"
+                            onClick={() => {
+                              if (challenge) openChallengeModal(challenge);
+                              else
+                                void fetchChallengeById(progress.challengeId).then((found) => {
+                                  if (found) openChallengeModal(found);
+                                });
+                            }}
+                            className="flex cursor-pointer flex-col gap-3 rounded-xl border border-[#262e3d] bg-[#151a22] p-4 text-left transition-colors hover:border-[#344054]"
+                          >
+                            <div className="flex items-start justify-between gap-2">
+                              <div className="min-w-0">
+                                <span className="text-[10px] font-semibold uppercase tracking-wider text-[#f5b942]">
+                                  {progress.challengeSnapshot.category}
+                                </span>
+                                <h3 className="font-serif-editorial line-clamp-1 text-base font-bold text-[#eef2f6]">
+                                  {progress.challengeSnapshot.title}
+                                </h3>
+                              </div>
+                              <span className="shrink-0 text-xs font-bold tabular-nums text-[#eef2f6]">
+                                {stats.percent}%
+                              </span>
+                            </div>
+
+                            <div className="space-y-1.5">
+                              <div className="h-2 w-full overflow-hidden rounded-full bg-[#0e1116]">
+                                <div
+                                  className="h-full rounded-full bg-[#f5b942] transition-all duration-300"
+                                  style={{ width: `${stats.percent}%` }}
+                                />
+                              </div>
+                              <p className="text-[11px] tabular-nums text-[#9aa5b5]">
+                                {stats.completedCount} de {stats.totalBooks} livros lidos
+                              </p>
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+
+                {/* Concluídos */}
+                <div className="space-y-3">
+                  <h2 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#9aa5b5]">
+                    <Trophy className="h-3.5 w-3.5 text-[#10e072]" />
+                    Concluídos ({completedEntries.length})
+                  </h2>
+
+                  {completedEntries.length === 0 ? (
+                    <div className="rounded-xl border border-dashed border-[#262e3d] bg-[#151a22]/50 px-4 py-8 text-center text-xs text-[#697586]">
+                      Conclua seu primeiro desafio para ele aparecer aqui com troféu!
+                    </div>
+                  ) : (
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      {completedEntries.map(({ progress, challenge }) => (
+                        <button
+                          key={progress.id}
+                          type="button"
+                          onClick={() => {
+                            if (challenge) openChallengeModal(challenge);
+                            else
+                              void fetchChallengeById(progress.challengeId).then((found) => {
+                                if (found) openChallengeModal(found);
+                              });
+                          }}
+                          className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-[#10e072]/40 bg-[#10e072]/8 p-4 text-left transition-colors hover:border-[#10e072]/70"
+                        >
+                          <div className="min-w-0">
+                            <span className="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-[#10e072]">
+                              <CheckCircle2 className="h-3 w-3" />
+                              Concluído
+                            </span>
+                            <h3 className="font-serif-editorial mt-0.5 line-clamp-1 text-base font-bold text-[#eef2f6]">
+                              {progress.challengeSnapshot.title}
+                            </h3>
+                            <p className="mt-0.5 text-[11px] tabular-nums text-[#9aa5b5]">
+                              {progress.challengeSnapshot.totalBooks}{' '}
+                              {progress.challengeSnapshot.totalBooks === 1 ? 'livro' : 'livros'}
+                              {progress.completedAt
+                                ? ` · ${new Date(progress.completedAt).toLocaleDateString('pt-BR')}`
+                                : ''}
+                            </p>
+                          </div>
+                          <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#10e072] text-[#07120c]">
+                            <Trophy className="h-5 w-5" />
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
           </section>
         )}
       </main>
 
-      <footer className="border-t border-[#262e3d]/60 bg-[#0e1116] py-6">
+      <footer className="border-t border-[#262e3d]/60 bg-[#0e1116] pb-[calc(5.25rem+env(safe-area-inset-bottom))] pt-6 md:py-6">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 text-xs text-[#697586] sm:flex-row sm:px-6 lg:px-8">
           <p>Bookboxd</p>
           <p>Feito com ❤️ <a className='underline' target='_blank' href="https://www.instagram.com/fabricio.silva01/">Fabricio Silva</a></p>
@@ -426,6 +807,44 @@ export default function App() {
         onToggleFavorite={toggleFavorite}
         onSetRating={setBookRating}
         onSaveLog={addLog}
+      />
+
+      <ChallengeDetailModal
+        challenge={activeChallenge}
+        stats={activeChallenge ? getChallengeStats(activeChallenge) : undefined}
+        currentUid={currentUid}
+        isAdmin={isAdmin}
+        isBookCompleted={isBookCompletedInChallenge}
+        onClose={closeChallengeModal}
+        onJoin={joinChallenge}
+        onLeave={leaveChallenge}
+        onToggleBook={handleToggleChallengeBook}
+        onEdit={(challenge) => {
+          closeChallengeModal();
+          setEditingChallenge(challenge);
+          setIsCreateChallengeOpen(true);
+        }}
+        onDelete={deleteChallenge}
+      />
+
+      <CreateChallengeModal
+        isOpen={isCreateChallengeOpen}
+        editingChallenge={editingChallenge}
+        onClose={() => {
+          setIsCreateChallengeOpen(false);
+          setEditingChallenge(null);
+        }}
+        onSave={async (input, editingId) => {
+          if (editingId) {
+            return updateChallenge(editingId, input);
+          }
+          const created = await createChallenge(input);
+          if (created) {
+            openChallengeModal(created);
+            return true;
+          }
+          return false;
+        }}
       />
     </div>
   );

@@ -57,14 +57,14 @@ export function StarRating({
               aria-label={`Avaliar com ${starIndex - 0.5} estrelas`}
               onMouseEnter={() => setHovered(starIndex - 0.5)}
               onClick={() => onChange(starIndex - 0.5)}
-              className="absolute inset-y-0 left-0 w-1/2 cursor-pointer"
+              className="absolute -inset-y-1.5 left-0 w-1/2 cursor-pointer"
             />
             <button
               type="button"
               aria-label={`Avaliar com ${starIndex} estrelas`}
               onMouseEnter={() => setHovered(starIndex)}
               onClick={() => onChange(starIndex)}
-              className="absolute inset-y-0 right-0 w-1/2 cursor-pointer"
+              className="absolute -inset-y-1.5 right-0 w-1/2 cursor-pointer"
             />
           </>
         )}

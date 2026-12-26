@@ -295,6 +295,72 @@ export function useLibrary(user: User | null) {
     [persistUserBook, removeBookStatus, user, userBooks]
   );
 
+  const markBookRead = useCallback(
+    (book: Book, readDate?: string) => {
+      const dateStr = readDate ?? new Date().toISOString().slice(0, 10);
+      void persistUserBook(book, (existing) => ({
+        id: `${user?.uid ?? DEMO_UID}_${book.id}`,
+        uid: user?.uid ?? DEMO_UID,
+        bookId: book.id,
+        status: 'read',
+        isFavorite: existing?.isFavorite ?? false,
+        rating: existing?.rating,
+        lastReadDate: existing?.status === 'read' ? existing.lastReadDate ?? dateStr : dateStr,
+        bookSnapshot: toSnapshot(book),
+        updatedAt: new Date().toISOString(),
+      }));
+    },
+    [persistUserBook, user]
+  );
+
+  const unmarkBookRead = useCallback(
+    (bookId: string) => {
+      const hasLogs = logs.some((l) => l.bookId === bookId);
+      if (hasLogs) return; // Mantém como lido se ainda existe registro no diário
+
+      const existing = userBooks[bookId];
+      if (!existing || existing.status !== 'read') return;
+
+      if (!existing.isFavorite && typeof existing.rating !== 'number') {
+        if (user && db) {
+          setRemoteBooks((prev) => {
+            const copy = { ...prev };
+            delete copy[bookId];
+            return copy;
+          });
+          void deleteDoc(doc(db, COLLECTIONS.userBooks, existing.id)).catch((err) => {
+            console.error('Erro ao remover livro da estante:', err);
+            setRemoteBooks((prev) => ({ ...prev, [bookId]: existing }));
+          });
+        } else {
+          setLocalBooks((prev) => {
+            const copy = { ...prev };
+            delete copy[bookId];
+            return copy;
+          });
+        }
+        return;
+      }
+
+      const next = stripUndefined({
+        ...existing,
+        status: 'want_to_read' as ReadingStatus,
+        lastReadDate: undefined,
+        updatedAt: new Date().toISOString(),
+      });
+      if (user && db) {
+        setRemoteBooks((prev) => ({ ...prev, [bookId]: next }));
+        void setDoc(doc(db, COLLECTIONS.userBooks, next.id), next).catch((err) => {
+          console.error('Erro ao atualizar status no Firestore:', err);
+          setRemoteBooks((prev) => ({ ...prev, [bookId]: existing }));
+        });
+      } else {
+        setLocalBooks((prev) => ({ ...prev, [bookId]: next }));
+      }
+    },
+    [logs, userBooks, user]
+  );
+
   const toggleFavorite = useCallback(
     (book: Book) => {
       void persistUserBook(book, (existing) => ({
@@ -523,19 +589,93 @@ export function useLibrary(user: User | null) {
 
   const deleteLog = useCallback(
     async (logId: string) => {
+      const target = logs.find((l) => l.id === logId);
+      const remainingForBook = target
+        ? logs.filter((l) => l.bookId === target.bookId && l.id !== logId)
+        : [];
+      const now = new Date().toISOString();
+
+      const buildNextBookState = (
+        existing: UserBookState
+      ): { action: 'delete' } | { action: 'update'; value: UserBookState } => {
+        if (remainingForBook.length > 0) {
+          const latest = remainingForBook[0];
+          const latestRated = remainingForBook.find((l) => typeof l.rating === 'number');
+          return {
+            action: 'update',
+            value: stripUndefined({
+              ...existing,
+              status: 'read',
+              rating: latestRated?.rating,
+              lastReadDate: latest.readDate,
+              updatedAt: now,
+            }),
+          };
+        }
+
+        if (existing.isFavorite) {
+          return {
+            action: 'update',
+            value: stripUndefined({
+              ...existing,
+              status: 'want_to_read',
+              rating: undefined,
+              lastReadDate: undefined,
+              updatedAt: now,
+            }),
+          };
+        }
+
+        return { action: 'delete' };
+      };
+
       if (user && db) {
         setSyncError(null);
+        const existingUserBook = target ? remoteBooks[target.bookId] : undefined;
         try {
           await deleteDoc(doc(db, COLLECTIONS.logs, logId));
+
+          if (target && existingUserBook) {
+            const transition = buildNextBookState(existingUserBook);
+            if (transition.action === 'delete') {
+              setRemoteBooks((prev) => {
+                const copy = { ...prev };
+                delete copy[target.bookId];
+                return copy;
+              });
+              await deleteDoc(doc(db, COLLECTIONS.userBooks, existingUserBook.id));
+            } else {
+              setRemoteBooks((prev) => ({ ...prev, [target.bookId]: transition.value }));
+              await setDoc(doc(db, COLLECTIONS.userBooks, transition.value.id), transition.value);
+            }
+          }
         } catch (err) {
           console.error('Erro ao excluir log no Firestore:', err);
+          if (target && existingUserBook) {
+            setRemoteBooks((prev) => ({ ...prev, [target.bookId]: existingUserBook }));
+          }
           setSyncError('Não foi possível excluir esse registro.');
         }
         return;
       }
+
       setLocalLogs((prev) => prev.filter((item) => item.id !== logId));
+      if (target) {
+        const existingLocalBook = localBooks[target.bookId];
+        if (existingLocalBook) {
+          const transition = buildNextBookState(existingLocalBook);
+          setLocalBooks((prev) => {
+            if (transition.action === 'delete') {
+              const copy = { ...prev };
+              delete copy[target.bookId];
+              return copy;
+            }
+            return { ...prev, [target.bookId]: transition.value };
+          });
+        }
+      }
     },
-    [user]
+    [user, logs, remoteBooks, localBooks]
   );
 
   const stats = useMemo(() => {
@@ -548,9 +688,19 @@ export function useLibrary(user: User | null) {
         ? rated.reduce((sum, b) => sum + (b.rating ?? 0), 0) / rated.length
         : 0;
     const currentYear = String(new Date().getFullYear());
-    const pagesReadThisYear = logs
-      .filter((l) => l.readDate.startsWith(currentYear))
-      .reduce((sum, l) => sum + (l.bookSnapshot.pageCount ?? 0), 0);
+    const logsThisYear = logs.filter((l) => l.readDate.startsWith(currentYear));
+    const loggedThisYearIds = new Set(logsThisYear.map((l) => l.bookId));
+    const pagesFromLogs = logsThisYear.reduce(
+      (sum, l) => sum + (l.bookSnapshot.pageCount ?? 0),
+      0
+    );
+    const pagesFromReadBooks = readBooks
+      .filter(
+        (b) =>
+          b.lastReadDate?.startsWith(currentYear) && !loggedThisYearIds.has(b.bookId)
+      )
+      .reduce((sum, b) => sum + (b.bookSnapshot.pageCount ?? 0), 0);
+    const pagesReadThisYear = pagesFromLogs + pagesFromReadBooks;
 
     return {
       totalRead: readBooks.length,
@@ -569,6 +719,8 @@ export function useLibrary(user: User | null) {
     isSyncing,
     syncError,
     setBookStatus,
+    markBookRead,
+    unmarkBookRead,
     toggleFavorite,
     setBookRating,
     addLog,

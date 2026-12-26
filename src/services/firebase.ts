@@ -41,4 +41,6 @@ export const COLLECTIONS = {
   logs: 'logs',
   comments: 'comments',
   lists: 'lists',
+  challenges: 'challenges',
+  userChallenges: 'userChallenges',
 } as const;

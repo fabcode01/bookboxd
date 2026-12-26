@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { User } from 'firebase/auth';
 import {
   AlertCircle,
@@ -49,6 +49,7 @@ export function SocialView({
   const [searchResults, setSearchResults] = useState<SocialUserRef[] | null>(null);
   const [isSearching, setIsSearching] = useState(false);
   const [searchError, setSearchError] = useState<string | null>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
 
   if (!user) {
     return (
@@ -80,6 +81,7 @@ export function SocialView({
   const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault();
     const cleaned = searchTerm.trim();
+    searchInputRef.current?.blur();
     if (!cleaned || isSearching) return;
 
     setIsSearching(true);
@@ -194,19 +196,26 @@ export function SocialView({
       )}
 
       {/* Busca de pessoas */}
-      <div className="space-y-3 rounded-2xl border border-[#262e3d] bg-[#151a22] p-5">
-        <form onSubmit={(e) => void handleSearch(e)} className="flex flex-col gap-3 sm:flex-row">
+      <div className="space-y-3 rounded-2xl border border-[#262e3d] bg-[#151a22] p-4 sm:p-5">
+        <form onSubmit={(e) => void handleSearch(e)} action="." className="flex flex-col gap-3 sm:flex-row">
           <div className="relative flex-1">
             <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#697586]" />
             <input
-              type="text"
+              ref={searchInputRef}
+              type="search"
+              enterKeyHint="search"
+              inputMode="search"
+              autoComplete="off"
+              autoCorrect="off"
+              autoCapitalize="none"
+              spellCheck={false}
               value={searchTerm}
               onChange={(e) => {
                 setSearchTerm(e.target.value);
                 if (!e.target.value.trim()) setSearchResults(null);
               }}
               placeholder="Pesquisar pessoa por @usuario ou e-mail..."
-              className="h-10 w-full rounded-xl border border-[#262e3d] bg-[#0e1116] pl-10 pr-4 text-sm text-[#eef2f6] placeholder-[#697586] outline-none transition-colors focus:border-[#10e072]"
+              className="h-10.5 w-full rounded-xl border border-[#262e3d] bg-[#0e1116] pl-10 pr-4 text-base text-[#eef2f6] placeholder-[#697586] outline-none transition-colors focus:border-[#10e072] sm:h-10 sm:text-sm [&::-webkit-search-cancel-button]:hidden"
             />
           </div>
           <button

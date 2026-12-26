@@ -207,3 +207,66 @@ export interface LogComment {
   text: string;
   createdAt: string;
 }
+
+export type ChallengeStatus = 'in_progress' | 'completed';
+
+/**
+ * Livro individual dentro de um desafio de leitura.
+ */
+export interface ChallengeBook {
+  bookId: string;
+  title: string;
+  authors: string[];
+  coverUrl?: string;
+  publishedYear?: number;
+  pageCount?: number;
+  order: number;
+  /** Usado para buscar a capa automaticamente em desafios pré-prontos. */
+  searchQuery?: string;
+}
+
+/**
+ * Coleção Firestore: `challenges/{challengeId}`
+ * Pode ser um desafio pré-pronto (isPreset) ou criado por um usuário.
+ */
+export interface ReadingChallenge {
+  id: string;
+  title: string;
+  description: string;
+  category: string;
+  isPreset: boolean;
+  isPublic: boolean;
+  creatorUid: string;
+  creatorUsername: string;
+  creatorDisplayName: string;
+  creatorAvatarUrl?: string;
+  books: ChallengeBook[];
+  participantsCount?: number;
+  accentColor?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/**
+ * Coleção Firestore: `userChallenges/{uid}_{challengeId}`
+ * Progresso individual de um usuário em um desafio aceito.
+ */
+export interface UserChallengeProgress {
+  id: string; // `${uid}_${challengeId}`
+  uid: string;
+  challengeId: string;
+  status: ChallengeStatus;
+  completedBookIds: string[];
+  startedAt: string;
+  completedAt?: string;
+  updatedAt: string;
+  /** Snapshot leve para exibir no perfil mesmo se o desafio original mudar. */
+  challengeSnapshot: {
+    title: string;
+    category: string;
+    totalBooks: number;
+    isPreset: boolean;
+    coverUrls: string[];
+    creatorDisplayName: string;
+  };
+}

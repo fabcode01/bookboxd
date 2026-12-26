@@ -129,10 +129,10 @@ export function DiscoverView({
   const spotlightState = spotlightBook ? userBooks[spotlightBook.id] : undefined;
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6 sm:space-y-8">
       {/* Chips de navegação */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2 overflow-x-auto pb-1">
+      <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-3">
+        <div className="no-scrollbar touch-scroll-x -mx-4 flex items-center gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0">
           {FILTER_CHIPS.map((chip) => {
             const isSelected = !isSearchMode && activeChipId === chip.id;
             return (
@@ -231,23 +231,23 @@ export function DiscoverView({
               )}
               <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0e1116]/95 via-[#0e1116]/85 to-[#0e1116]/60" />
 
-              <div className="relative z-10 grid items-center gap-6 p-6 sm:grid-cols-[1fr_190px] sm:gap-8 sm:p-8 lg:grid-cols-[1fr_210px] lg:p-10">
-                <div className="space-y-4">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#10e072]/15 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#10e072]">
+              <div className="relative z-10 grid grid-cols-[1fr_104px] items-start gap-4 p-4 sm:grid-cols-[1fr_190px] sm:items-center sm:gap-8 sm:p-8 lg:grid-cols-[1fr_210px] lg:p-10">
+                <div className="min-w-0 space-y-3 sm:space-y-4">
+                  <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#10e072]/15 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#10e072] sm:px-3 sm:py-1 sm:text-[11px]">
                       <Sparkles className="h-3 w-3" />
-                      Em destaque hoje
+                      Em destaque
                     </span>
-                    <span className="rounded-full border border-[#262e3d] bg-[#0e1116]/60 px-2.5 py-0.5 text-[11px] text-[#9aa5b5]">
+                    <span className="hidden rounded-full border border-[#262e3d] bg-[#0e1116]/60 px-2.5 py-0.5 text-[11px] text-[#9aa5b5] sm:inline-flex">
                       {shelvesProvider === 'google_books' ? 'Google Books' : 'Open Library'}
                     </span>
                   </div>
 
                   <div>
-                    <h1 className="font-serif-editorial text-3xl font-bold leading-tight text-[#eef2f6] sm:text-4xl">
+                    <h1 className="font-serif-editorial line-clamp-2 text-xl font-bold leading-tight text-[#eef2f6] sm:line-clamp-none sm:text-4xl">
                       {spotlightBook.title}
                     </h1>
-                    <p className="mt-1.5 text-sm text-[#c3cdd9]">
+                    <p className="mt-1 line-clamp-1 text-xs text-[#c3cdd9] sm:mt-1.5 sm:line-clamp-none sm:text-sm">
                       {spotlightBook.authors.join(', ')}
                       {spotlightBook.publishedYear ? ` · ${spotlightBook.publishedYear}` : ''}
                       {spotlightBook.pageCount ? ` · ${spotlightBook.pageCount} págs` : ''}
@@ -255,24 +255,26 @@ export function DiscoverView({
                   </div>
 
                   {spotlightBook.description && (
-                    <p className="font-serif-editorial line-clamp-3 max-w-xl text-sm leading-relaxed text-[#9aa5b5]">
-                      {spotlightBook.description}
-                    </p>
+                    <div className="hidden sm:block">
+                      <p className="font-serif-editorial line-clamp-3 max-w-xl text-sm leading-relaxed text-[#9aa5b5]">
+                        {spotlightBook.description}
+                      </p>
+                    </div>
                   )}
 
-                  <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                  <div className="flex flex-wrap items-center gap-2 pt-0.5 sm:gap-2.5 sm:pt-1">
                     <button
                       type="button"
                       onClick={() => onSelectBook(spotlightBook)}
-                      className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#10e072] px-4 py-2.5 text-xs font-bold text-[#07120c] transition-colors hover:bg-[#2cf088]"
+                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#10e072] px-3 py-2 text-xs font-bold text-[#07120c] transition-colors hover:bg-[#2cf088] sm:gap-2 sm:px-4 sm:py-2.5"
                     >
-                      <NotebookPen className="h-4 w-4" />
-                      Ver detalhes & avaliar
+                      <NotebookPen className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                      Ver detalhes
                     </button>
                     <button
                       type="button"
                       onClick={() => onSetStatus(spotlightBook, 'want_to_read')}
-                      className={`inline-flex cursor-pointer items-center gap-1.5 rounded-xl border px-4 py-2.5 text-xs font-semibold transition-colors ${
+                      className={`inline-flex cursor-pointer items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition-colors sm:px-4 sm:py-2.5 ${
                         spotlightState?.status === 'want_to_read'
                           ? 'border-[#10e072] bg-[#10e072]/15 text-[#10e072]'
                           : 'border-[#344054] bg-[#0e1116]/70 text-[#eef2f6] hover:border-[#10e072]/70'
@@ -280,12 +282,12 @@ export function DiscoverView({
                     >
                       {spotlightState?.status === 'want_to_read' ? (
                         <>
-                          <Check className="h-4 w-4" />
-                          Na lista Quero ler
+                          <Check className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                          Salvo
                         </>
                       ) : (
                         <>
-                          <Bookmark className="h-4 w-4" />
+                          <Bookmark className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                           Quero ler
                         </>
                       )}
@@ -294,7 +296,7 @@ export function DiscoverView({
 
                   {/* Pontos de alternância do destaque */}
                   {spotlightPool.length > 1 && (
-                    <div className="flex items-center gap-1.5 pt-1">
+                    <div className="flex items-center gap-1.5 pt-0.5 sm:pt-1">
                       {spotlightPool.map((item, idx) => (
                         <button
                           key={item.id}
@@ -316,7 +318,7 @@ export function DiscoverView({
                 <button
                   type="button"
                   onClick={() => onSelectBook(spotlightBook)}
-                  className="group mx-auto w-40 cursor-pointer focus:outline-none sm:mx-0 sm:w-full"
+                  className="group w-full cursor-pointer self-center focus:outline-none"
                 >
                   <div className="book-cover-frame aspect-[2/3] w-full border border-white/10 bg-[#0e1116]">
                     <img

@@ -185,7 +185,7 @@ export function BookDetailModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6"
+      className="fixed inset-0 z-50 flex items-end justify-center p-0 sm:items-center sm:p-6"
       role="dialog"
       aria-modal="true"
       aria-labelledby="book-modal-title"
@@ -198,21 +198,34 @@ export function BookDetailModal({
         className="absolute inset-0 cursor-default bg-black/75 backdrop-blur-sm"
       />
 
-      {/* Container */}
-      <div className="animate-modal-in relative z-10 max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl border border-[#2d3748] bg-[#151a22] shadow-2xl">
+      {/* Container (bottom sheet no mobile, modal centralizado no desktop) */}
+      <div className="animate-modal-in relative z-10 max-h-[92dvh] w-full max-w-3xl overflow-y-auto overscroll-contain rounded-t-3xl border border-b-0 border-[#2d3748] bg-[#151a22] shadow-2xl sm:max-h-[90vh] sm:rounded-2xl sm:border-b">
+        {/* Barra superior fixa com handle (mobile) + botão fechar */}
+        <div className="sticky top-0 z-20 flex items-center justify-center bg-[#151a22]/90 px-4 pb-1 pt-2.5 backdrop-blur-md sm:hidden">
+          <span className="h-1 w-10 rounded-full bg-[#344054]" aria-hidden="true" />
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Fechar"
+            className="absolute right-3 top-2 inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-[#0e1116]/90 text-[#9aa5b5] transition-colors hover:bg-[#262e3d] hover:text-[#eef2f6]"
+          >
+            <X className="h-4.5 w-4.5" />
+          </button>
+        </div>
+
         <button
           type="button"
           onClick={onClose}
           aria-label="Fechar"
-          className="absolute right-4 top-4 z-20 inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-[#0e1116]/80 text-[#9aa5b5] backdrop-blur transition-colors hover:bg-[#262e3d] hover:text-[#eef2f6]"
+          className="absolute right-4 top-4 z-20 hidden h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-[#0e1116]/80 text-[#9aa5b5] backdrop-blur transition-colors hover:bg-[#262e3d] hover:text-[#eef2f6] sm:inline-flex"
         >
           <X className="h-4.5 w-4.5" />
         </button>
 
-        <div className="grid gap-6 p-6 sm:grid-cols-[200px_1fr] sm:gap-8 sm:p-8">
-          {/* Coluna da Capa */}
-          <div className="mx-auto w-44 sm:mx-0 sm:w-full">
-            <div className="aspect-[2/3] overflow-hidden rounded-xl border border-[#2d3748] bg-[#0e1116] shadow-xl">
+        <div className="grid gap-5 px-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))] pt-3 sm:grid-cols-[200px_1fr] sm:gap-8 sm:p-8">
+          {/* Coluna da Capa (desktop) / Cabeçalho compacto lado a lado (mobile) */}
+          <div className="flex items-start gap-4 sm:block sm:w-full">
+            <div className="aspect-[2/3] w-24 shrink-0 overflow-hidden rounded-xl border border-[#2d3748] bg-[#0e1116] shadow-xl sm:w-full">
               {coverUrl ? (
                 <img
                   src={coverUrl}
@@ -220,20 +233,52 @@ export function BookDetailModal({
                   className="h-full w-full object-cover"
                 />
               ) : (
-                <div className="flex h-full w-full flex-col justify-between p-4">
-                  <span className="text-[10px] font-semibold uppercase tracking-widest text-[#10e072]">
+                <div className="flex h-full w-full flex-col justify-between p-2.5 sm:p-4">
+                  <span className="text-[9px] font-semibold uppercase tracking-widest text-[#10e072] sm:text-[10px]">
                     Bookbox
                   </span>
-                  <p className="font-serif-editorial text-lg font-semibold text-[#eef2f6]">
+                  <p className="font-serif-editorial line-clamp-3 text-xs font-semibold text-[#eef2f6] sm:text-lg">
                     {book.title}
                   </p>
-                  <p className="text-xs text-[#9aa5b5]">{book.authors[0]}</p>
+                  <p className="line-clamp-1 text-[10px] text-[#9aa5b5] sm:text-xs">
+                    {book.authors[0]}
+                  </p>
                 </div>
               )}
             </div>
 
-            {/* Avaliação rápida */}
-            <div className="mt-4 flex flex-col items-center rounded-xl border border-[#262e3d] bg-[#0e1116]/70 px-3 py-3">
+            {/* Título/autor resumidos no mobile ao lado da capa */}
+            <div className="min-w-0 flex-1 pr-6 sm:hidden">
+              <h2 className="font-serif-editorial text-xl font-bold leading-snug text-[#eef2f6]">
+                {book.title}
+              </h2>
+              <p className="mt-1 text-xs text-[#9aa5b5]">
+                por <span className="font-medium text-[#eef2f6]">{book.authors.join(', ')}</span>
+              </p>
+              <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-[11px] text-[#9aa5b5]">
+                {book.publishedYear && (
+                  <span className="rounded-md bg-[#1c222d] px-2 py-0.5 tabular-nums">
+                    {book.publishedYear}
+                  </span>
+                )}
+                {book.pageCount && (
+                  <span className="rounded-md bg-[#1c222d] px-2 py-0.5 tabular-nums">
+                    {book.pageCount} págs
+                  </span>
+                )}
+                {book.categories.slice(0, 1).map((cat) => (
+                  <span
+                    key={cat}
+                    className="rounded-md bg-[#10e072]/10 px-2 py-0.5 text-[#10e072]"
+                  >
+                    {cat}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            {/* Avaliação rápida (desktop) */}
+            <div className="mt-4 hidden flex-col items-center rounded-xl border border-[#262e3d] bg-[#0e1116]/70 px-3 py-3 sm:flex">
               <span className="mb-1.5 text-[11px] font-medium uppercase tracking-wider text-[#697586]">
                 Sua nota
               </span>
@@ -255,7 +300,7 @@ export function BookDetailModal({
 
           {/* Coluna de Conteúdo */}
           <div className="flex min-w-0 flex-col">
-            <div>
+            <div className="hidden sm:block">
               <h2
                 id="book-modal-title"
                 className="font-serif-editorial pr-8 text-2xl font-bold leading-tight text-[#eef2f6] sm:text-3xl"
@@ -291,6 +336,28 @@ export function BookDetailModal({
                     ISBN {book.isbn13}
                   </span>
                 )}
+              </div>
+            </div>
+
+            {/* Avaliação rápida (mobile) */}
+            <div className="flex items-center justify-between rounded-xl border border-[#262e3d] bg-[#0e1116]/70 px-3.5 py-2.5 sm:hidden">
+              <span className="text-[11px] font-medium uppercase tracking-wider text-[#697586]">
+                Sua nota
+              </span>
+              <div className="flex items-center gap-2.5">
+                <StarRating
+                  value={userState?.rating ?? rating}
+                  onChange={(next) => {
+                    setRating(next);
+                    onSetRating(book, next);
+                  }}
+                  size="md"
+                />
+                <span className="min-w-8 text-right text-xs font-semibold tabular-nums text-[#eef2f6]">
+                  {(userState?.rating ?? rating) > 0
+                    ? (userState?.rating ?? rating).toFixed(1)
+                    : '—'}
+                </span>
               </div>
             </div>
 
@@ -422,7 +489,7 @@ export function BookDetailModal({
                       value={readDate}
                       onChange={(e) => setReadDate(e.target.value)}
                       required
-                      className="rounded-md border border-[#262e3d] bg-[#151a22] px-2.5 py-1 text-xs text-[#eef2f6] outline-none focus:border-[#10e072]"
+                      className="rounded-md border border-[#262e3d] bg-[#151a22] px-2.5 py-1.5 text-base text-[#eef2f6] outline-none focus:border-[#10e072] sm:py-1 sm:text-xs"
                     />
                   </label>
 
@@ -434,7 +501,7 @@ export function BookDetailModal({
                   onChange={(e) => setReviewText(e.target.value)}
                   rows={3}
                   placeholder="Escreva suas impressões sobre a leitura (opcional)..."
-                  className="font-serif-editorial w-full resize-none rounded-lg border border-[#262e3d] bg-[#151a22] p-3 text-sm text-[#eef2f6] placeholder-[#697586] outline-none focus:border-[#10e072]"
+                  className="font-serif-editorial w-full resize-none rounded-lg border border-[#262e3d] bg-[#151a22] p-3 text-base text-[#eef2f6] placeholder-[#697586] outline-none focus:border-[#10e072] sm:text-sm"
                 />
 
                 <div className="flex flex-wrap items-center justify-between gap-3">

@@ -131,7 +131,7 @@ export function FeedView({
             return (
               <article
                 key={log.id}
-                className="rounded-xl border border-[#262e3d] bg-[#151a22] p-4 sm:p-5"
+                className="rounded-xl border border-[#262e3d] bg-[#151a22] p-3.5 sm:p-5"
               >
                 <div className="mb-3 flex items-center justify-between gap-2 border-b border-[#262e3d]/60 pb-3">
                   <button
@@ -167,8 +167,8 @@ export function FeedView({
                   </span>
                 </div>
 
-                <div className="flex gap-4">
-                  <div className="h-28 w-20 shrink-0 overflow-hidden rounded-md border border-[#262e3d] bg-[#0e1116]">
+                <div className="flex gap-3 sm:gap-4">
+                  <div className="h-24 w-16 shrink-0 overflow-hidden rounded-md border border-[#262e3d] bg-[#0e1116] sm:h-28 sm:w-20">
                     {log.bookSnapshot.coverUrl && (
                       <img
                         src={log.bookSnapshot.coverUrl}

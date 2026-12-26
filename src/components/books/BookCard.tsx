@@ -57,8 +57,8 @@ export function BookCard({ book, userState, onSelect }: BookCardProps) {
           </div>
         )}
 
-        {/* Overlay sutil no hover com metadados */}
-        <div className="pointer-events-none absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-[#0b0e13]/95 via-[#0b0e13]/40 to-transparent p-3 opacity-0 transition-opacity duration-200 group-hover:opacity-100">
+        {/* Overlay sutil no hover com metadados (apenas telas com mouse) */}
+        <div className="pointer-events-none absolute inset-0 hidden flex-col justify-end bg-gradient-to-t from-[#0b0e13]/95 via-[#0b0e13]/40 to-transparent p-3 opacity-0 transition-opacity duration-200 sm:flex sm:group-hover:opacity-100">
           <p className="font-serif-editorial line-clamp-2 text-sm font-semibold leading-tight text-[#eef2f6]">
             {book.title}
           </p>
