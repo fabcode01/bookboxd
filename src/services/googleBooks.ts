@@ -492,3 +492,76 @@ export async function fetchBookDescription(book: Book): Promise<string> {
 export function isGoogleBooksKeyConfigured(): boolean {
   return Boolean(hasGoogleApiKey());
 }
+
+/**
+ * Busca um livro específico por ID (Google Books volumeId ou Open Library `ol_<workId>`).
+ * Usado para abrir links compartilhados `/?book=<id>`.
+ */
+export async function fetchBookById(bookId: string): Promise<Book | null> {
+  const id = bookId.trim();
+  if (!id) return null;
+
+  try {
+    if (id.startsWith('ol_')) {
+      const workId = id.replace(/^ol_/, '');
+      const res = await fetch(`https://openlibrary.org/works/${encodeURIComponent(workId)}.json`);
+      if (!res.ok) return null;
+      const data = (await res.json()) as {
+        title?: string;
+        description?: string | { value?: string };
+        covers?: number[];
+        subjects?: string[];
+        first_publish_date?: string;
+        authors?: Array<{ author?: { key?: string } }>;
+      };
+      if (!data.title) return null;
+
+      const coverId = data.covers?.find((c) => c > 0);
+      const coverUrl = coverId
+        ? `https://covers.openlibrary.org/b/id/${coverId}-L.jpg`
+        : undefined;
+      const rawDesc =
+        typeof data.description === 'string'
+          ? data.description
+          : (data.description?.value ?? '');
+      const cleanedDesc = stripHtml(rawDesc)
+        .replace(/\s*\(\[source\].*$/i, '')
+        .trim();
+
+      let authorNames: string[] = [];
+      const firstAuthorKey = data.authors?.[0]?.author?.key;
+      if (firstAuthorKey) {
+        try {
+          const authorRes = await fetch(`https://openlibrary.org${firstAuthorKey}.json`);
+          if (authorRes.ok) {
+            const authorData = (await authorRes.json()) as { name?: string };
+            if (authorData.name) authorNames = [authorData.name];
+          }
+        } catch {
+          // fallback abaixo
+        }
+      }
+
+      return {
+        id,
+        title: data.title,
+        authors: authorNames.length ? authorNames : ['Autor desconhecido'],
+        publishedYear: parseYear(data.first_publish_date),
+        categories: data.subjects?.slice(0, 3) ?? [],
+        description: cleanedDesc,
+        thumbnail: coverUrl,
+        coverLarge: coverUrl,
+        source: 'open_library',
+      };
+    }
+
+    const apiKey = hasGoogleApiKey();
+    const url = `${GOOGLE_BOOKS_ENDPOINT}/${encodeURIComponent(id)}${apiKey ? `?key=${encodeURIComponent(apiKey)}` : ''}`;
+    const res = await fetch(url);
+    if (!res.ok) return null;
+    const item = (await res.json()) as GoogleBooksItem;
+    return mapGoogleBook(item);
+  } catch {
+    return null;
+  }
+}

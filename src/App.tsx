@@ -29,6 +29,7 @@ import { useLibrary } from './hooks/useLibrary';
 import { useSocial } from './hooks/useSocial';
 import { useChallenges } from './hooks/useChallenges';
 import { isFirebaseConfigured } from './services/firebase';
+import { fetchBookById } from './services/googleBooks';
 import { isAdminUser } from './utils/admin';
 import type { Book, ReadingChallenge, SocialUserRef } from './types/bookbox';
 
@@ -99,23 +100,41 @@ export default function App() {
     clearChallengeError,
   } = useChallenges(user, profile, userBooks);
 
-  // Abre desafio compartilhado via link (?challenge=<id>)
+  // Abre desafio compartilhado via link (?challenge=<id>) ou livro (?book=<id>)
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    const sharedId = params.get('challenge');
-    if (!sharedId) return;
+    const sharedChallengeId = params.get('challenge');
+    const sharedBookId = params.get('book');
 
     let cancelled = false;
-    setActiveSection('challenges');
-    void fetchChallengeById(sharedId).then((found) => {
-      if (cancelled || !found) return;
-      setSharedChallengeFallback(found);
-      setSelectedChallengeId(found.id);
-    });
+
+    if (sharedChallengeId) {
+      setActiveSection('challenges');
+      void fetchChallengeById(sharedChallengeId).then((found) => {
+        if (cancelled || !found) return;
+        setSharedChallengeFallback(found);
+        setSelectedChallengeId(found.id);
+      });
+    } else if (sharedBookId) {
+      void fetchBookById(sharedBookId).then((found) => {
+        if (cancelled || !found) return;
+        setSelectedBook(found);
+      });
+    }
+
     return () => {
       cancelled = true;
     };
   }, [fetchChallengeById]);
+
+  const closeBookModal = () => {
+    setSelectedBook(null);
+    const url = new URL(window.location.href);
+    if (url.searchParams.has('book')) {
+      url.searchParams.delete('book');
+      window.history.replaceState({}, '', url.pathname + (url.search || '') + url.hash);
+    }
+  };
 
   const activeChallenge =
     (selectedChallengeId
@@ -802,7 +821,7 @@ export default function App() {
         userState={selectedBook ? userBooks[selectedBook.id] : undefined}
         existingLogs={selectedBook ? logs.filter((l) => l.bookId === selectedBook.id) : []}
         syncError={syncError}
-        onClose={() => setSelectedBook(null)}
+        onClose={closeBookModal}
         onSetStatus={setBookStatus}
         onToggleFavorite={toggleFavorite}
         onSetRating={setBookRating}

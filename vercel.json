@@ -1,0 +1,28 @@
+{
+  "rewrites": [
+    {
+      "source": "/",
+      "has": [
+        { "type": "query", "key": "challenge", "value": "(?<id>[^&]+)" },
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": "(?i).*(whatsapp|facebookexternalhit|facebot|twitterbot|telegrambot|discordbot|slackbot|linkedinbot|applebot|pinterest|googlebot|bingbot|skypeuripreview|preview).*"
+        }
+      ],
+      "destination": "/api/preview?challenge=:id"
+    },
+    {
+      "source": "/",
+      "has": [
+        { "type": "query", "key": "book", "value": "(?<id>[^&]+)" },
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": "(?i).*(whatsapp|facebookexternalhit|facebot|twitterbot|telegrambot|discordbot|slackbot|linkedinbot|applebot|pinterest|googlebot|bingbot|skypeuripreview|preview).*"
+        }
+      ],
+      "destination": "/api/preview?book=:id"
+    }
+  ]
+}

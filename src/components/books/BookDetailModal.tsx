@@ -10,6 +10,7 @@ import {
   NotebookPen,
   PencilLine,
   RotateCcw,
+  Share2,
   X,
 } from 'lucide-react';
 import type { Book, ReadingLog, ReadingStatus, UserBookState } from '../../types/bookbox';
@@ -57,6 +58,7 @@ export function BookDetailModal({
   const [savedMessage, setSavedMessage] = useState<string | null>(null);
   const [loadedDescription, setLoadedDescription] = useState<string>('');
   const [isLoadingDescription, setIsLoadingDescription] = useState(false);
+  const [shareFeedback, setShareFeedback] = useState<'idle' | 'copied' | 'error'>('idle');
 
   const latestLog = existingLogs[0];
 
@@ -68,6 +70,7 @@ export function BookDetailModal({
     setContainsSpoilers(false);
     setFormError(null);
     setSavedMessage(null);
+    setShareFeedback('idle');
 
     if (!book) {
       setLoadedDescription('');
@@ -114,9 +117,40 @@ export function BookDetailModal({
   const coverUrl = book.coverLarge ?? book.thumbnail;
   const isAlreadyLogged = existingLogs.length > 0;
 
+  const handleShareBook = async () => {
+    const url = `${window.location.origin}${window.location.pathname}?book=${encodeURIComponent(book.id)}`;
+    const shareTitle = `Bookboxd - ${book.title}`;
+    const snippet = (loadedDescription || book.description || '')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, 120);
+    const shareText = snippet
+      ? `${shareTitle}\n${snippet}${snippet.length >= 120 ? '…' : ''}`
+      : shareTitle;
+
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: shareTitle, text: shareText, url });
+        return;
+      }
+    } catch (err) {
+      if (err instanceof DOMException && err.name === 'AbortError') return;
+    }
+
+    try {
+      await navigator.clipboard.writeText(url);
+      setShareFeedback('copied');
+      window.setTimeout(() => setShareFeedback('idle'), 2600);
+    } catch {
+      setShareFeedback('error');
+      window.setTimeout(() => setShareFeedback('idle'), 2600);
+    }
+  };
+
   const openCreateForm = () => {
     setFormError(null);
     setSavedMessage(null);
+    setShareFeedback('idle');
     setReadDate(new Date().toISOString().slice(0, 10));
     setRating(userState?.rating ?? 0);
     setReviewText('');
@@ -128,6 +162,7 @@ export function BookDetailModal({
   const openEditForm = (log: ReadingLog) => {
     setFormError(null);
     setSavedMessage(null);
+    setShareFeedback('idle');
     setReadDate(log.readDate);
     setRating(log.rating ?? userState?.rating ?? 0);
     setReviewText(log.reviewText ?? '');
@@ -139,6 +174,7 @@ export function BookDetailModal({
   const openRereadForm = () => {
     setFormError(null);
     setSavedMessage(null);
+    setShareFeedback('idle');
     setReadDate(new Date().toISOString().slice(0, 10));
     setRating(userState?.rating ?? 0);
     setReviewText('');
@@ -154,6 +190,7 @@ export function BookDetailModal({
     setIsSaving(true);
     setFormError(null);
     setSavedMessage(null);
+    setShareFeedback('idle');
 
     try {
       const result = await onSaveLog({
@@ -405,6 +442,19 @@ export function BookDetailModal({
                   className={`h-3.5 w-3.5 ${userState?.isFavorite ? 'fill-[#f5b942]' : ''}`}
                 />
                 {userState?.isFavorite ? 'Favorito' : 'Favoritar'}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => void handleShareBook()}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#262e3d] bg-[#1c222d] px-3 py-2 text-xs font-semibold text-[#c3cdd9] transition-all hover:border-[#10e072] hover:text-[#10e072]"
+              >
+                <Share2 className="h-3.5 w-3.5" />
+                {shareFeedback === 'copied'
+                  ? 'Link copiado!'
+                  : shareFeedback === 'error'
+                    ? 'Erro ao copiar'
+                    : 'Compartilhar'}
               </button>
             </div>
 
