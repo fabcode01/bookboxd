@@ -75,7 +75,7 @@ export function ChallengeDetailModal({
     const url = `${window.location.origin}${window.location.pathname}?challenge=${encodeURIComponent(challenge.id)}`;
     const shareData = {
       title: `Bookboxd - ${challenge.title}`,
-      text: `Bookboxd - ${challenge.title}${challenge.description ? `\n${challenge.description.slice(0, 120)}${challenge.description.length > 120 ? '…' : ''}` : ''}`,
+      text: `Bora encarar o desafio "${challenge.title}" (${challenge.books.length} ${challenge.books.length === 1 ? 'livro' : 'livros'}) no Bookboxd!`,
       url,
     };
 
