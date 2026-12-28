@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+﻿import { useEffect, useRef, useState } from 'react';
 import {
   ArrowDown,
   ArrowUp,
@@ -251,7 +251,7 @@ export function CreateChallengeModal({
                 onChange={(e) => setTitle(e.target.value)}
                 maxLength={80}
                 placeholder="Ex: Trilogia O Senhor dos Anéis"
-                className="h-10.5 w-full rounded-xl border border-[#262e3d] bg-[#0e1116] px-3.5 text-base text-[#eef2f6] placeholder-[#697586] outline-none focus:border-[#10e072] sm:h-10 sm:text-sm"
+                className="h-10.5 w-full rounded-xl border border-[#262e3d] bg-[#0e1116] px-3.5 text-base text-[#eef2f6] placeholder-[#697586] outline-none focus:border-[#6366f1] sm:h-10 sm:text-sm"
               />
             </div>
 
@@ -266,7 +266,7 @@ export function CreateChallengeModal({
                 rows={2}
                 maxLength={280}
                 placeholder="Conte a ideia ou meta desse desafio..."
-                className="w-full resize-none rounded-xl border border-[#262e3d] bg-[#0e1116] p-3 text-base text-[#eef2f6] placeholder-[#697586] outline-none focus:border-[#10e072] sm:text-sm"
+                className="w-full resize-none rounded-xl border border-[#262e3d] bg-[#0e1116] p-3 text-base text-[#eef2f6] placeholder-[#697586] outline-none focus:border-[#6366f1] sm:text-sm"
               />
             </div>
 
@@ -279,7 +279,7 @@ export function CreateChallengeModal({
                   id="ch-cat"
                   value={category}
                   onChange={(e) => setCategory(e.target.value)}
-                  className="h-10.5 w-full rounded-xl border border-[#262e3d] bg-[#0e1116] px-3 text-base text-[#eef2f6] outline-none focus:border-[#10e072] sm:h-10 sm:text-sm"
+                  className="h-10.5 w-full rounded-xl border border-[#262e3d] bg-[#0e1116] px-3 text-base text-[#eef2f6] outline-none focus:border-[#6366f1] sm:h-10 sm:text-sm"
                 >
                   {CATEGORY_OPTIONS.map((opt) => (
                     <option key={opt} value={opt}>
@@ -296,7 +296,7 @@ export function CreateChallengeModal({
                   onClick={() => setIsPublic((v) => !v)}
                   className={`flex h-10.5 w-full cursor-pointer items-center justify-center gap-2 rounded-xl border px-3 text-xs font-semibold transition-colors sm:h-10 ${
                     isPublic
-                      ? 'border-[#10e072]/50 bg-[#10e072]/12 text-[#10e072]'
+                      ? 'border-[#6366f1]/50 bg-[#6366f1]/12 text-[#6366f1]'
                       : 'border-[#262e3d] bg-[#0e1116] text-[#9aa5b5]'
                   }`}
                 >
@@ -335,13 +335,13 @@ export function CreateChallengeModal({
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder="Buscar livro por título ou autor..."
-                  className="h-10 w-full rounded-xl border border-[#262e3d] bg-[#151a22] pl-9 pr-3 text-base text-[#eef2f6] placeholder-[#697586] outline-none focus:border-[#10e072] sm:text-sm [&::-webkit-search-cancel-button]:hidden"
+                  className="h-10 w-full rounded-xl border border-[#262e3d] bg-[#151a22] pl-9 pr-3 text-base text-[#eef2f6] placeholder-[#697586] outline-none focus:border-[#6366f1] sm:text-sm [&::-webkit-search-cancel-button]:hidden"
                 />
               </div>
               <button
                 type="submit"
                 disabled={!query.trim() || isSearching}
-                className="inline-flex h-10 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-[#10e072] px-4 text-xs font-bold text-[#07120c] hover:bg-[#2cf088] disabled:opacity-50"
+                className="inline-flex h-10 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-[#6366f1] px-4 text-xs font-bold text-[#ffffff] hover:bg-[#818cf8] disabled:opacity-50"
               >
                 {isSearching ? '...' : 'Buscar'}
               </button>
@@ -383,7 +383,7 @@ export function CreateChallengeModal({
                         className={`inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px] font-bold transition-colors ${
                           alreadyAdded
                             ? 'bg-[#1c222d] text-[#697586]'
-                            : 'bg-[#10e072]/15 text-[#10e072] hover:bg-[#10e072] hover:text-[#07120c]'
+                            : 'bg-[#6366f1]/15 text-[#6366f1] hover:bg-[#6366f1] hover:text-[#ffffff]'
                         }`}
                       >
                         {alreadyAdded ? 'Adicionado' : <><Plus className="h-3.5 w-3.5" /> Add</>}
@@ -473,7 +473,7 @@ export function CreateChallengeModal({
             <button
               type="submit"
               disabled={isSaving}
-              className="cursor-pointer rounded-xl bg-[#10e072] px-5 py-2.5 text-xs font-bold text-[#07120c] hover:bg-[#2cf088] disabled:opacity-60"
+              className="cursor-pointer rounded-xl bg-[#6366f1] px-5 py-2.5 text-xs font-bold text-[#ffffff] hover:bg-[#818cf8] disabled:opacity-60"
             >
               {isSaving
                 ? 'Salvando...'

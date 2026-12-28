@@ -1,4 +1,4 @@
-import { CheckCircle2, Globe, Lock, Sparkles, Trophy, Users } from 'lucide-react';
+﻿import { CheckCircle2, Globe, Lock, Sparkles, Trophy, Users } from 'lucide-react';
 import type { ChallengeStats } from '../../hooks/useChallenges';
 import type { ReadingChallenge } from '../../types/bookbox';
 
@@ -10,7 +10,7 @@ interface ChallengeCardProps {
 
 export function ChallengeCard({ challenge, stats, onSelect }: ChallengeCardProps) {
   const previewBooks = challenge.books.slice(0, 4);
-  const accent = challenge.accentColor ?? '#10e072';
+  const accent = challenge.accentColor ?? '#6366f1';
 
   return (
     <button
@@ -18,7 +18,7 @@ export function ChallengeCard({ challenge, stats, onSelect }: ChallengeCardProps
       onClick={() => onSelect(challenge)}
       className={`group flex h-full w-full cursor-pointer flex-col overflow-hidden rounded-2xl border bg-[#151a22] text-left transition-all hover:border-[#344054] active:scale-[0.99] ${
         stats.isCompleted
-          ? 'border-[#10e072]/50'
+          ? 'border-[#6366f1]/50'
           : stats.isJoined
             ? 'border-[#344054]'
             : 'border-[#262e3d]'
@@ -75,7 +75,7 @@ export function ChallengeCard({ challenge, stats, onSelect }: ChallengeCardProps
             </span>
           ) : challenge.isPublic ? (
             <span className="inline-flex items-center gap-1 rounded-full bg-[#0e1116]/90 px-2.5 py-0.5 text-[10px] font-medium text-[#c3cdd9] ring-1 ring-white/10 backdrop-blur-sm">
-              <Globe className="h-2.5 w-2.5 text-[#10e072]" />
+              <Globe className="h-2.5 w-2.5 text-[#6366f1]" />
               Comunidade
             </span>
           ) : (
@@ -87,7 +87,7 @@ export function ChallengeCard({ challenge, stats, onSelect }: ChallengeCardProps
         </div>
 
         {stats.isCompleted && (
-          <span className="absolute right-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-[#10e072] px-2.5 py-0.5 text-[10px] font-bold text-[#07120c] shadow">
+          <span className="absolute right-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-[#6366f1] px-2.5 py-0.5 text-[10px] font-bold text-[#ffffff] shadow">
             <Trophy className="h-3 w-3" />
             Concluído
           </span>
@@ -98,10 +98,10 @@ export function ChallengeCard({ challenge, stats, onSelect }: ChallengeCardProps
       <div className="flex flex-1 flex-col p-4">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
-            <span className="text-[10px] font-semibold uppercase tracking-wider text-[#10e072]">
+            <span className="text-[10px] font-semibold uppercase tracking-wider text-[#6366f1]">
               {challenge.category}
             </span>
-            <h3 className="font-serif-editorial mt-0.5 line-clamp-1 text-lg font-bold text-[#eef2f6] transition-colors group-hover:text-[#10e072]">
+            <h3 className="font-serif-editorial mt-0.5 line-clamp-1 text-lg font-bold text-[#eef2f6] transition-colors group-hover:text-[#6366f1]">
               {challenge.title}
             </h3>
           </div>
@@ -121,14 +121,14 @@ export function ChallengeCard({ challenge, stats, onSelect }: ChallengeCardProps
             <div className="space-y-1.5">
               <div className="flex items-center justify-between text-[11px]">
                 <span className="inline-flex items-center gap-1 font-medium text-[#c3cdd9]">
-                  {stats.isCompleted && <CheckCircle2 className="h-3.5 w-3.5 text-[#10e072]" />}
+                  {stats.isCompleted && <CheckCircle2 className="h-3.5 w-3.5 text-[#6366f1]" />}
                   <span className="tabular-nums">
                     {stats.completedCount} de {stats.totalBooks} lidos
                   </span>
                 </span>
                 <span
                   className={`font-bold tabular-nums ${
-                    stats.isCompleted ? 'text-[#10e072]' : 'text-[#eef2f6]'
+                    stats.isCompleted ? 'text-[#6366f1]' : 'text-[#eef2f6]'
                   }`}
                 >
                   {stats.percent}%
@@ -139,7 +139,7 @@ export function ChallengeCard({ challenge, stats, onSelect }: ChallengeCardProps
                   className="h-full rounded-full transition-all duration-300"
                   style={{
                     width: `${stats.percent}%`,
-                    backgroundColor: stats.isCompleted ? '#10e072' : accent,
+                    backgroundColor: stats.isCompleted ? '#6366f1' : accent,
                   }}
                 />
               </div>
@@ -150,7 +150,7 @@ export function ChallengeCard({ challenge, stats, onSelect }: ChallengeCardProps
                 <Users className="h-3 w-3 shrink-0" />
                 por <span className="truncate font-medium text-[#9aa5b5]">{challenge.creatorDisplayName}</span>
               </span>
-              <span className="shrink-0 font-semibold text-[#10e072]">Ver desafio →</span>
+              <span className="shrink-0 font-semibold text-[#6366f1]">Ver desafio →</span>
             </div>
           )}
         </div>

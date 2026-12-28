@@ -91,7 +91,7 @@ export interface UserBookState {
   id: string; // `${uid}_${bookId}`
   uid: string;
   bookId: string;
-  status: ReadingStatus;
+  status?: ReadingStatus;
   isFavorite: boolean;
   rating?: number; // 0.5 a 5.0 (incrementos de 0.5)
   lastReadDate?: string; // YYYY-MM-DD

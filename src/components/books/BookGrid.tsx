@@ -1,4 +1,4 @@
-import { AlertCircle, BookMarked, RefreshCw } from 'lucide-react';
+﻿import { AlertCircle, BookMarked, RefreshCw } from 'lucide-react';
 import type { Book, UserBookState } from '../../types/bookbox';
 import { BookCard } from './BookCard';
 
@@ -55,7 +55,7 @@ export function BookGrid({
           <button
             type="button"
             onClick={onRetry}
-            className="mt-5 inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#10e072] px-4 py-2 text-sm font-semibold text-[#08120c] transition-colors hover:bg-[#2cf088]"
+            className="mt-5 inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#6366f1] px-4 py-2 text-sm font-semibold text-[#08120c] transition-colors hover:bg-[#818cf8]"
           >
             <RefreshCw className="h-4 w-4" />
             Tentar novamente

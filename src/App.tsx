@@ -1,22 +1,28 @@
-import { useEffect, useMemo, useState } from 'react';
+﻿import { useEffect, useMemo, useState } from 'react';
 import {
   AlertCircle,
+  BarChart2,
   Bookmark,
   BookOpen,
   Check,
   CheckCircle2,
+  ChevronRight,
   Cloud,
   Heart,
   LogIn,
   LogOut,
+  Moon,
+  Pencil,
   Plus,
   ShieldCheck,
   Star,
+  Sun,
   Trophy,
   X,
 } from 'lucide-react';
 import { Navbar, type NavSection } from './components/layout/Navbar';
 import { BookDetailModal } from './components/books/BookDetailModal';
+import { LibraryView } from './components/books/LibraryView';
 import { ReadBooksView } from './components/books/ReadBooksView';
 import { ShelfBooksView } from './components/books/ShelfBooksView';
 import { DiscoverView } from './components/discover/DiscoverView';
@@ -24,6 +30,7 @@ import { DiaryView } from './components/diary/DiaryView';
 import { FeedView } from './components/social/FeedView';
 import { SocialView } from './components/social/SocialView';
 import { UserProfileView } from './components/social/UserProfileView';
+import { NotificationsPanel } from './components/social/NotificationsPopover';
 import { ChallengesView } from './components/challenges/ChallengesView';
 import { ChallengeDetailModal } from './components/challenges/ChallengeDetailModal';
 import { CreateChallengeModal } from './components/challenges/CreateChallengeModal';
@@ -32,6 +39,8 @@ import { useAuth } from './hooks/useAuth';
 import { useLibrary } from './hooks/useLibrary';
 import { useSocial } from './hooks/useSocial';
 import { useChallenges } from './hooks/useChallenges';
+import { useNotifications } from './hooks/useNotifications';
+import { useTheme } from './hooks/useTheme';
 import { isFirebaseConfigured } from './services/firebase';
 import { fetchBookById } from './services/googleBooks';
 import { isAdminUser } from './utils/admin';
@@ -53,11 +62,16 @@ export default function App() {
   const [profileTab, setProfileTab] = useState<
     'overview' | 'reading' | 'want_to_read' | 'challenges'
   >('overview');
+  const [isEditingProfile, setIsEditingProfile] = useState(false);
+  const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
+  const [bioText, setBioText] = useState('Ler. Descobrir. Compartilhar.');
 
   const debouncedQuery = useDebounce(searchQuery, 420);
   const effectiveSearchQuery = immediateQuery ?? debouncedQuery;
 
-  const { user, profile, authError, signInWithGoogle, logout, clearAuthError } = useAuth();
+  const { user, profile, authError, signInWithGoogle, logout, updateBio, clearAuthError } =
+    useAuth();
+  const { theme, toggleTheme } = useTheme();
   const isAdmin = isAdminUser(user);
   const {
     userBooks,
@@ -79,14 +93,22 @@ export default function App() {
     following,
     followers,
     feedLogs,
+    communityLogs,
+    suggestedReaders,
+    topReaders,
+    likedLogIds,
+    likeCounts,
     isLoadingSocial,
     isLoadingFeed,
+    isLoadingCommunity,
     socialError,
     searchUsers,
     followUser,
     unfollowUser,
     isFollowing,
+    toggleLikeLog,
   } = useSocial(user, profile);
+  const { notifications, unreadCount, markAllRead } = useNotifications(user, followers, logs);
   const {
     allChallenges,
     userChallenges,
@@ -107,7 +129,20 @@ export default function App() {
     clearChallengeError,
   } = useChallenges(user, profile, userBooks);
 
-  // Abre desafio compartilhado via link (?challenge=<id>) ou livro (?book=<id>)
+  useEffect(() => {
+    if (profile?.bio !== undefined) {
+      setBioText(profile.bio || 'Ler. Descobrir. Compartilhar.');
+      return;
+    }
+    if (user) {
+      try {
+        const saved = localStorage.getItem(`bookbox:bio:${user.uid}`);
+        if (saved) setBioText(saved);
+      } catch {
+        // ignore
+      }
+    }
+  }, [profile?.bio, user]);
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const sharedChallengeId = params.get('challenge');
@@ -266,6 +301,9 @@ export default function App() {
   const activeBannerError = authError ?? syncError;
 
   const favoriteBooks = Object.values(userBooks).filter((b) => b.isFavorite);
+  const readBooks = Object.values(userBooks)
+    .filter((b) => b.status === 'read')
+    .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
   const readingBooks = Object.values(userBooks)
     .filter((b) => b.status === 'reading')
     .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
@@ -295,8 +333,24 @@ export default function App() {
         isFirebaseConfigured={isFirebaseConfigured}
         isAdmin={isAdmin}
         user={user}
+        unreadNotificationsCount={unreadCount}
+        onOpenNotifications={() => {
+          setIsNotificationsOpen((prev) => {
+            const next = !prev;
+            if (next) markAllRead();
+            return next;
+          });
+        }}
         onSignIn={() => void signInWithGoogle()}
         onSignOut={() => void logout()}
+      />
+
+      <NotificationsPanel
+        isOpen={isNotificationsOpen}
+        notifications={notifications}
+        onClose={() => setIsNotificationsOpen(false)}
+        onOpenUser={openUserProfile}
+        onOpenDiary={() => setActiveSection('diary')}
       />
 
       {activeBannerError && (
@@ -320,10 +374,19 @@ export default function App() {
         </div>
       )}
 
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 pb-10 pt-5 sm:px-6 sm:pt-8 md:pb-16 lg:px-8">
+      <main className="mx-auto w-full max-w-7xl flex-1 px-4 pb-24 pt-5 sm:px-6 sm:pt-8 md:pb-16 lg:px-8">
         {activeSection === 'discover' && (
           <DiscoverView
             searchQuery={effectiveSearchQuery}
+            rawSearchInput={searchQuery}
+            onSearchChange={(val) => {
+              setSearchQuery(val);
+              setImmediateQuery(val === '' ? '' : null);
+            }}
+            onSearchSubmit={(val) => {
+              setSearchQuery(val);
+              setImmediateQuery(val);
+            }}
             userBooks={userBooks}
             onSelectBook={setSelectedBook}
             onSetStatus={setBookStatus}
@@ -336,8 +399,22 @@ export default function App() {
             profile={profile}
             followingCount={following.length}
             feedLogs={feedLogs}
+            communityLogs={communityLogs}
+            userBooks={userBooks}
+            likedLogIds={likedLogIds}
+            likeCounts={likeCounts}
             isLoadingFeed={isLoadingFeed}
+            isLoadingCommunity={isLoadingCommunity}
             socialError={socialError}
+            onToggleLike={toggleLikeLog}
+            onToggleSaveBook={(book) => {
+              if (userBooks[book.id]?.status === 'want_to_read') {
+                removeFromShelf(book.id);
+              } else {
+                setBookStatus(book, 'want_to_read');
+              }
+            }}
+            onSelectBook={setSelectedBook}
             onOpenUserProfile={openUserProfile}
             onFindPeople={() => openSocialTab('following')}
             onSignIn={() => void signInWithGoogle()}
@@ -349,9 +426,24 @@ export default function App() {
             logs={logs}
             user={user}
             profile={profile}
+            readingBooks={readingBooks}
+            readBooks={readBooks}
+            totalPagesRead={profileStats.pagesReadThisYear}
             onExplore={() => setActiveSection('discover')}
+            onSelectBook={setSelectedBook}
+            onOpenLibrary={() => setActiveSection('library')}
+            onOpenReadingShelf={() => setActiveSection('reading_books')}
             onUpdateLog={updateLog}
             onDeleteLog={deleteLog}
+          />
+        )}
+
+        {activeSection === 'library' && (
+          <LibraryView
+            userBooks={userBooks}
+            onSelectBook={setSelectedBook}
+            onExplore={() => setActiveSection('discover')}
+            onOpenDiary={() => setActiveSection('diary')}
           />
         )}
 
@@ -427,6 +519,8 @@ export default function App() {
               profile={profile}
               following={following}
               followers={followers}
+              suggestedReaders={suggestedReaders}
+              topReaders={topReaders}
               isLoadingSocial={isLoadingSocial}
               socialError={socialError}
               initialTab={socialInitialTab}
@@ -454,7 +548,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setActiveSection('discover')}
-                className="inline-flex w-fit cursor-pointer items-center gap-1.5 rounded-lg border border-[#262e3d] bg-[#151a22] px-3.5 py-2 text-xs font-semibold text-[#eef2f6] transition-colors hover:border-[#10e072] hover:text-[#10e072]"
+                className="inline-flex w-fit cursor-pointer items-center gap-1.5 rounded-lg border border-[#262e3d] bg-[#151a22] px-3.5 py-2 text-xs font-semibold text-[#eef2f6] transition-colors hover:border-[#6366f1] hover:text-[#6366f1]"
               >
                 <Plus className="h-4 w-4" />
                 Nova lista (em breve)
@@ -506,129 +600,250 @@ export default function App() {
 
         {activeSection === 'profile' && (
           <section className="mx-auto max-w-4xl space-y-6 sm:space-y-8">
-            <div className="rounded-2xl border border-[#262e3d] bg-[#151a22] p-4 sm:p-6">
-              {/* Linha superior: Identidade + Seguidores/Seguindo separados no topo */}
-              <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between sm:gap-5">
-                <div className="flex min-w-0 items-center gap-3.5 sm:gap-4">
-                  {user?.photoURL ? (
-                    <img
-                      src={user.photoURL}
-                      alt={user.displayName ?? 'Avatar'}
-                      className="h-14 w-14 shrink-0 rounded-full border border-[#10e072]/40 object-cover sm:h-16 sm:w-16"
-                      referrerPolicy="no-referrer"
-                    />
-                  ) : (
-                    <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border border-[#10e072]/40 bg-[#10e072]/10 text-xl font-bold text-[#10e072] sm:h-16 sm:w-16">
-                      {(user?.displayName ?? 'B')[0].toUpperCase()}
-                    </div>
-                  )}
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <h1 className="font-serif-editorial truncate text-xl font-bold text-[#eef2f6] sm:text-2xl">
-                        {user ? user.displayName ?? 'Leitor' : 'Leitor (Visitante)'}
-                      </h1>
-                      {isAdmin && (
-                        <span className="inline-flex items-center gap-1 rounded-full border border-[#f5b942]/40 bg-[#f5b942]/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#f5b942]">
-                          <ShieldCheck className="h-3 w-3" />
-                          Admin
-                        </span>
-                      )}
-                      {isCloud && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-[#10e072]/15 px-2.5 py-0.5 text-[10px] font-semibold text-[#10e072]">
-                          <Cloud className="h-3 w-3" />
-                          Sincronizado
-                        </span>
-                      )}
-                    </div>
-                    <p className="mt-0.5 break-all text-xs text-[#9aa5b5] sm:break-normal">
-                      {user
-                        ? `@${profile?.username ?? user.email?.split('@')[0] ?? 'leitor'} · ${user.email}`
-                        : 'Entre com sua conta Google para salvar livros, notas e resenhas na nuvem.'}
-                    </p>
-                    <div className="mt-3">
-                      {user ? (
-                        <button
-                          type="button"
-                          onClick={() => void logout()}
-                          className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#262e3d] bg-[#1c222d] px-3 py-1.5 text-xs font-semibold text-[#c3cdd9] transition-colors hover:border-[#344054] hover:text-[#eef2f6]"
-                        >
-                          <LogOut className="h-3.5 w-3.5" />
-                          Sair da conta
-                        </button>
-                      ) : (
-                        isFirebaseConfigured && (
-                          <button
-                            type="button"
-                            onClick={() => void signInWithGoogle()}
-                            className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#10e072] px-4 py-1.5 text-xs font-bold text-[#07120c] transition-colors hover:bg-[#2cf088]"
-                          >
-                            <LogIn className="h-3.5 w-3.5" />
-                            Entrar com Google
-                          </button>
-                        )
-                      )}
-                    </div>
+            {/* Hero centralizado estilo referência */}
+            <div className="relative overflow-hidden rounded-3xl border border-white/[0.07] bg-[#101417] px-5 pb-6 pt-8 text-center sm:px-8">
+              {/* Brilho atmosférico de fundo */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 top-0 h-36 bg-gradient-to-b from-[#6366f1]/14 via-[#f5b942]/8 to-transparent"
+              />
+
+              <div className="relative z-10 flex flex-col items-center">
+                {user?.photoURL ? (
+                  <img
+                    src={user.photoURL}
+                    alt={user.displayName ?? 'Avatar'}
+                    className="h-24 w-24 rounded-full border-2 border-[#6366f1] object-cover shadow-[0_0_28px_-6px_rgba(99,102,241,0.6)]"
+                    referrerPolicy="no-referrer"
+                  />
+                ) : (
+                  <div className="flex h-24 w-24 items-center justify-center rounded-full border-2 border-[#6366f1] bg-[#6366f1]/15 text-3xl font-bold text-[#6366f1] shadow-[0_0_28px_-6px_rgba(99,102,241,0.5)]">
+                    {(user?.displayName ?? 'B')[0].toUpperCase()}
                   </div>
+                )}
+
+                <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+                  <h1 className="text-2xl font-bold tracking-tight text-[#eef2f6]">
+                    {user ? user.displayName ?? 'Leitor' : 'Leitor (Visitante)'}
+                  </h1>
+                  {isAdmin && (
+                    <span className="inline-flex items-center gap-1 rounded-full border border-[#f5b942]/40 bg-[#f5b942]/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#f5b942]">
+                      <ShieldCheck className="h-3 w-3" />
+                      Admin
+                    </span>
+                  )}
+                  {isCloud && (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[#6366f1]/15 px-2.5 py-0.5 text-[10px] font-semibold text-[#6366f1]">
+                      <Cloud className="h-3 w-3" />
+                      Nuvem
+                    </span>
+                  )}
                 </div>
 
-                {/* Seguidores e Seguindo separados no topo */}
-                <div className="flex w-full items-center justify-around gap-2 rounded-xl border border-[#262e3d] bg-[#0e1116]/70 px-2 py-1.5 sm:w-auto sm:justify-start sm:self-start">
+                <p className="mt-0.5 text-xs text-[#98a4b3]">
+                  {user
+                    ? `@${profile?.username ?? user.email?.split('@')[0] ?? 'leitor'}`
+                    : '@visitante'}
+                </p>
+
+                <p className="mt-1.5 text-xs italic text-[#98a4b3]">{bioText}</p>
+
+                {/* Botão Editar perfil / Entrar + Switch Claro/Escuro */}
+                <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5">
+                  {user ? (
+                    <button
+                      type="button"
+                      onClick={() => setIsEditingProfile((v) => !v)}
+                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-white/12 bg-[#161c21] px-4 py-1.5 text-xs font-semibold text-[#eef2f6] transition-colors hover:border-[#6366f1]/50"
+                    >
+                      <Pencil className="h-3.5 w-3.5 text-[#6366f1]" />
+                      Editar perfil
+                    </button>
+                  ) : (
+                    isFirebaseConfigured && (
+                      <button
+                        type="button"
+                        onClick={() => void signInWithGoogle()}
+                        className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#6366f1] px-5 py-2 text-xs font-bold text-[#ffffff] transition-colors hover:bg-[#818cf8]"
+                      >
+                        <LogIn className="h-3.5 w-3.5" />
+                        Entrar com Google
+                      </button>
+                    )
+                  )}
+
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={theme === 'light'}
+                    onClick={toggleTheme}
+                    title={theme === 'dark' ? 'Mudar para modo claro' : 'Mudar para modo escuro'}
+                    aria-label={
+                      theme === 'dark' ? 'Mudar para modo claro' : 'Mudar para modo escuro'
+                    }
+                    className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-white/12 bg-[#161c21] px-3 py-1.5 text-xs font-semibold text-[#eef2f6] transition-colors hover:border-[#6366f1]/50"
+                  >
+                    {theme === 'light' ? (
+                      <>
+                        <Sun className="h-3.5 w-3.5 text-[#f5b942]" />
+                        Modo claro
+                      </>
+                    ) : (
+                      <>
+                        <Moon className="h-3.5 w-3.5 text-[#f5b942]" />
+                        Modo escuro
+                      </>
+                    )}
+                  </button>
+                </div>
+
+                {isEditingProfile && user && (
+                  <div className="mt-4 w-full max-w-sm space-y-3 rounded-2xl border border-white/[0.08] bg-[#14191e] p-3.5 text-left">
+                    <label className="block text-[11px] font-medium text-[#98a4b3]">
+                      Bio do perfil
+                      <input
+                        type="text"
+                        value={bioText}
+                        onChange={(e) => setBioText(e.target.value)}
+                        maxLength={80}
+                        className="mt-1 h-9 w-full rounded-xl border border-white/10 bg-[#0b0e11] px-3 text-xs text-[#eef2f6] outline-none focus:border-[#6366f1]"
+                      />
+                    </label>
+                    <div className="flex items-center justify-between gap-2">
+                      <button
+                        type="button"
+                        onClick={() => void logout()}
+                        className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-rose-500/30 bg-rose-500/10 px-3 py-1.5 text-xs font-semibold text-rose-300 hover:bg-rose-500/20"
+                      >
+                        <LogOut className="h-3.5 w-3.5" />
+                        Sair da conta
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          void updateBio(bioText);
+                          setIsEditingProfile(false);
+                        }}
+                        className="cursor-pointer rounded-full bg-[#6366f1] px-4 py-1.5 text-xs font-bold text-[#ffffff]"
+                      >
+                        Salvar
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {/* 3 colunas de métricas (Seguidores · Seguindo · ★ Média) */}
+                <div className="mt-6 grid w-full max-w-md grid-cols-3 divide-x divide-white/[0.08] border-t border-white/[0.07] pt-4">
                   <button
                     type="button"
                     onClick={() => openSocialTab('followers')}
-                    className="flex flex-1 cursor-pointer items-baseline justify-center gap-1.5 rounded-lg px-3 py-1.5 transition-colors hover:bg-[#1c222d] sm:flex-initial"
+                    className="cursor-pointer px-2 py-1 transition-colors hover:text-[#6366f1]"
                   >
-                    <span className="text-sm font-bold tabular-nums text-[#eef2f6]">
+                    <p className="text-lg font-bold tabular-nums text-[#eef2f6]">
                       {followers.length}
-                    </span>
-                    <span className="text-xs text-[#9aa5b5]">Seguidores</span>
+                    </p>
+                    <p className="text-[11px] text-[#98a4b3]">Seguidores</p>
                   </button>
-                  <span className="h-4 w-px bg-[#262e3d]" aria-hidden="true" />
                   <button
                     type="button"
                     onClick={() => openSocialTab('following')}
-                    className="flex flex-1 cursor-pointer items-baseline justify-center gap-1.5 rounded-lg px-3 py-1.5 transition-colors hover:bg-[#1c222d] sm:flex-initial"
+                    className="cursor-pointer px-2 py-1 transition-colors hover:text-[#6366f1]"
                   >
-                    <span className="text-sm font-bold tabular-nums text-[#eef2f6]">
+                    <p className="text-lg font-bold tabular-nums text-[#eef2f6]">
                       {following.length}
-                    </span>
-                    <span className="text-xs text-[#9aa5b5]">Seguindo</span>
+                    </p>
+                    <p className="text-[11px] text-[#98a4b3]">Seguindo</p>
                   </button>
-                </div>
-              </div>
-
-              {/* Estatísticas de leitura separadas abaixo */}
-              <div className="mt-5 grid grid-cols-3 gap-4 border-t border-[#262e3d]/80 pt-4 text-center sm:max-w-md sm:text-left">
-                <button
-                  type="button"
-                  onClick={() => setActiveSection('read_books')}
-                  className="group -m-1.5 cursor-pointer rounded-xl p-1.5 transition-colors hover:bg-[#1c222d]"
-                  title="Ver e editar livros lidos"
-                >
-                  <p className="text-xl font-bold tabular-nums text-[#eef2f6] transition-colors group-hover:text-[#10e072]">
-                    {profileStats.totalRead}
-                  </p>
-                  <p className="text-[11px] uppercase tracking-wider text-[#697586] group-hover:text-[#10e072]/90">
-                    Lidos →
-                  </p>
-                </button>
-                <div>
-                  <p className="text-xl font-bold tabular-nums text-[#eef2f6]">
-                    {profileStats.pagesReadThisYear.toLocaleString('pt-BR')}
-                  </p>
-                  <p className="text-[11px] uppercase tracking-wider text-[#697586]">
-                    Págs {new Date().getFullYear()}
-                  </p>
-                </div>
-                <div>
-                  <p className="inline-flex items-center gap-1 text-xl font-bold tabular-nums text-[#10e072]">
-                    <Star className="h-4 w-4 fill-[#10e072]" />
-                    {profileStats.averageRating > 0 ? profileStats.averageRating.toFixed(1) : '—'}
-                  </p>
-                  <p className="text-[11px] uppercase tracking-wider text-[#697586]">Média</p>
+                  <div className="px-2 py-1">
+                    <p className="inline-flex items-center gap-1 text-lg font-bold tabular-nums text-[#eef2f6]">
+                      <Star className="h-4 w-4 fill-[#f5b942] text-[#f5b942]" />
+                      {profileStats.averageRating > 0 ? profileStats.averageRating.toFixed(1) : '—'}
+                    </p>
+                    <p className="text-[11px] text-[#98a4b3]">Média</p>
+                  </div>
                 </div>
               </div>
             </div>
+
+            {/* Minhas leituras (3 capas + Ver tudo →) */}
+            {(() => {
+              const recentCovers = Object.values(userBooks)
+                .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
+                .slice(0, 3);
+              return (
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <h2 className="text-base font-bold text-[#eef2f6]">Minhas leituras</h2>
+                    <button
+                      type="button"
+                      onClick={() => setActiveSection('library')}
+                      className="cursor-pointer text-xs font-semibold text-[#6366f1] hover:underline"
+                    >
+                      Ver tudo →
+                    </button>
+                  </div>
+
+                  {recentCovers.length > 0 ? (
+                    <div className="grid grid-cols-3 gap-3 sm:grid-cols-6">
+                      {recentCovers.map((item) => (
+                        <button
+                          key={item.bookId}
+                          type="button"
+                          onClick={() =>
+                            setSelectedBook({
+                              id: item.bookId,
+                              title: item.bookSnapshot.title,
+                              authors: item.bookSnapshot.authors,
+                              publishedYear: item.bookSnapshot.publishedYear,
+                              pageCount: item.bookSnapshot.pageCount,
+                              categories: item.bookSnapshot.categories ?? [],
+                              description: '',
+                              thumbnail: item.bookSnapshot.coverUrl,
+                              coverLarge: item.bookSnapshot.coverUrl,
+                              source: item.bookId.startsWith('ol_')
+                                ? 'open_library'
+                                : 'google_books',
+                            })
+                          }
+                          className="group focus:outline-none"
+                        >
+                          <div className="book-cover-frame aspect-[2/3] w-full border border-white/[0.08] bg-[#121619]">
+                            {item.bookSnapshot.coverUrl ? (
+                              <img
+                                src={item.bookSnapshot.coverUrl}
+                                alt={item.bookSnapshot.title}
+                                className="h-full w-full object-cover"
+                              />
+                            ) : (
+                              <div className="flex h-full w-full items-center justify-center p-2 text-center text-[11px] text-[#98a4b3]">
+                                {item.bookSnapshot.title}
+                              </div>
+                            )}
+                          </div>
+                        </button>
+                      ))}
+                    </div>
+                  ) : null}
+
+                  {/* Pill inferior: X livros lidos em 2026 > */}
+                  <button
+                    type="button"
+                    onClick={() => setActiveSection('read_books')}
+                    className="flex w-full cursor-pointer items-center justify-between gap-3 rounded-2xl border border-white/[0.07] bg-[#121619] px-4 py-3.5 text-left transition-colors hover:border-white/15 hover:bg-[#171d22]"
+                  >
+                    <span className="flex items-center gap-3">
+                      <BarChart2 className="h-5 w-5 text-[#6366f1]" />
+                      <span className="text-sm font-semibold text-[#eef2f6]">
+                        {profileStats.totalRead}{' '}
+                        {profileStats.totalRead === 1 ? 'livro lido' : 'livros lidos'} em{' '}
+                        {new Date().getFullYear()}
+                      </span>
+                    </span>
+                    <ChevronRight className="h-4 w-4 text-[#667384]" />
+                  </button>
+                </div>
+              );
+            })()}
 
             {/* Abas do Perfil */}
             <div className="no-scrollbar touch-scroll-x -mx-4 flex items-center gap-1 overflow-x-auto border-b border-[#262e3d] px-4 sm:mx-0 sm:gap-2 sm:px-0">
@@ -637,7 +852,7 @@ export default function App() {
                 onClick={() => setProfileTab('overview')}
                 className={`shrink-0 cursor-pointer border-b-2 px-3 py-2.5 text-xs font-semibold transition-colors ${
                   profileTab === 'overview'
-                    ? 'border-[#10e072] text-[#eef2f6]'
+                    ? 'border-[#6366f1] text-[#eef2f6]'
                     : 'border-transparent text-[#9aa5b5] hover:text-[#eef2f6]'
                 }`}
               >
@@ -660,7 +875,7 @@ export default function App() {
                 onClick={() => setProfileTab('want_to_read')}
                 className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 border-b-2 px-3 py-2.5 text-xs font-semibold transition-colors ${
                   profileTab === 'want_to_read'
-                    ? 'border-[#10e072] text-[#eef2f6]'
+                    ? 'border-[#6366f1] text-[#eef2f6]'
                     : 'border-transparent text-[#9aa5b5] hover:text-[#eef2f6]'
                 }`}
               >
@@ -672,11 +887,11 @@ export default function App() {
                 onClick={() => setProfileTab('challenges')}
                 className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 border-b-2 px-3 py-2.5 text-xs font-semibold transition-colors ${
                   profileTab === 'challenges'
-                    ? 'border-[#10e072] text-[#eef2f6]'
+                    ? 'border-[#6366f1] text-[#eef2f6]'
                     : 'border-transparent text-[#9aa5b5] hover:text-[#eef2f6]'
                 }`}
               >
-                <Trophy className="h-3.5 w-3.5 text-[#10e072]" />
+                <Trophy className="h-3.5 w-3.5 text-[#6366f1]" />
                 Desafios ({inProgressEntries.length + completedEntries.length})
               </button>
             </div>
@@ -709,7 +924,7 @@ export default function App() {
                           <button
                             type="button"
                             onClick={() => setActiveSection('discover')}
-                            className="cursor-pointer p-3 text-xs text-[#697586] transition-colors hover:text-[#10e072]"
+                            className="cursor-pointer p-3 text-xs text-[#697586] transition-colors hover:text-[#6366f1]"
                           >
                             + Escolher favorito
                           </button>
@@ -735,14 +950,14 @@ export default function App() {
                         {isReadingTab ? (
                           <BookOpen className="h-3.5 w-3.5 text-[#f5b942]" />
                         ) : (
-                          <Bookmark className="h-3.5 w-3.5 text-[#10e072]" />
+                          <Bookmark className="h-3.5 w-3.5 text-[#6366f1]" />
                         )}
                         {isReadingTab ? 'Lendo agora' : 'Quero ler'} ({list.length})
                       </h2>
                       <button
                         type="button"
                         onClick={() => setActiveSection(fullPageSection)}
-                        className="cursor-pointer text-xs font-semibold text-[#10e072] hover:underline"
+                        className="cursor-pointer text-xs font-semibold text-[#6366f1] hover:underline"
                       >
                         Abrir página completa →
                       </button>
@@ -763,7 +978,7 @@ export default function App() {
                         <button
                           type="button"
                           onClick={() => setActiveSection('discover')}
-                          className="mt-4 cursor-pointer rounded-full bg-[#10e072] px-4 py-2 text-xs font-bold text-[#07120c] hover:bg-[#2cf088]"
+                          className="mt-4 cursor-pointer rounded-full bg-[#6366f1] px-4 py-2 text-xs font-bold text-[#ffffff] hover:bg-[#818cf8]"
                         >
                           Explorar livros
                         </button>
@@ -811,7 +1026,7 @@ export default function App() {
                                     </div>
                                   )}
                                 </div>
-                                <p className="mt-2 line-clamp-1 text-xs font-semibold text-[#eef2f6] group-hover:text-[#10e072]">
+                                <p className="mt-2 line-clamp-1 text-xs font-semibold text-[#eef2f6] group-hover:text-[#6366f1]">
                                   {item.bookSnapshot.title}
                                 </p>
                                 <p className="line-clamp-1 text-[11px] text-[#697586]">
@@ -821,7 +1036,7 @@ export default function App() {
                               <button
                                 type="button"
                                 onClick={() => setBookStatus(bookObj, 'read')}
-                                className="mt-2 inline-flex w-full cursor-pointer items-center justify-center gap-1 rounded-lg bg-[#10e072]/12 px-2 py-1.5 text-[11px] font-semibold text-[#10e072] transition-colors hover:bg-[#10e072] hover:text-[#07120c]"
+                                className="mt-2 inline-flex w-full cursor-pointer items-center justify-center gap-1 rounded-lg bg-[#6366f1]/12 px-2 py-1.5 text-[11px] font-semibold text-[#6366f1] transition-colors hover:bg-[#6366f1] hover:text-[#ffffff]"
                               >
                                 <Check className="h-3 w-3" />
                                 Marcar lido
@@ -847,7 +1062,7 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => setActiveSection('challenges')}
-                      className="cursor-pointer text-xs font-medium text-[#10e072] hover:underline"
+                      className="cursor-pointer text-xs font-medium text-[#6366f1] hover:underline"
                     >
                       Explorar desafios
                     </button>
@@ -923,7 +1138,7 @@ export default function App() {
                 {/* Concluídos */}
                 <div className="space-y-3">
                   <h2 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#9aa5b5]">
-                    <Trophy className="h-3.5 w-3.5 text-[#10e072]" />
+                    <Trophy className="h-3.5 w-3.5 text-[#6366f1]" />
                     Concluídos ({completedEntries.length})
                   </h2>
 
@@ -944,10 +1159,10 @@ export default function App() {
                                 if (found) openChallengeModal(found);
                               });
                           }}
-                          className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-[#10e072]/40 bg-[#10e072]/8 p-4 text-left transition-colors hover:border-[#10e072]/70"
+                          className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-[#6366f1]/40 bg-[#6366f1]/8 p-4 text-left transition-colors hover:border-[#6366f1]/70"
                         >
                           <div className="min-w-0">
-                            <span className="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-[#10e072]">
+                            <span className="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-[#6366f1]">
                               <CheckCircle2 className="h-3 w-3" />
                               Concluído
                             </span>
@@ -962,7 +1177,7 @@ export default function App() {
                                 : ''}
                             </p>
                           </div>
-                          <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#10e072] text-[#07120c]">
+                          <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#6366f1] text-[#ffffff]">
                             <Trophy className="h-5 w-5" />
                           </span>
                         </button>

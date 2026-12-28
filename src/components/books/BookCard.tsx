@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { Bookmark, BookOpen, Check, Heart, Star } from 'lucide-react';
 import type { Book, UserBookState } from '../../types/bookbox';
 
@@ -11,14 +11,14 @@ interface BookCardProps {
 const STATUS_BADGE = {
   want_to_read: { label: 'Quero ler', icon: Bookmark, color: 'text-[#9aa5b5]' },
   reading: { label: 'Lendo', icon: BookOpen, color: 'text-[#f5b942]' },
-  read: { label: 'Lido', icon: Check, color: 'text-[#10e072]' },
+  read: { label: 'Lido', icon: Check, color: 'text-[#6366f1]' },
 } as const;
 
 export function BookCard({ book, userState, onSelect }: BookCardProps) {
   const [imgFailed, setImgFailed] = useState(false);
   const coverSrc = book.coverLarge ?? book.thumbnail;
   const hasCover = Boolean(coverSrc) && !imgFailed;
-  const statusInfo = userState ? STATUS_BADGE[userState.status] : null;
+  const statusInfo = userState?.status ? STATUS_BADGE[userState.status] : null;
   const StatusIcon = statusInfo?.icon;
 
   return (
@@ -40,7 +40,7 @@ export function BookCard({ book, userState, onSelect }: BookCardProps) {
           />
         ) : (
           <div className="flex h-full w-full flex-col justify-between bg-gradient-to-br from-[#1c2432] via-[#151a22] to-[#0f131a] p-4">
-            <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#10e072]/80">
+            <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#6366f1]/80">
               {book.categories[0]?.slice(0, 18) ?? 'Livro'}
             </span>
             <div>
@@ -98,14 +98,14 @@ export function BookCard({ book, userState, onSelect }: BookCardProps) {
 
       {/* Rodapé minimalista fora da capa */}
       <div className="mt-2.5 px-0.5">
-        <h3 className="line-clamp-1 text-[13px] font-medium text-[#eef2f6] transition-colors group-hover:text-[#10e072]">
+        <h3 className="line-clamp-1 text-[13px] font-medium text-[#eef2f6] transition-colors group-hover:text-[#6366f1]">
           {book.title}
         </h3>
         <div className="mt-0.5 flex items-center justify-between gap-2 text-xs text-[#697586]">
           <span className="line-clamp-1">{book.authors[0]}</span>
           {userState?.rating ? (
-            <span className="inline-flex shrink-0 items-center gap-0.5 font-medium tabular-nums text-[#10e072]">
-              <Star className="h-3 w-3 fill-[#10e072] text-[#10e072]" />
+            <span className="inline-flex shrink-0 items-center gap-0.5 font-medium tabular-nums text-[#6366f1]">
+              <Star className="h-3 w-3 fill-[#6366f1] text-[#6366f1]" />
               {userState.rating.toFixed(1)}
             </span>
           ) : book.publishedYear ? (

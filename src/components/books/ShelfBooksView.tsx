@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+﻿import { useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   Bookmark,
@@ -90,7 +90,7 @@ export function ShelfBooksView({
         <div>
           <p
             className={`mb-1 inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.14em] ${
-              isReading ? 'text-[#f5b942]' : 'text-[#10e072]'
+              isReading ? 'text-[#f5b942]' : 'text-[#6366f1]'
             }`}
           >
             <HeaderIcon className="h-3.5 w-3.5" />
@@ -124,7 +124,7 @@ export function ShelfBooksView({
             value={filterQuery}
             onChange={(e) => setFilterQuery(e.target.value)}
             placeholder={`Filtrar ${title.toLowerCase()} por título ou autor...`}
-            className="h-10 w-full rounded-xl border border-[#262e3d] bg-[#151a22] pl-10 pr-10 text-base text-[#eef2f6] placeholder-[#697586] outline-none transition-colors focus:border-[#10e072] sm:text-sm [&::-webkit-search-cancel-button]:hidden"
+            className="h-10 w-full rounded-xl border border-[#262e3d] bg-[#151a22] pl-10 pr-10 text-base text-[#eef2f6] placeholder-[#697586] outline-none transition-colors focus:border-[#6366f1] sm:text-sm [&::-webkit-search-cancel-button]:hidden"
           />
           {filterQuery && (
             <button
@@ -155,7 +155,7 @@ export function ShelfBooksView({
           <button
             type="button"
             onClick={onExplore}
-            className="mt-5 cursor-pointer rounded-full bg-[#10e072] px-4 py-2 text-xs font-bold text-[#07120c] hover:bg-[#2cf088]"
+            className="mt-5 cursor-pointer rounded-full bg-[#6366f1] px-4 py-2 text-xs font-bold text-[#ffffff] hover:bg-[#818cf8]"
           >
             Explorar livros
           </button>
@@ -179,7 +179,7 @@ export function ShelfBooksView({
                 <button
                   type="button"
                   onClick={() => onSelectBook(bookObj)}
-                  className="h-24 w-16 shrink-0 cursor-pointer overflow-hidden rounded-md border border-[#262e3d] bg-[#0e1116] focus:outline-none focus:ring-2 focus:ring-[#10e072] sm:h-28 sm:w-20"
+                  className="h-24 w-16 shrink-0 cursor-pointer overflow-hidden rounded-md border border-[#262e3d] bg-[#0e1116] focus:outline-none focus:ring-2 focus:ring-[#6366f1] sm:h-28 sm:w-20"
                   aria-label={`Abrir detalhes de ${item.bookSnapshot.title}`}
                 >
                   {item.bookSnapshot.coverUrl ? (
@@ -206,7 +206,7 @@ export function ShelfBooksView({
                       onClick={() => onSelectBook(bookObj)}
                       className="min-w-0 cursor-pointer text-left"
                     >
-                      <h2 className="font-serif-editorial line-clamp-1 text-base font-semibold text-[#eef2f6] hover:text-[#10e072] sm:text-lg">
+                      <h2 className="font-serif-editorial line-clamp-1 text-base font-semibold text-[#eef2f6] hover:text-[#6366f1] sm:text-lg">
                         {item.bookSnapshot.title}
                       </h2>
                       <p className="mt-0.5 line-clamp-1 text-xs text-[#9aa5b5]">
@@ -275,7 +275,7 @@ export function ShelfBooksView({
                     <button
                       type="button"
                       onClick={() => onSetStatus(bookObj, 'read')}
-                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#10e072]/15 px-3 py-1.5 text-xs font-semibold text-[#10e072] transition-colors hover:bg-[#10e072] hover:text-[#07120c]"
+                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#6366f1]/15 px-3 py-1.5 text-xs font-semibold text-[#6366f1] transition-colors hover:bg-[#6366f1] hover:text-[#ffffff]"
                     >
                       <Check className="h-3.5 w-3.5" />
                       Marcar como lido

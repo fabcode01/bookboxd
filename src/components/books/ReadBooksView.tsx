@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+﻿import { useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   BookOpen,
@@ -313,8 +313,8 @@ export function ReadBooksView({
           <span className="rounded-full border border-[#262e3d] bg-[#151a22] px-3 py-1 font-semibold tabular-nums text-[#eef2f6]">
             {entries.length} {entries.length === 1 ? 'livro' : 'livros'}
           </span>
-          <span className="inline-flex items-center gap-1 rounded-full border border-[#10e072]/30 bg-[#10e072]/10 px-3 py-1 font-semibold tabular-nums text-[#10e072]">
-            <Star className="h-3.5 w-3.5 fill-[#10e072]" />
+          <span className="inline-flex items-center gap-1 rounded-full border border-[#6366f1]/30 bg-[#6366f1]/10 px-3 py-1 font-semibold tabular-nums text-[#6366f1]">
+            <Star className="h-3.5 w-3.5 fill-[#6366f1]" />
             {averageRating > 0 ? averageRating.toFixed(1) : '—'}
           </span>
         </div>
@@ -337,7 +337,7 @@ export function ReadBooksView({
             value={filterQuery}
             onChange={(e) => setFilterQuery(e.target.value)}
             placeholder="Filtrar livros lidos por título, autor ou desafio..."
-            className="h-10 w-full rounded-xl border border-[#262e3d] bg-[#151a22] pl-10 pr-10 text-base text-[#eef2f6] placeholder-[#697586] outline-none transition-colors focus:border-[#10e072] sm:text-sm [&::-webkit-search-cancel-button]:hidden"
+            className="h-10 w-full rounded-xl border border-[#262e3d] bg-[#151a22] pl-10 pr-10 text-base text-[#eef2f6] placeholder-[#697586] outline-none transition-colors focus:border-[#6366f1] sm:text-sm [&::-webkit-search-cancel-button]:hidden"
           />
           {filterQuery && (
             <button
@@ -364,7 +364,7 @@ export function ReadBooksView({
           <button
             type="button"
             onClick={onExplore}
-            className="mt-5 cursor-pointer rounded-full bg-[#10e072] px-4 py-2 text-xs font-bold text-[#07120c] hover:bg-[#2cf088]"
+            className="mt-5 cursor-pointer rounded-full bg-[#6366f1] px-4 py-2 text-xs font-bold text-[#ffffff] hover:bg-[#818cf8]"
           >
             Explorar livros
           </button>
@@ -386,7 +386,7 @@ export function ReadBooksView({
               <article
                 key={entry.bookId}
                 className={`rounded-xl border bg-[#151a22] p-3.5 transition-colors sm:p-5 ${
-                  isEditing ? 'border-[#10e072]/60' : 'border-[#262e3d]'
+                  isEditing ? 'border-[#6366f1]/60' : 'border-[#262e3d]'
                 }`}
               >
                 <div className="flex gap-3 sm:gap-5">
@@ -425,7 +425,7 @@ export function ReadBooksView({
                       {/* Ações */}
                       <div className="flex items-center gap-1">
                         {savedBookId === entry.bookId && !isEditing && (
-                          <span className="mr-1 inline-flex items-center gap-1 rounded-full bg-[#10e072]/15 px-2 py-0.5 text-[11px] font-semibold text-[#10e072]">
+                          <span className="mr-1 inline-flex items-center gap-1 rounded-full bg-[#6366f1]/15 px-2 py-0.5 text-[11px] font-semibold text-[#6366f1]">
                             <Check className="h-3 w-3" />
                             Salvo
                           </span>
@@ -449,7 +449,7 @@ export function ReadBooksView({
                               onClick={() => startEditing(entry)}
                               title="Editar nota e review"
                               aria-label={`Editar nota e review de ${entry.title}`}
-                              className="cursor-pointer rounded p-1.5 text-[#9aa5b5] transition-colors hover:bg-[#1c222d] hover:text-[#10e072]"
+                              className="cursor-pointer rounded p-1.5 text-[#9aa5b5] transition-colors hover:bg-[#1c222d] hover:text-[#6366f1]"
                             >
                               <PencilLine className="h-3.5 w-3.5" />
                             </button>
@@ -508,7 +508,7 @@ export function ReadBooksView({
                           )}
 
                           {entry.challengeTitle && (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-[#10e072]/10 px-2 py-0.5 text-[10px] font-medium text-[#10e072]">
+                            <span className="inline-flex items-center gap-1 rounded-full bg-[#6366f1]/10 px-2 py-0.5 text-[10px] font-medium text-[#6366f1]">
                               <Trophy className="h-2.5 w-2.5" />
                               {entry.challengeTitle}
                             </span>
@@ -548,7 +548,7 @@ export function ReadBooksView({
                           <button
                             type="button"
                             onClick={() => startEditing(entry)}
-                            className="mt-2.5 cursor-pointer text-xs text-[#697586] underline-offset-2 transition-colors hover:text-[#10e072] hover:underline"
+                            className="mt-2.5 cursor-pointer text-xs text-[#697586] underline-offset-2 transition-colors hover:text-[#6366f1] hover:underline"
                           >
                             + Adicionar review / editar data
                           </button>
@@ -577,7 +577,7 @@ export function ReadBooksView({
                               value={readDate}
                               onChange={(e) => setReadDate(e.target.value)}
                               required
-                              className="rounded-md border border-[#262e3d] bg-[#151a22] px-2.5 py-1.5 text-base text-[#eef2f6] outline-none focus:border-[#10e072] sm:py-1 sm:text-xs"
+                              className="rounded-md border border-[#262e3d] bg-[#151a22] px-2.5 py-1.5 text-base text-[#eef2f6] outline-none focus:border-[#6366f1] sm:py-1 sm:text-xs"
                             />
                           </label>
 
@@ -600,7 +600,7 @@ export function ReadBooksView({
                           onChange={(e) => setReviewText(e.target.value)}
                           rows={3}
                           placeholder="Escreva ou edite sua resenha sobre o livro..."
-                          className="font-serif-editorial w-full resize-y rounded-lg border border-[#262e3d] bg-[#151a22] p-3 text-base text-[#eef2f6] placeholder-[#697586] outline-none focus:border-[#10e072] sm:text-sm"
+                          className="font-serif-editorial w-full resize-y rounded-lg border border-[#262e3d] bg-[#151a22] p-3 text-base text-[#eef2f6] placeholder-[#697586] outline-none focus:border-[#6366f1] sm:text-sm"
                         />
 
                         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -610,7 +610,7 @@ export function ReadBooksView({
                                 type="checkbox"
                                 checked={isReread}
                                 onChange={(e) => setIsReread(e.target.checked)}
-                                className="accent-[#10e072]"
+                                className="accent-[#6366f1]"
                               />
                               <RotateCcw className="h-3.5 w-3.5" />
                               Releitura
@@ -639,7 +639,7 @@ export function ReadBooksView({
                             <button
                               type="submit"
                               disabled={isSaving}
-                              className="cursor-pointer rounded-lg bg-[#10e072] px-4 py-1.5 text-xs font-bold text-[#07120c] hover:bg-[#2cf088] disabled:opacity-60"
+                              className="cursor-pointer rounded-lg bg-[#6366f1] px-4 py-1.5 text-xs font-bold text-[#ffffff] hover:bg-[#818cf8] disabled:opacity-60"
                             >
                               {isSaving
                                 ? 'Salvando...'

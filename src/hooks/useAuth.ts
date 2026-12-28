@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { onAuthStateChanged, signInWithPopup, signOut, type User } from 'firebase/auth';
-import { doc, getDoc, setDoc } from 'firebase/firestore';
+import { doc, getDoc, setDoc, updateDoc } from 'firebase/firestore';
 import { auth, COLLECTIONS, db, googleProvider, isFirebaseConfigured } from '../services/firebase';
 import type { UserProfile } from '../types/bookbox';
 
@@ -123,6 +123,30 @@ export function useAuth() {
     await signOut(auth);
   }, []);
 
+  const updateBio = useCallback(
+    async (newBio: string) => {
+      const cleaned = newBio.trim().slice(0, 120);
+      if (user) {
+        try {
+          localStorage.setItem(`bookbox:bio:${user.uid}`, cleaned);
+        } catch {
+          // ignore
+        }
+      }
+      setProfile((prev) => (prev ? { ...prev, bio: cleaned } : prev));
+      if (!user || !db) return;
+      try {
+        await updateDoc(doc(db, COLLECTIONS.users, user.uid), {
+          bio: cleaned,
+          updatedAt: new Date().toISOString(),
+        });
+      } catch (err) {
+        console.error('Erro ao salvar bio no Firestore:', err);
+      }
+    },
+    [user]
+  );
+
   return {
     user,
     profile,
@@ -130,6 +154,7 @@ export function useAuth() {
     authError,
     signInWithGoogle,
     logout,
+    updateBio,
     clearAuthError: () => setAuthError(null),
   };
 }

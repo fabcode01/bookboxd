@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+﻿import { useEffect, useRef, useState } from 'react';
 import type { User } from 'firebase/auth';
 import {
   addDoc,
@@ -122,7 +122,7 @@ export function CommentsSection({
       <button
         type="button"
         onClick={() => setIsOpen((v) => !v)}
-        className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-medium text-[#9aa5b5] transition-colors hover:text-[#10e072]"
+        className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-medium text-[#9aa5b5] transition-colors hover:text-[#6366f1]"
       >
         <MessageSquare className="h-3.5 w-3.5" />
         <span>
@@ -157,7 +157,7 @@ export function CommentsSection({
                         referrerPolicy="no-referrer"
                       />
                     ) : (
-                      <span className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#10e072]/15 text-[10px] font-bold text-[#10e072]">
+                      <span className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#6366f1]/15 text-[10px] font-bold text-[#6366f1]">
                         {comment.authorDisplayName[0]?.toUpperCase() ?? 'L'}
                       </span>
                     )}
@@ -210,13 +210,13 @@ export function CommentsSection({
               onChange={(e) => setText(e.target.value)}
               placeholder="Escreva um comentário..."
               maxLength={600}
-              className="h-10 flex-1 rounded-lg border border-[#262e3d] bg-[#0e1116] px-3 text-base text-[#eef2f6] placeholder-[#697586] outline-none transition-colors focus:border-[#10e072] sm:h-9 sm:text-xs"
+              className="h-10 flex-1 rounded-lg border border-[#262e3d] bg-[#0e1116] px-3 text-base text-[#eef2f6] placeholder-[#697586] outline-none transition-colors focus:border-[#6366f1] sm:h-9 sm:text-xs"
             />
             <button
               type="submit"
               disabled={!text.trim() || isSubmitting}
               aria-label="Enviar comentário"
-              className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-lg bg-[#10e072] px-3.5 text-xs font-bold text-[#07120c] transition-colors hover:bg-[#2cf088] disabled:cursor-not-allowed disabled:opacity-50 sm:h-9 sm:px-3"
+              className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-lg bg-[#6366f1] px-3.5 text-xs font-bold text-[#ffffff] transition-colors hover:bg-[#818cf8] disabled:cursor-not-allowed disabled:opacity-50 sm:h-9 sm:px-3"
             >
               <Send className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Enviar</span>

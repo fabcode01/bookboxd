@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+﻿import { useRef } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type { Book, UserBookState } from '../../types/bookbox';
 import { BookCard } from '../books/BookCard';
@@ -34,12 +34,12 @@ export function DiscoverShelf({
 
   return (
     <section className="space-y-3.5">
-      <div className="flex items-end justify-between gap-4 border-b border-[#262e3d]/70 pb-2.5">
+      <div className="flex items-end justify-between gap-4 pb-1">
         <div>
-          <h2 className="font-serif-editorial text-xl font-semibold text-[#eef2f6] sm:text-[1.35rem]">
+          <h2 className="font-serif-editorial text-xl font-bold text-[#eef2f6] sm:text-[1.35rem]">
             {title}
           </h2>
-          {subtitle && <p className="mt-0.5 text-xs text-[#697586]">{subtitle}</p>}
+          {subtitle && <p className="mt-0.5 text-xs text-[#667384]">{subtitle}</p>}
         </div>
 
         <div className="flex shrink-0 items-center gap-2">
@@ -47,9 +47,9 @@ export function DiscoverShelf({
             <button
               type="button"
               onClick={onSeeAll}
-              className="cursor-pointer rounded-full px-2.5 py-1 text-xs font-medium text-[#9aa5b5] transition-colors hover:bg-[#1c222d] hover:text-[#10e072]"
+              className="cursor-pointer rounded-full px-2 py-1 text-xs font-semibold text-[#6366f1] transition-colors hover:bg-[#6366f1]/10"
             >
-              Ver todos
+              Ver todos →
             </button>
           )}
           <div className="hidden items-center gap-1 sm:flex">
@@ -57,7 +57,7 @@ export function DiscoverShelf({
               type="button"
               onClick={() => scrollByAmount(-1)}
               aria-label={`Rolar ${title} para esquerda`}
-              className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-[#262e3d] bg-[#151a22] text-[#9aa5b5] transition-colors hover:border-[#344054] hover:text-[#eef2f6]"
+              className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-white/[0.08] bg-[#11151a] text-[#98a4b3] transition-colors hover:border-white/20 hover:text-[#eef2f6]"
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
@@ -65,7 +65,7 @@ export function DiscoverShelf({
               type="button"
               onClick={() => scrollByAmount(1)}
               aria-label={`Rolar ${title} para direita`}
-              className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-[#262e3d] bg-[#151a22] text-[#9aa5b5] transition-colors hover:border-[#344054] hover:text-[#eef2f6]"
+              className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-white/[0.08] bg-[#11151a] text-[#98a4b3] transition-colors hover:border-white/20 hover:text-[#eef2f6]"
             >
               <ChevronRight className="h-4 w-4" />
             </button>

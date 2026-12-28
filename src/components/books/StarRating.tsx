@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { Star } from 'lucide-react';
 
 interface StarRatingProps {
@@ -43,7 +43,7 @@ export function StarRating({
             style={{ width: isFull ? '100%' : '50%' }}
           >
             <Star
-              className={`${iconClass} fill-[#10e072] text-[#10e072]`}
+              className={`${iconClass} fill-[#6366f1] text-[#6366f1]`}
               strokeWidth={1.75}
             />
           </span>

@@ -2,16 +2,38 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { User } from 'firebase/auth';
 import {
   collection,
+  deleteDoc,
   doc,
   getDocs,
   limit,
   onSnapshot,
   query,
+  setDoc,
   where,
   writeBatch,
 } from 'firebase/firestore';
 import { COLLECTIONS, db } from '../services/firebase';
 import type { ReadingLog, SocialUserRef, UserProfile } from '../types/bookbox';
+
+const STORAGE_LIKED_PREFIX = 'bookbox:likedLogs:v1:';
+const STORAGE_LIKE_COUNTS_PREFIX = 'bookbox:likeCounts:v1:';
+
+function readLocalMap<T>(key: string): Record<string, T> {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as Record<string, T>) : {};
+  } catch {
+    return {};
+  }
+}
+
+function writeLocalMap<T>(key: string, value: Record<string, T>) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // ignore storage errors
+  }
+}
 
 function chunkArray<T>(items: T[], size: number): T[][] {
   const chunks: T[][] = [];
@@ -25,8 +47,19 @@ export function useSocial(user: User | null, profile: UserProfile | null) {
   const [following, setFollowing] = useState<SocialUserRef[]>([]);
   const [followers, setFollowers] = useState<SocialUserRef[]>([]);
   const [feedLogs, setFeedLogs] = useState<ReadingLog[]>([]);
+  const [communityLogs, setCommunityLogs] = useState<ReadingLog[]>([]);
+  const [communityUsers, setCommunityUsers] = useState<
+    Array<SocialUserRef & { booksReadCount: number }>
+  >([]);
+  const [likedLogIds, setLikedLogIds] = useState<Record<string, boolean>>(() =>
+    user ? readLocalMap<boolean>(`${STORAGE_LIKED_PREFIX}${user.uid}`) : {}
+  );
+  const [likeCounts, setLikeCounts] = useState<Record<string, number>>(() =>
+    user ? readLocalMap<number>(`${STORAGE_LIKE_COUNTS_PREFIX}${user.uid}`) : {}
+  );
   const [isLoadingSocial, setIsLoadingSocial] = useState(false);
   const [isLoadingFeed, setIsLoadingFeed] = useState(false);
+  const [isLoadingCommunity, setIsLoadingCommunity] = useState(false);
   const [socialError, setSocialError] = useState<string | null>(null);
 
   // 1) Assina quem EU sigo e quem ME segue em tempo real
@@ -164,6 +197,136 @@ export function useSocial(user: User | null, profile: UserProfile | null) {
     };
   }, [user, followingUidsKey]);
 
+  // 2b) Feed público da comunidade ("Para você" e "Popular")
+  useEffect(() => {
+    if (!user || !db) {
+      setCommunityLogs([]);
+      setIsLoadingCommunity(false);
+      return;
+    }
+
+    setIsLoadingCommunity(true);
+    const communityQuery = query(
+      collection(db, COLLECTIONS.logs),
+      where('visibility', '==', 'public'),
+      limit(40)
+    );
+
+    const unsub = onSnapshot(
+      communityQuery,
+      (snapshot) => {
+        const items: ReadingLog[] = [];
+        snapshot.forEach((docSnap) => {
+          const data = docSnap.data() as ReadingLog;
+          items.push({ ...data, id: docSnap.id });
+        });
+        items.sort((a, b) => {
+          const byDate = b.readDate.localeCompare(a.readDate);
+          return byDate !== 0 ? byDate : b.createdAt.localeCompare(a.createdAt);
+        });
+        setCommunityLogs(items);
+        setIsLoadingCommunity(false);
+      },
+      (err) => {
+        console.error('Erro ao carregar feed da comunidade:', err);
+        setIsLoadingCommunity(false);
+      }
+    );
+
+    return () => unsub();
+  }, [user]);
+
+  // 2c) Sincroniza curtidas dos posts visíveis (logs/{logId}/likes/{uid})
+  const visibleLogIdsKey = useMemo(() => {
+    const ids = new Set<string>();
+    feedLogs.forEach((l) => ids.add(l.id));
+    communityLogs.forEach((l) => ids.add(l.id));
+    return Array.from(ids).sort().join(',');
+  }, [feedLogs, communityLogs]);
+
+  useEffect(() => {
+    if (!user) {
+      setLikedLogIds({});
+      setLikeCounts({});
+      return;
+    }
+
+    const localLikes = readLocalMap<boolean>(`${STORAGE_LIKED_PREFIX}${user.uid}`);
+    const localCounts = readLocalMap<number>(`${STORAGE_LIKE_COUNTS_PREFIX}${user.uid}`);
+    setLikedLogIds(localLikes);
+    setLikeCounts(localCounts);
+
+    if (!db || !visibleLogIdsKey) return;
+
+    const ids = visibleLogIdsKey.split(',').filter(Boolean).slice(0, 40);
+    const unsubs = ids.map((logId) =>
+      onSnapshot(
+        collection(db!, COLLECTIONS.logs, logId, 'likes'),
+        (snap) => {
+          const hasMine = snap.docs.some((d) => d.id === user.uid);
+          setLikeCounts((prev) => {
+            const next = { ...prev, [logId]: snap.size };
+            writeLocalMap(`${STORAGE_LIKE_COUNTS_PREFIX}${user.uid}`, next);
+            return next;
+          });
+          setLikedLogIds((prev) => {
+            const next = { ...prev, [logId]: hasMine };
+            writeLocalMap(`${STORAGE_LIKED_PREFIX}${user.uid}`, next);
+            return next;
+          });
+        },
+        () => {
+          // Mantém o estado persistido localmente caso a subcoleção não tenha permissão no Firestore
+        }
+      )
+    );
+
+    return () => {
+      unsubs.forEach((u) => u());
+    };
+  }, [user, visibleLogIdsKey]);
+
+  const toggleLikeLog = useCallback(
+    async (log: ReadingLog) => {
+      if (!user) return;
+      const currentlyLiked = Boolean(likedLogIds[log.id]);
+      const currentCount = likeCounts[log.id] ?? log.likesCount ?? 0;
+      const nextLiked = !currentlyLiked;
+      const nextCount = Math.max(0, currentCount + (currentlyLiked ? -1 : 1));
+
+      // Atualização otimista + persistência local imediata
+      setLikedLogIds((prev) => {
+        const next = { ...prev, [log.id]: nextLiked };
+        writeLocalMap(`${STORAGE_LIKED_PREFIX}${user.uid}`, next);
+        return next;
+      });
+      setLikeCounts((prev) => {
+        const next = { ...prev, [log.id]: nextCount };
+        writeLocalMap(`${STORAGE_LIKE_COUNTS_PREFIX}${user.uid}`, next);
+        return next;
+      });
+
+      if (!db) return;
+      try {
+        const likeRef = doc(db, COLLECTIONS.logs, log.id, 'likes', user.uid);
+        if (currentlyLiked) {
+          await deleteDoc(likeRef);
+        } else {
+          await setDoc(likeRef, {
+            uid: user.uid,
+            displayName: profile?.displayName ?? user.displayName ?? 'Leitor',
+            username: profile?.username ?? user.email?.split('@')[0] ?? 'leitor',
+            ...(user.photoURL ? { avatarUrl: user.photoURL } : {}),
+            createdAt: new Date().toISOString(),
+          });
+        }
+      } catch (err) {
+        console.error('Erro ao curtir review:', err);
+      }
+    },
+    [user, likedLogIds, likeCounts]
+  );
+
   // 3) Pesquisar pessoas por @usuario ou e-mail
   const searchUsers = useCallback(async (rawInput: string): Promise<SocialUserRef[]> => {
     if (!db) return [];
@@ -291,16 +454,74 @@ export function useSocial(user: User | null, profile: UserProfile | null) {
     [followingSet]
   );
 
+  // 2d) Carrega leitores da comunidade para Sugestões e Top Leitores
+  useEffect(() => {
+    if (!user || !db) {
+      setCommunityUsers([]);
+      return;
+    }
+
+    let cancelled = false;
+    void getDocs(query(collection(db, COLLECTIONS.users), limit(25)))
+      .then((snap) => {
+        if (cancelled) return;
+        const list: Array<SocialUserRef & { booksReadCount: number }> = [];
+        snap.forEach((docSnap) => {
+          const data = docSnap.data() as UserProfile;
+          list.push({
+            uid: docSnap.id,
+            username: data.username,
+            displayName: data.displayName,
+            email: data.email,
+            ...(data.avatarUrl ? { avatarUrl: data.avatarUrl } : {}),
+            createdAt: data.createdAt,
+            booksReadCount: data.stats?.totalRead ?? 0,
+          });
+        });
+        setCommunityUsers(list);
+      })
+      .catch((err) => {
+        console.error('Erro ao carregar leitores da comunidade:', err);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [user]);
+
+  const suggestedReaders = useMemo<SocialUserRef[]>(
+    () =>
+      communityUsers
+        .filter((u) => u.uid !== user?.uid && !followingSet.has(u.uid))
+        .slice(0, 12),
+    [communityUsers, user?.uid, followingSet]
+  );
+
+  const topReaders = useMemo(
+    () =>
+      [...communityUsers]
+        .sort((a, b) => b.booksReadCount - a.booksReadCount)
+        .slice(0, 10),
+    [communityUsers]
+  );
+
   return {
     following,
     followers,
     feedLogs,
+    communityLogs,
+    suggestedReaders,
+    topReaders,
+    likedLogIds,
+    likeCounts,
     isLoadingSocial,
     isLoadingFeed,
+    isLoadingCommunity,
     socialError,
     searchUsers,
     followUser,
     unfollowUser,
     isFollowing,
+    toggleLikeLog,
   };
 }

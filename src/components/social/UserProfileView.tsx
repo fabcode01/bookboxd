@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+﻿import { useEffect, useMemo, useState } from 'react';
 import type { User } from 'firebase/auth';
 import {
   collection,
@@ -170,11 +170,11 @@ export function UserProfileView({
               <img
                 src={avatarUrl}
                 alt={displayName}
-                className="h-14 w-14 shrink-0 rounded-full border border-[#10e072]/40 object-cover sm:h-16 sm:w-16"
+                className="h-14 w-14 shrink-0 rounded-full border border-[#6366f1]/40 object-cover sm:h-16 sm:w-16"
                 referrerPolicy="no-referrer"
               />
             ) : (
-              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border border-[#10e072]/40 bg-[#10e072]/10 text-xl font-bold text-[#10e072] sm:h-16 sm:w-16">
+              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border border-[#6366f1]/40 bg-[#6366f1]/10 text-xl font-bold text-[#6366f1] sm:h-16 sm:w-16">
                 {displayName[0]?.toUpperCase() ?? 'L'}
               </div>
             )}
@@ -183,6 +183,9 @@ export function UserProfileView({
                 {displayName}
               </h1>
               <p className="truncate text-xs text-[#9aa5b5]">@{username}</p>
+              {targetProfile?.bio && (
+                <p className="mt-1 text-xs italic text-[#9aa5b5]">{targetProfile.bio}</p>
+              )}
 
               {!isMe && currentUser && (
                 <button
@@ -191,8 +194,8 @@ export function UserProfileView({
                   onClick={() => void handleToggleFollow()}
                   className={`mt-3 inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-4 py-1.5 text-xs font-bold transition-all disabled:opacity-60 ${
                     isFollowing
-                      ? 'border border-[#10e072]/50 bg-[#10e072]/15 text-[#10e072] hover:border-rose-500/50 hover:bg-rose-500/10 hover:text-rose-300'
-                      : 'bg-[#10e072] text-[#07120c] hover:bg-[#2cf088]'
+                      ? 'border border-[#6366f1]/50 bg-[#6366f1]/15 text-[#6366f1] hover:border-rose-500/50 hover:bg-rose-500/10 hover:text-rose-300'
+                      : 'bg-[#6366f1] text-[#ffffff] hover:bg-[#818cf8]'
                   }`}
                 >
                   {isFollowing ? (
@@ -256,8 +259,8 @@ export function UserProfileView({
             </p>
           </div>
           <div className="p-1">
-            <p className="inline-flex items-center gap-1 text-xl font-bold tabular-nums text-[#10e072]">
-              <Star className="h-4 w-4 fill-[#10e072]" />
+            <p className="inline-flex items-center gap-1 text-xl font-bold tabular-nums text-[#6366f1]">
+              <Star className="h-4 w-4 fill-[#6366f1]" />
               {stats.avg > 0 ? stats.avg.toFixed(1) : '—'}
             </p>
             <p className="text-[11px] uppercase tracking-wider text-[#697586]">Média</p>
@@ -280,7 +283,7 @@ export function UserProfileView({
             onClick={() => setActiveTab(tab.id)}
             className={`cursor-pointer border-b-2 px-3 py-2.5 text-xs font-semibold transition-colors ${
               activeTab === tab.id
-                ? 'border-[#10e072] text-[#eef2f6]'
+                ? 'border-[#6366f1] text-[#eef2f6]'
                 : 'border-transparent text-[#9aa5b5] hover:text-[#eef2f6]'
             }`}
           >
@@ -393,7 +396,7 @@ export function UserProfileView({
                 key={person.uid}
                 type="button"
                 onClick={() => onOpenUser(person)}
-                className="flex cursor-pointer items-center gap-3 rounded-xl border border-[#262e3d] bg-[#151a22] p-3 text-left transition-colors hover:border-[#10e072]/60"
+                className="flex cursor-pointer items-center gap-3 rounded-xl border border-[#262e3d] bg-[#151a22] p-3 text-left transition-colors hover:border-[#6366f1]/60"
               >
                 {person.avatarUrl ? (
                   <img
@@ -403,7 +406,7 @@ export function UserProfileView({
                     referrerPolicy="no-referrer"
                   />
                 ) : (
-                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#10e072]/15 text-sm font-bold text-[#10e072]">
+                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#6366f1]/15 text-sm font-bold text-[#6366f1]">
                     {person.displayName[0]?.toUpperCase() ?? 'L'}
                   </span>
                 )}

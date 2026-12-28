@@ -274,9 +274,23 @@ export function useLibrary(user: User | null) {
   const setBookStatus = useCallback(
     (book: Book, status: ReadingStatus) => {
       const current = userBooks[book.id];
-      // Clicar no mesmo status novamente remove o status (se não for favorito e não tiver nota)
-      if (current?.status === status && !current.isFavorite && !current.rating) {
-        void removeBookStatus(book);
+      // Clicar no mesmo status novamente remove o status da estante
+      if (current?.status === status) {
+        if (!current.isFavorite && !current.rating) {
+          void removeBookStatus(book);
+        } else {
+          void persistUserBook(book, (existing) => ({
+            id: `${user?.uid ?? DEMO_UID}_${book.id}`,
+            uid: user?.uid ?? DEMO_UID,
+            bookId: book.id,
+            status: undefined,
+            isFavorite: existing?.isFavorite ?? false,
+            rating: existing?.rating,
+            lastReadDate: existing?.lastReadDate,
+            bookSnapshot: toSnapshot(book),
+            updatedAt: new Date().toISOString(),
+          }));
+        }
         return;
       }
       void persistUserBook(book, (existing) => ({
@@ -408,19 +422,26 @@ export function useLibrary(user: User | null) {
 
   const setBookRating = useCallback(
     (book: Book, rating: number) => {
+      if (rating <= 0) {
+        const current = userBooks[book.id];
+        if (current && !current.isFavorite && !current.status) {
+          void removeBookStatus(book);
+          return;
+        }
+      }
       void persistUserBook(book, (existing) => ({
         id: `${user?.uid ?? DEMO_UID}_${book.id}`,
         uid: user?.uid ?? DEMO_UID,
         bookId: book.id,
         status: existing?.status ?? 'read',
         isFavorite: existing?.isFavorite ?? false,
-        rating: existing?.rating === rating ? undefined : rating,
+        rating: rating <= 0 || existing?.rating === rating ? undefined : rating,
         lastReadDate: existing?.lastReadDate,
         bookSnapshot: toSnapshot(book),
         updatedAt: new Date().toISOString(),
       }));
     },
-    [persistUserBook, user]
+    [persistUserBook, removeBookStatus, user, userBooks]
   );
 
   const addLog = useCallback(

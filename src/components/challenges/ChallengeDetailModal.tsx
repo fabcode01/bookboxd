@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+﻿import { useEffect, useState } from 'react';
 import {
   Check,
   CheckCircle2,
@@ -68,7 +68,7 @@ export function ChallengeDetailModal({
 
   const isCreator = !challenge.isPreset && challenge.creatorUid === currentUid;
   const canDelete = !challenge.isPreset && (isCreator || isAdmin);
-  const accent = challenge.accentColor ?? '#10e072';
+  const accent = challenge.accentColor ?? '#6366f1';
   const totalPages = challenge.books.reduce((sum, b) => sum + (b.pageCount ?? 0), 0);
 
   const handleShare = async () => {
@@ -165,7 +165,7 @@ export function ChallengeDetailModal({
           {/* Cabeçalho */}
           <div className="pr-0 sm:pr-10">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded-full bg-[#10e072]/15 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#10e072]">
+              <span className="rounded-full bg-[#6366f1]/15 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#6366f1]">
                 {challenge.category}
               </span>
               {challenge.isPreset ? (
@@ -175,7 +175,7 @@ export function ChallengeDetailModal({
                 </span>
               ) : challenge.isPublic ? (
                 <span className="inline-flex items-center gap-1 rounded-full border border-[#262e3d] bg-[#0e1116] px-2.5 py-0.5 text-[10px] font-medium text-[#c3cdd9]">
-                  <Globe className="h-3 w-3 text-[#10e072]" />
+                  <Globe className="h-3 w-3 text-[#6366f1]" />
                   Público
                 </span>
               ) : (
@@ -185,7 +185,7 @@ export function ChallengeDetailModal({
                 </span>
               )}
               {stats.isCompleted && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-[#10e072] px-2.5 py-0.5 text-[10px] font-bold text-[#07120c]">
+                <span className="inline-flex items-center gap-1 rounded-full bg-[#6366f1] px-2.5 py-0.5 text-[10px] font-bold text-[#ffffff]">
                   <Trophy className="h-3 w-3" />
                   Concluído!
                 </span>
@@ -225,7 +225,7 @@ export function ChallengeDetailModal({
           <div
             className={`rounded-xl border p-4 ${
               stats.isCompleted
-                ? 'border-[#10e072]/40 bg-[#10e072]/10'
+                ? 'border-[#6366f1]/40 bg-[#6366f1]/10'
                 : 'border-[#262e3d] bg-[#0e1116]/80'
             }`}
           >
@@ -233,7 +233,7 @@ export function ChallengeDetailModal({
               <span className="inline-flex items-center gap-1.5 font-semibold text-[#eef2f6]">
                 {stats.isCompleted ? (
                   <>
-                    <CheckCircle2 className="h-4 w-4 text-[#10e072]" />
+                    <CheckCircle2 className="h-4 w-4 text-[#6366f1]" />
                     Desafio concluído!
                   </>
                 ) : stats.isJoined ? (
@@ -244,7 +244,7 @@ export function ChallengeDetailModal({
               </span>
               <span
                 className="text-sm font-bold tabular-nums"
-                style={{ color: stats.isCompleted ? '#10e072' : accent }}
+                style={{ color: stats.isCompleted ? '#6366f1' : accent }}
               >
                 {stats.percent}%
               </span>
@@ -254,7 +254,7 @@ export function ChallengeDetailModal({
                 className="h-full rounded-full transition-all duration-300"
                 style={{
                   width: `${stats.percent}%`,
-                  backgroundColor: stats.isCompleted ? '#10e072' : accent,
+                  backgroundColor: stats.isCompleted ? '#6366f1' : accent,
                 }}
               />
             </div>
@@ -269,12 +269,12 @@ export function ChallengeDetailModal({
               className={`inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold transition-colors disabled:opacity-60 ${
                 stats.isJoined
                   ? 'border border-[#262e3d] bg-[#1c222d] text-[#c3cdd9] hover:border-rose-500/40 hover:text-rose-300'
-                  : 'bg-[#10e072] text-[#07120c] hover:bg-[#2cf088]'
+                  : 'bg-[#6366f1] text-[#ffffff] hover:bg-[#818cf8]'
               }`}
             >
               {stats.isJoined ? (
                 <>
-                  <Check className="h-4 w-4 text-[#10e072]" />
+                  <Check className="h-4 w-4 text-[#6366f1]" />
                   No meu perfil · Sair
                 </>
               ) : (
@@ -289,7 +289,7 @@ export function ChallengeDetailModal({
               <button
                 type="button"
                 onClick={() => void handleShare()}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#262e3d] bg-[#1c222d] px-3.5 py-2 text-xs font-semibold text-[#eef2f6] transition-colors hover:border-[#10e072] hover:text-[#10e072]"
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#262e3d] bg-[#1c222d] px-3.5 py-2 text-xs font-semibold text-[#eef2f6] transition-colors hover:border-[#6366f1] hover:text-[#6366f1]"
               >
                 <Share2 className="h-3.5 w-3.5" />
                 {shareFeedback === 'copied'
@@ -364,7 +364,7 @@ export function ChallengeDetailModal({
                       onClick={() => void onToggleBook(challenge, book.bookId)}
                       className={`flex w-full cursor-pointer items-center gap-3 rounded-xl border p-2.5 text-left transition-all active:scale-[0.99] sm:p-3 ${
                         completed
-                          ? 'border-[#10e072]/40 bg-[#10e072]/8'
+                          ? 'border-[#6366f1]/40 bg-[#6366f1]/8'
                           : 'border-[#262e3d] bg-[#0e1116]/60 hover:border-[#344054] hover:bg-[#1c222d]/60'
                       }`}
                     >
@@ -372,7 +372,7 @@ export function ChallengeDetailModal({
                       <span
                         className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 transition-colors ${
                           completed
-                            ? 'border-[#10e072] bg-[#10e072] text-[#07120c]'
+                            ? 'border-[#6366f1] bg-[#6366f1] text-[#ffffff]'
                             : 'border-[#344054] bg-transparent text-transparent'
                         }`}
                       >
@@ -399,7 +399,7 @@ export function ChallengeDetailModal({
                       <div className="min-w-0 flex-1">
                         <p
                           className={`font-serif-editorial line-clamp-1 text-sm font-semibold sm:text-base ${
-                            completed ? 'text-[#10e072]' : 'text-[#eef2f6]'
+                            completed ? 'text-[#6366f1]' : 'text-[#eef2f6]'
                           }`}
                         >
                           <span className="mr-1.5 font-sans text-xs font-medium tabular-nums text-[#697586]">
