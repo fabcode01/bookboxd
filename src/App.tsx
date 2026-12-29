@@ -113,6 +113,7 @@ export default function App() {
     setBookStatus,
     markBookRead,
     unmarkBookRead,
+    removeBookFromRead,
     removeFromShelf,
     toggleFavorite,
     setBookRating,
@@ -280,6 +281,32 @@ export default function App() {
       }
     } else {
       unmarkBookRead(book.bookId);
+    }
+  };
+
+  const handleRemoveFromRead = async (bookId: string, title?: string) => {
+    await removeBookFromRead(bookId);
+
+    const norm = (s: string) =>
+      s
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9]/g, '');
+
+    const targetNorm = title ? norm(title) : '';
+
+    for (const progress of Object.values(userChallenges)) {
+      const challenge = allChallenges.find((c) => c.id === progress.challengeId);
+      if (!challenge) continue;
+      for (const completedId of progress.completedBookIds) {
+        const chBook = challenge.books.find((b) => b.bookId === completedId);
+        const matchesId = completedId === bookId;
+        const matchesTitle = Boolean(targetNorm && chBook && norm(chBook.title) === targetNorm);
+        if (matchesId || matchesTitle) {
+          await toggleChallengeBook(challenge, completedId);
+        }
+      }
     }
   };
 
@@ -501,6 +528,7 @@ export default function App() {
             onDeleteLog={deleteLog}
             onUnmarkRead={unmarkBookRead}
             onUncheckChallengeBook={toggleChallengeBook}
+            onRemoveFromRead={handleRemoveFromRead}
           />
         )}
 
@@ -1259,6 +1287,7 @@ export default function App() {
             syncError={syncError}
             onClose={closeBookModal}
             onSetStatus={setBookStatus}
+            onRemoveFromRead={(b) => void handleRemoveFromRead(b.id, b.title)}
             onToggleFavorite={toggleFavorite}
             onSetRating={setBookRating}
             onSaveLog={addLog}

@@ -411,6 +411,64 @@ export function useLibrary(user: User | null) {
     [logs, userBooks, user]
   );
 
+  const removeBookFromRead = useCallback(
+    async (bookId: string) => {
+      const logsForBook = logs.filter((l) => l.bookId === bookId);
+      const now = new Date().toISOString();
+
+      if (user && db) {
+        setSyncError(null);
+        const existingUserBook = remoteBooks[bookId];
+        try {
+          if (logsForBook.length > 0) {
+            await Promise.all(
+              logsForBook.map((l) => deleteDoc(doc(db!, COLLECTIONS.logs, l.id)))
+            );
+          }
+
+          if (existingUserBook) {
+            const transition = buildBookStateAfterLogRemoval(existingUserBook, [], now);
+            if (transition.action === 'delete') {
+              setRemoteBooks((prev) => {
+                const copy = { ...prev };
+                delete copy[bookId];
+                return copy;
+              });
+              await deleteDoc(doc(db!, COLLECTIONS.userBooks, existingUserBook.id));
+            } else {
+              setRemoteBooks((prev) => ({ ...prev, [bookId]: transition.value }));
+              await setDoc(doc(db!, COLLECTIONS.userBooks, transition.value.id), transition.value);
+            }
+          }
+        } catch (err) {
+          console.error('Erro ao remover livro dos lidos:', err);
+          if (existingUserBook) {
+            setRemoteBooks((prev) => ({ ...prev, [bookId]: existingUserBook }));
+          }
+          setSyncError('Não foi possível remover o livro dos lidos no Firestore.');
+        }
+        return;
+      }
+
+      if (logsForBook.length > 0) {
+        setLocalLogs((prev) => prev.filter((item) => item.bookId !== bookId));
+      }
+      const existingLocalBook = localBooks[bookId];
+      if (existingLocalBook) {
+        const transition = buildBookStateAfterLogRemoval(existingLocalBook, [], now);
+        setLocalBooks((prev) => {
+          if (transition.action === 'delete') {
+            const copy = { ...prev };
+            delete copy[bookId];
+            return copy;
+          }
+          return { ...prev, [bookId]: transition.value };
+        });
+      }
+    },
+    [user, logs, remoteBooks, localBooks]
+  );
+
   const removeFromShelf = useCallback(
     (bookId: string) => {
       const existing = userBooks[bookId];
@@ -839,6 +897,7 @@ export function useLibrary(user: User | null) {
     setBookStatus,
     markBookRead,
     unmarkBookRead,
+    removeBookFromRead,
     removeFromShelf,
     toggleFavorite,
     setBookRating,

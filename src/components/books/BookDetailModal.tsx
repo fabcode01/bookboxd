@@ -27,6 +27,7 @@ interface BookDetailModalProps {
   syncError?: string | null;
   onClose: () => void;
   onSetStatus: (book: Book, status: ReadingStatus) => void;
+  onRemoveFromRead?: (book: Book) => void;
   onToggleFavorite: (book: Book) => void;
   onSetRating: (book: Book, rating: number) => void;
   onSaveLog: (input: SaveLogInput) => Promise<SaveLogResult>;
@@ -45,6 +46,7 @@ export function BookDetailModal({
   syncError,
   onClose,
   onSetStatus,
+  onRemoveFromRead,
   onToggleFavorite,
   onSetRating,
   onSaveLog,
@@ -421,6 +423,19 @@ export function BookDetailModal({
                 : 'Quero ler'}
             </button>
 
+            {userState?.status === 'read' && (
+              <button
+                type="button"
+                onClick={() =>
+                  onRemoveFromRead ? onRemoveFromRead(book) : onSetStatus(book, 'read')
+                }
+                className="btn h-11 w-full border border-accent/50 bg-accent/10 text-sm text-accent-ink hover:border-danger/40 hover:bg-danger/10 hover:text-danger"
+              >
+                <Check className="h-4 w-4" />
+                Lido (toque para remover)
+              </button>
+            )}
+
             {(userState?.rating ?? 0) > 0 && formMode === 'closed' ? (
               <button
                 type="button"
@@ -653,7 +668,13 @@ export function BookDetailModal({
                       <button
                         key={id}
                         type="button"
-                        onClick={() => onSetStatus(book, id)}
+                        onClick={() => {
+                          if (isActive && onRemoveFromRead) {
+                            onRemoveFromRead(book);
+                          } else {
+                            onSetStatus(book, id);
+                          }
+                        }}
                         className={`inline-flex h-10 cursor-pointer items-center justify-center gap-1.5 rounded-lg border px-3 text-[13px] font-medium transition-colors ${
                           isActive
                             ? 'border-accent bg-accent/10 text-accent-ink'

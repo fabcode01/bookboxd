@@ -57,6 +57,7 @@ interface ReadBooksViewProps {
   onDeleteLog: (logId: string) => Promise<void>;
   onUnmarkRead: (bookId: string) => void;
   onUncheckChallengeBook?: (challenge: ReadingChallenge, bookId: string) => Promise<void>;
+  onRemoveFromRead?: (bookId: string, title?: string) => Promise<void>;
 }
 
 function normalizeTitle(str: string): string {
@@ -97,6 +98,7 @@ export function ReadBooksView({
   onDeleteLog,
   onUnmarkRead,
   onUncheckChallengeBook,
+  onRemoveFromRead,
 }: ReadBooksViewProps) {
   const [filterQuery, setFilterQuery] = useState('');
   const [editingBookId, setEditingBookId] = useState<string | null>(null);
@@ -269,19 +271,34 @@ export function ReadBooksView({
 
   const handleRemove = async (entry: ReadBookEntry) => {
     setConfirmRemoveId(null);
-    if (entry.latestLog) {
-      await onDeleteLog(entry.latestLog.id);
+
+    if (onRemoveFromRead) {
+      await onRemoveFromRead(entry.bookId, entry.title);
+      return;
+    }
+
+    const bookLogs = logs.filter((l) => l.bookId === entry.bookId);
+    if (bookLogs.length > 0) {
+      for (const log of bookLogs) {
+        await onDeleteLog(log.id);
+      }
     } else {
       onUnmarkRead(entry.bookId);
     }
 
-    // Se também veio de desafio e não sobrou nenhum log, desmarca no desafio
-    if (entry.challengeTitle && entry.logsCount <= 1 && onUncheckChallengeBook) {
+    // Se também veio de desafio (por ID ou título equivalente), desmarca no desafio
+    if (onUncheckChallengeBook) {
+      const targetNormTitle = normalizeTitle(entry.title);
       for (const progress of Object.values(userChallenges)) {
-        if (!progress.completedBookIds.includes(entry.bookId)) continue;
         const challenge = allChallenges.find((c) => c.id === progress.challengeId);
-        if (challenge) {
-          await onUncheckChallengeBook(challenge, entry.bookId);
+        if (!challenge) continue;
+        for (const completedId of progress.completedBookIds) {
+          const chBook = challenge.books.find((b) => b.bookId === completedId);
+          const matchesId = completedId === entry.bookId;
+          const matchesTitle = chBook ? normalizeTitle(chBook.title) === targetNormTitle : false;
+          if (matchesId || matchesTitle) {
+            await onUncheckChallengeBook(challenge, completedId);
+          }
         }
       }
     }
