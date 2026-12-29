@@ -4,6 +4,11 @@ export type ThemeMode = 'light' | 'dark';
 
 const STORAGE_THEME_KEY = 'bookbox:theme';
 
+const THEME_COLOR: Record<ThemeMode, string> = {
+  light: '#f3ecdf',
+  dark: '#171310',
+};
+
 function getInitialTheme(): ThemeMode {
   try {
     const saved = localStorage.getItem(STORAGE_THEME_KEY);
@@ -11,7 +16,10 @@ function getInitialTheme(): ThemeMode {
   } catch {
     // ignore storage errors
   }
-  return 'dark';
+  if (typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+    return 'dark';
+  }
+  return 'light';
 }
 
 export function useTheme() {
@@ -25,7 +33,7 @@ export function useTheme() {
 
     const metaTheme = document.querySelector('meta[name="theme-color"]');
     if (metaTheme) {
-      metaTheme.setAttribute('content', theme === 'light' ? '#ffffff' : '#0b0f14');
+      metaTheme.setAttribute('content', THEME_COLOR[theme]);
     }
 
     try {

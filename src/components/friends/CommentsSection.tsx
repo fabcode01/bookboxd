@@ -118,11 +118,11 @@ export function CommentsSection({
   };
 
   return (
-    <div className="mt-3 border-t border-[#262e3d]/70 pt-3">
+    <div className="mt-3 border-t border-line/70 pt-3">
       <button
         type="button"
         onClick={() => setIsOpen((v) => !v)}
-        className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-medium text-[#9aa5b5] transition-colors hover:text-[#6366f1]"
+        className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-medium text-ink-soft transition-colors hover:text-accent-ink"
       >
         <MessageSquare className="h-3.5 w-3.5" />
         <span>
@@ -135,7 +135,7 @@ export function CommentsSection({
       {isOpen && (
         <div className="mt-3 space-y-2.5">
           {error && (
-            <p className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-1.5 text-xs text-rose-200">
+            <p className="rounded-lg border border-danger/30 bg-danger/10 px-3 py-1.5 text-xs text-danger">
               {error}
             </p>
           )}
@@ -147,7 +147,7 @@ export function CommentsSection({
                 return (
                   <li
                     key={comment.id}
-                    className="flex items-start gap-2.5 rounded-lg bg-[#0e1116]/75 px-3 py-2"
+                    className="flex items-start gap-2.5 rounded-lg bg-surface/75 px-3 py-2"
                   >
                     {comment.authorAvatarUrl ? (
                       <img
@@ -157,7 +157,7 @@ export function CommentsSection({
                         referrerPolicy="no-referrer"
                       />
                     ) : (
-                      <span className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#6366f1]/15 text-[10px] font-bold text-[#6366f1]">
+                      <span className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-accent/15 text-[10px] font-bold text-accent-ink">
                         {comment.authorDisplayName[0]?.toUpperCase() ?? 'L'}
                       </span>
                     )}
@@ -165,12 +165,12 @@ export function CommentsSection({
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-baseline justify-between gap-2">
                         <p className="text-xs">
-                          <span className="font-semibold text-[#eef2f6]">
+                          <span className="font-semibold text-ink">
                             {comment.authorDisplayName}
                           </span>{' '}
-                          <span className="text-[#697586]">@{comment.authorUsername}</span>
+                          <span className="text-ink-faint">@{comment.authorUsername}</span>
                         </p>
-                        <div className="flex items-center gap-1.5 text-[10px] tabular-nums text-[#697586]">
+                        <div className="flex items-center gap-1.5 text-[10px] tabular-nums text-ink-faint">
                           <span>
                             {new Date(comment.createdAt).toLocaleDateString('pt-BR', {
                               day: '2-digit',
@@ -183,14 +183,14 @@ export function CommentsSection({
                               onClick={() => void handleDelete(comment.id)}
                               aria-label="Excluir comentário"
                               title="Excluir comentário"
-                              className="cursor-pointer rounded p-0.5 text-[#697586] transition-colors hover:text-rose-400"
+                              className="cursor-pointer rounded p-0.5 text-ink-faint transition-colors hover:text-danger"
                             >
                               <Trash2 className="h-3 w-3" />
                             </button>
                           )}
                         </div>
                       </div>
-                      <p className="mt-0.5 whitespace-pre-line text-xs leading-relaxed text-[#c3cdd9]">
+                      <p className="mt-0.5 whitespace-pre-line text-xs leading-relaxed text-ink-2">
                         {comment.text}
                       </p>
                     </div>
@@ -210,13 +210,13 @@ export function CommentsSection({
               onChange={(e) => setText(e.target.value)}
               placeholder="Escreva um comentário..."
               maxLength={600}
-              className="h-10 flex-1 rounded-lg border border-[#262e3d] bg-[#0e1116] px-3 text-base text-[#eef2f6] placeholder-[#697586] outline-none transition-colors focus:border-[#6366f1] sm:h-9 sm:text-xs"
+              className="h-10 flex-1 rounded-lg border border-line bg-surface px-3 text-base text-ink placeholder-ink-faint outline-none transition-colors focus:border-accent sm:h-9 sm:text-xs"
             />
             <button
               type="submit"
               disabled={!text.trim() || isSubmitting}
               aria-label="Enviar comentário"
-              className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-lg bg-[#6366f1] px-3.5 text-xs font-bold text-[#ffffff] transition-colors hover:bg-[#818cf8] disabled:cursor-not-allowed disabled:opacity-50 sm:h-9 sm:px-3"
+              className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-lg bg-accent px-3.5 text-xs font-bold text-white transition-colors hover:bg-accent-2 disabled:cursor-not-allowed disabled:opacity-50 sm:h-9 sm:px-3"
             >
               <Send className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Enviar</span>

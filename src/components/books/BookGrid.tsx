@@ -32,7 +32,7 @@ export function BookGrid({
       >
         {Array.from({ length: 12 }).map((_, idx) => (
           <div key={idx} className="flex flex-col">
-            <div className="skeleton-shimmer aspect-[2/3] w-full rounded-lg border border-[#262e3d]/50" />
+            <div className="skeleton-shimmer aspect-[2/3] w-full rounded-lg border border-line/50" />
             <div className="skeleton-shimmer mt-2.5 h-3.5 w-4/5 rounded" />
             <div className="skeleton-shimmer mt-1.5 h-3 w-1/2 rounded" />
           </div>
@@ -43,20 +43,14 @@ export function BookGrid({
 
   if (error) {
     return (
-      <div className="flex flex-col items-center justify-center rounded-2xl border border-[#262e3d] bg-[#151a22] px-6 py-16 text-center">
-        <span className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-rose-500/10 text-rose-400">
-          <AlertCircle className="h-6 w-6" />
+      <div className="flex flex-col items-center justify-center rounded-2xl border border-line bg-surface-2 px-6 py-16 text-center">
+        <span className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-danger/10 text-danger">
+          <AlertCircle className="h-5.5 w-5.5" />
         </span>
-        <h3 className="mt-4 text-base font-semibold text-[#eef2f6]">
-          Ops, algo deu errado
-        </h3>
-        <p className="mt-1.5 max-w-md text-sm text-[#9aa5b5]">{error}</p>
+        <h3 className="mt-4 text-xl font-semibold text-ink">Algo deu errado</h3>
+        <p className="mt-1.5 max-w-md text-sm text-ink-soft">{error}</p>
         {onRetry && (
-          <button
-            type="button"
-            onClick={onRetry}
-            className="mt-5 inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#6366f1] px-4 py-2 text-sm font-semibold text-[#08120c] transition-colors hover:bg-[#818cf8]"
-          >
+          <button type="button" onClick={onRetry} className="btn btn-primary mt-5 h-10 px-4">
             <RefreshCw className="h-4 w-4" />
             Tentar novamente
           </button>
@@ -67,12 +61,12 @@ export function BookGrid({
 
   if (books.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-[#262e3d] bg-[#151a22]/60 px-6 py-16 text-center">
-        <span className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-[#1c222d] text-[#697586]">
-          <BookMarked className="h-6 w-6" />
+      <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-line bg-surface-2/60 px-6 py-16 text-center">
+        <span className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-surface-2 text-ink-faint">
+          <BookMarked className="h-5.5 w-5.5" />
         </span>
-        <h3 className="mt-4 text-base font-semibold text-[#eef2f6]">{emptyTitle}</h3>
-        <p className="mt-1.5 max-w-md text-sm text-[#9aa5b5]">{emptyDescription}</p>
+        <h3 className="mt-4 text-xl font-semibold text-ink">{emptyTitle}</h3>
+        <p className="mt-1.5 max-w-md text-sm text-ink-soft">{emptyDescription}</p>
       </div>
     );
   }

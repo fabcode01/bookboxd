@@ -1,5 +1,5 @@
-﻿import { useRef } from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { useRef } from 'react';
+import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import type { Book, UserBookState } from '../../types/bookbox';
 import { BookCard } from '../books/BookCard';
 
@@ -33,39 +33,38 @@ export function DiscoverShelf({
   if (!isLoading && books.length === 0) return null;
 
   return (
-    <section className="space-y-3.5">
-      <div className="flex items-end justify-between gap-4 pb-1">
-        <div>
-          <h2 className="font-serif-editorial text-xl font-bold text-[#eef2f6] sm:text-[1.35rem]">
-            {title}
-          </h2>
-          {subtitle && <p className="mt-0.5 text-xs text-[#667384]">{subtitle}</p>}
+    <section className="space-y-4">
+      <div className="flex items-end justify-between gap-4">
+        <div className="min-w-0">
+          <h2 className="text-xl font-semibold leading-tight text-ink sm:text-[1.4rem]">{title}</h2>
+          {subtitle && <p className="mt-1 text-[13px] text-ink-soft">{subtitle}</p>}
         </div>
 
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex shrink-0 items-center gap-3">
           {onSeeAll && (
             <button
               type="button"
               onClick={onSeeAll}
-              className="cursor-pointer rounded-full px-2 py-1 text-xs font-semibold text-[#6366f1] transition-colors hover:bg-[#6366f1]/10"
+              className="inline-flex cursor-pointer items-center gap-1 text-[13px] font-medium text-accent-ink transition-colors hover:text-accent-2"
             >
-              Ver todos →
+              Ver todos
+              <ArrowRight className="h-3.5 w-3.5" />
             </button>
           )}
-          <div className="hidden items-center gap-1 sm:flex">
+          <div className="hidden items-center gap-1.5 sm:flex">
             <button
               type="button"
               onClick={() => scrollByAmount(-1)}
-              aria-label={`Rolar ${title} para esquerda`}
-              className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-white/[0.08] bg-[#11151a] text-[#98a4b3] transition-colors hover:border-white/20 hover:text-[#eef2f6]"
+              aria-label={`Rolar ${title} para a esquerda`}
+              className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-line bg-surface text-ink-soft transition-colors hover:border-line-strong hover:text-ink"
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
             <button
               type="button"
               onClick={() => scrollByAmount(1)}
-              aria-label={`Rolar ${title} para direita`}
-              className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-white/[0.08] bg-[#11151a] text-[#98a4b3] transition-colors hover:border-white/20 hover:text-[#eef2f6]"
+              aria-label={`Rolar ${title} para a direita`}
+              className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-line bg-surface text-ink-soft transition-colors hover:border-line-strong hover:text-ink"
             >
               <ChevronRight className="h-4 w-4" />
             </button>
@@ -75,29 +74,25 @@ export function DiscoverShelf({
 
       <div
         ref={scrollerRef}
-        className="no-scrollbar touch-scroll-x -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:gap-4 sm:px-0 sm:[scrollbar-width:thin]"
+        className="no-scrollbar touch-scroll-x -mx-4 flex snap-x snap-mandatory gap-3.5 overflow-x-auto px-4 pb-2 sm:mx-0 sm:gap-5 sm:px-0"
       >
         {isLoading
           ? Array.from({ length: 7 }).map((_, idx) => (
               <div
                 key={idx}
-                className="w-[37vw] min-w-[132px] max-w-[160px] shrink-0 sm:w-40 lg:w-44"
+                className="w-[37vw] min-w-[132px] max-w-[160px] shrink-0 sm:w-40 lg:w-[172px]"
               >
-                <div className="skeleton-shimmer aspect-[2/3] w-full rounded-lg border border-[#262e3d]/50" />
+                <div className="skeleton-shimmer aspect-[2/3] w-full rounded-[4px]" />
                 <div className="skeleton-shimmer mt-2.5 h-3.5 w-4/5 rounded" />
-                <div className="skeleton-shimmer mt-1.5 h-3 w-1/2 rounded" />
+                <div className="skeleton-shimmer mt-2 h-3 w-1/2 rounded" />
               </div>
             ))
           : books.map((book) => (
               <div
                 key={book.id}
-                className="w-[37vw] min-w-[132px] max-w-[160px] shrink-0 snap-start sm:w-40 lg:w-44"
+                className="w-[37vw] min-w-[132px] max-w-[160px] shrink-0 snap-start sm:w-40 lg:w-[172px]"
               >
-                <BookCard
-                  book={book}
-                  userState={userBooks[book.id]}
-                  onSelect={onSelectBook}
-                />
+                <BookCard book={book} userState={userBooks[book.id]} onSelect={onSelectBook} />
               </div>
             ))}
       </div>

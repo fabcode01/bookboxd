@@ -194,18 +194,18 @@ export function CreateChallengeModal({
         type="button"
         aria-label="Fechar formulário de desafio"
         onClick={onClose}
-        className="absolute inset-0 cursor-default bg-black/75 backdrop-blur-sm"
+        className="absolute inset-0 cursor-default bg-black/60 backdrop-blur-sm"
       />
 
-      <div className="animate-modal-in relative z-10 max-h-[92dvh] w-full max-w-2xl overflow-y-auto overscroll-contain rounded-t-3xl border border-b-0 border-[#2d3748] bg-[#151a22] shadow-2xl sm:max-h-[90vh] sm:rounded-2xl sm:border-b">
+      <div className="animate-modal-in relative z-10 max-h-[92dvh] w-full max-w-2xl overflow-y-auto overscroll-contain rounded-t-2xl border border-b-0 border-line bg-paper shadow-2xl sm:max-h-[90vh] sm:rounded-2xl sm:border-b">
         {/* Handle + fechar fixo mobile */}
-        <div className="sticky top-0 z-20 flex items-center justify-center bg-[#151a22]/95 px-4 pb-1 pt-2.5 backdrop-blur-md sm:hidden">
-          <span className="h-1 w-10 rounded-full bg-[#344054]" aria-hidden="true" />
+        <div className="sticky top-0 z-20 flex items-center justify-center bg-paper/95 px-4 pb-1 pt-2.5 backdrop-blur-md sm:hidden">
+          <span className="h-1 w-10 rounded-full bg-line-strong" aria-hidden="true" />
           <button
             type="button"
             onClick={onClose}
             aria-label="Fechar"
-            className="absolute right-3 top-2 inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-[#0e1116]/90 text-[#9aa5b5]"
+            className="absolute right-3 top-2 inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-ink-soft hover:bg-surface-2 hover:text-ink"
           >
             <X className="h-4.5 w-4.5" />
           </button>
@@ -215,33 +215,34 @@ export function CreateChallengeModal({
           type="button"
           onClick={onClose}
           aria-label="Fechar"
-          className="absolute right-4 top-4 z-20 hidden h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-[#0e1116]/80 text-[#9aa5b5] hover:bg-[#262e3d] hover:text-[#eef2f6] sm:inline-flex"
+          className="absolute right-4 top-4 z-20 hidden h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-ink-soft hover:bg-surface-2 hover:text-ink sm:inline-flex"
         >
           <X className="h-4.5 w-4.5" />
         </button>
 
         <div className="space-y-5 px-4 pb-[calc(1.75rem+env(safe-area-inset-bottom))] pt-3 sm:p-7">
           <div>
+            <p className="eyebrow">Novo desafio</p>
             <h2
               id="create-challenge-title"
-              className="font-serif-editorial text-2xl font-bold text-[#eef2f6]"
+              className="mt-1 text-2xl font-semibold text-ink sm:text-[1.75rem]"
             >
               {editingChallenge ? 'Editar desafio' : 'Criar desafio de leitura'}
             </h2>
-            <p className="mt-1 text-xs text-[#9aa5b5]">
+            <p className="mt-1 text-xs text-ink-soft">
               Monte seu pack de livros, defina a ordem e compartilhe com outros leitores.
             </p>
           </div>
 
           {formError && (
-            <p className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-200">
+            <p className="rounded-xl border border-danger/30 bg-danger/10 px-3.5 py-2.5 text-xs text-danger">
               {formError}
             </p>
           )}
 
           <div className="space-y-3.5">
             <div>
-              <label className="mb-1 block text-xs font-medium text-[#c3cdd9]" htmlFor="ch-title">
+              <label className="mb-1 block text-xs font-medium text-ink-2" htmlFor="ch-title">
                 Nome do desafio *
               </label>
               <input
@@ -251,12 +252,12 @@ export function CreateChallengeModal({
                 onChange={(e) => setTitle(e.target.value)}
                 maxLength={80}
                 placeholder="Ex: Trilogia O Senhor dos Anéis"
-                className="h-10.5 w-full rounded-xl border border-[#262e3d] bg-[#0e1116] px-3.5 text-base text-[#eef2f6] placeholder-[#697586] outline-none focus:border-[#6366f1] sm:h-10 sm:text-sm"
+                className="h-10.5 w-full rounded-xl border border-line bg-surface px-3.5 text-base text-ink placeholder-ink-faint outline-none focus:border-accent sm:h-10 sm:text-sm"
               />
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-medium text-[#c3cdd9]" htmlFor="ch-desc">
+              <label className="mb-1 block text-xs font-medium text-ink-2" htmlFor="ch-desc">
                 Descrição (opcional)
               </label>
               <textarea
@@ -266,20 +267,20 @@ export function CreateChallengeModal({
                 rows={2}
                 maxLength={280}
                 placeholder="Conte a ideia ou meta desse desafio..."
-                className="w-full resize-none rounded-xl border border-[#262e3d] bg-[#0e1116] p-3 text-base text-[#eef2f6] placeholder-[#697586] outline-none focus:border-[#6366f1] sm:text-sm"
+                className="w-full resize-none rounded-xl border border-line bg-surface p-3 text-base text-ink placeholder-ink-faint outline-none focus:border-accent sm:text-sm"
               />
             </div>
 
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
-                <label className="mb-1 block text-xs font-medium text-[#c3cdd9]" htmlFor="ch-cat">
+                <label className="mb-1 block text-xs font-medium text-ink-2" htmlFor="ch-cat">
                   Categoria
                 </label>
                 <select
                   id="ch-cat"
                   value={category}
                   onChange={(e) => setCategory(e.target.value)}
-                  className="h-10.5 w-full rounded-xl border border-[#262e3d] bg-[#0e1116] px-3 text-base text-[#eef2f6] outline-none focus:border-[#6366f1] sm:h-10 sm:text-sm"
+                  className="h-10.5 w-full rounded-xl border border-line bg-surface px-3 text-base text-ink outline-none focus:border-accent sm:h-10 sm:text-sm"
                 >
                   {CATEGORY_OPTIONS.map((opt) => (
                     <option key={opt} value={opt}>
@@ -290,14 +291,14 @@ export function CreateChallengeModal({
               </div>
 
               <div>
-                <span className="mb-1 block text-xs font-medium text-[#c3cdd9]">Visibilidade</span>
+                <span className="mb-1 block text-xs font-medium text-ink-2">Visibilidade</span>
                 <button
                   type="button"
                   onClick={() => setIsPublic((v) => !v)}
                   className={`flex h-10.5 w-full cursor-pointer items-center justify-center gap-2 rounded-xl border px-3 text-xs font-semibold transition-colors sm:h-10 ${
                     isPublic
-                      ? 'border-[#6366f1]/50 bg-[#6366f1]/12 text-[#6366f1]'
-                      : 'border-[#262e3d] bg-[#0e1116] text-[#9aa5b5]'
+                      ? 'border-accent/50 bg-accent/12 text-accent-ink'
+                      : 'border-line bg-surface text-ink-soft'
                   }`}
                 >
                   {isPublic ? (
@@ -317,13 +318,13 @@ export function CreateChallengeModal({
           </div>
 
           {/* Busca de livros para adicionar */}
-          <div className="space-y-3 rounded-xl border border-[#262e3d] bg-[#0e1116]/70 p-3.5 sm:p-4">
-            <label className="block text-xs font-semibold text-[#eef2f6]">
+          <div className="space-y-3 rounded-xl border border-line bg-surface/70 p-3.5 sm:p-4">
+            <label className="block text-xs font-semibold text-ink">
               Adicionar livros ({selectedBooks.length}/30)
             </label>
             <form onSubmit={(e) => void handleBookSearch(e)} action="." className="flex gap-2">
               <div className="relative flex-1">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#697586]" />
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-faint" />
                 <input
                   ref={searchInputRef}
                   type="search"
@@ -335,19 +336,19 @@ export function CreateChallengeModal({
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder="Buscar livro por título ou autor..."
-                  className="h-10 w-full rounded-xl border border-[#262e3d] bg-[#151a22] pl-9 pr-3 text-base text-[#eef2f6] placeholder-[#697586] outline-none focus:border-[#6366f1] sm:text-sm [&::-webkit-search-cancel-button]:hidden"
+                  className="h-10 w-full rounded-xl border border-line bg-surface-2 pl-9 pr-3 text-base text-ink placeholder-ink-faint outline-none focus:border-accent sm:text-sm [&::-webkit-search-cancel-button]:hidden"
                 />
               </div>
               <button
                 type="submit"
                 disabled={!query.trim() || isSearching}
-                className="inline-flex h-10 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-[#6366f1] px-4 text-xs font-bold text-[#ffffff] hover:bg-[#818cf8] disabled:opacity-50"
+                className="inline-flex h-10 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-accent px-4 text-xs font-bold text-white hover:bg-accent-2 disabled:opacity-50"
               >
                 {isSearching ? '...' : 'Buscar'}
               </button>
             </form>
 
-            {searchError && <p className="text-xs text-[#9aa5b5]">{searchError}</p>}
+            {searchError && <p className="text-xs text-ink-soft">{searchError}</p>}
 
             {results.length > 0 && (
               <ul className="max-h-56 space-y-1.5 overflow-y-auto pr-1">
@@ -356,9 +357,9 @@ export function CreateChallengeModal({
                   return (
                     <li
                       key={book.id}
-                      className="flex items-center gap-2.5 rounded-lg border border-[#262e3d]/80 bg-[#151a22] p-2"
+                      className="flex items-center gap-2.5 rounded-lg border border-line/80 bg-surface-2 p-2"
                     >
-                      <div className="h-11 w-8 shrink-0 overflow-hidden rounded bg-[#1c222d]">
+                      <div className="h-11 w-8 shrink-0 overflow-hidden rounded bg-surface-2">
                         {(book.coverLarge ?? book.thumbnail) && (
                           <img
                             src={book.coverLarge ?? book.thumbnail}
@@ -368,10 +369,10 @@ export function CreateChallengeModal({
                         )}
                       </div>
                       <div className="min-w-0 flex-1">
-                        <p className="line-clamp-1 text-xs font-semibold text-[#eef2f6]">
+                        <p className="line-clamp-1 text-xs font-semibold text-ink">
                           {book.title}
                         </p>
-                        <p className="line-clamp-1 text-[11px] text-[#9aa5b5]">
+                        <p className="line-clamp-1 text-[11px] text-ink-soft">
                           {book.authors.join(', ')}
                           {book.publishedYear ? ` · ${book.publishedYear}` : ''}
                         </p>
@@ -382,8 +383,8 @@ export function CreateChallengeModal({
                         onClick={() => addBook(book)}
                         className={`inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px] font-bold transition-colors ${
                           alreadyAdded
-                            ? 'bg-[#1c222d] text-[#697586]'
-                            : 'bg-[#6366f1]/15 text-[#6366f1] hover:bg-[#6366f1] hover:text-[#ffffff]'
+                            ? 'bg-surface-2 text-ink-faint'
+                            : 'bg-accent/15 text-accent-ink hover:bg-accent hover:text-white'
                         }`}
                       >
                         {alreadyAdded ? 'Adicionado' : <><Plus className="h-3.5 w-3.5" /> Add</>}
@@ -398,19 +399,19 @@ export function CreateChallengeModal({
           {/* Lista selecionada */}
           {selectedBooks.length > 0 && (
             <div className="space-y-2">
-              <p className="text-xs font-semibold uppercase tracking-wider text-[#697586]">
+              <p className="text-xs font-semibold uppercase tracking-wider text-ink-faint">
                 Ordem do desafio ({selectedBooks.length})
               </p>
               <ul className="space-y-1.5">
                 {selectedBooks.map((book, idx) => (
                   <li
                     key={book.bookId}
-                    className="flex items-center gap-2.5 rounded-xl border border-[#262e3d] bg-[#0e1116]/60 p-2"
+                    className="flex items-center gap-2.5 rounded-xl border border-line bg-surface/60 p-2"
                   >
-                    <span className="w-5 shrink-0 text-center text-xs font-bold tabular-nums text-[#697586]">
+                    <span className="w-5 shrink-0 text-center text-xs font-bold tabular-nums text-ink-faint">
                       {idx + 1}
                     </span>
-                    <div className="h-11 w-8 shrink-0 overflow-hidden rounded bg-[#1c222d]">
+                    <div className="h-11 w-8 shrink-0 overflow-hidden rounded bg-surface-2">
                       {book.coverUrl && (
                         <img
                           src={book.coverUrl}
@@ -420,10 +421,10 @@ export function CreateChallengeModal({
                       )}
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="line-clamp-1 text-xs font-semibold text-[#eef2f6]">
+                      <p className="line-clamp-1 text-xs font-semibold text-ink">
                         {book.title}
                       </p>
-                      <p className="line-clamp-1 text-[11px] text-[#9aa5b5]">
+                      <p className="line-clamp-1 text-[11px] text-ink-soft">
                         {book.authors.join(', ')}
                       </p>
                     </div>
@@ -433,7 +434,7 @@ export function CreateChallengeModal({
                         disabled={idx === 0}
                         onClick={() => moveBook(idx, -1)}
                         aria-label="Mover para cima"
-                        className="cursor-pointer rounded p-1.5 text-[#9aa5b5] hover:bg-[#1c222d] hover:text-[#eef2f6] disabled:opacity-30"
+                        className="cursor-pointer rounded p-1.5 text-ink-soft hover:bg-surface-2 hover:text-ink disabled:opacity-30"
                       >
                         <ArrowUp className="h-3.5 w-3.5" />
                       </button>
@@ -442,7 +443,7 @@ export function CreateChallengeModal({
                         disabled={idx === selectedBooks.length - 1}
                         onClick={() => moveBook(idx, 1)}
                         aria-label="Mover para baixo"
-                        className="cursor-pointer rounded p-1.5 text-[#9aa5b5] hover:bg-[#1c222d] hover:text-[#eef2f6] disabled:opacity-30"
+                        className="cursor-pointer rounded p-1.5 text-ink-soft hover:bg-surface-2 hover:text-ink disabled:opacity-30"
                       >
                         <ArrowDown className="h-3.5 w-3.5" />
                       </button>
@@ -450,7 +451,7 @@ export function CreateChallengeModal({
                         type="button"
                         onClick={() => removeBook(book.bookId)}
                         aria-label="Remover livro"
-                        className="cursor-pointer rounded p-1.5 text-[#697586] hover:bg-rose-500/10 hover:text-rose-400"
+                        className="cursor-pointer rounded p-1.5 text-ink-faint hover:bg-danger/10 hover:text-danger"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
@@ -462,18 +463,18 @@ export function CreateChallengeModal({
           )}
 
           {/* Rodapé de confirmação */}
-          <form onSubmit={(e) => void handleSubmit(e)} className="flex items-center justify-end gap-2 border-t border-[#262e3d] pt-4">
+          <form onSubmit={(e) => void handleSubmit(e)} className="flex items-center justify-end gap-2 border-t border-line pt-4">
             <button
               type="button"
               onClick={onClose}
-              className="cursor-pointer rounded-xl border border-[#262e3d] bg-[#1c222d] px-4 py-2.5 text-xs font-semibold text-[#c3cdd9] hover:text-[#eef2f6]"
+              className="cursor-pointer rounded-xl border border-line bg-surface-2 px-4 py-2.5 text-xs font-semibold text-ink-2 hover:text-ink"
             >
               Cancelar
             </button>
             <button
               type="submit"
               disabled={isSaving}
-              className="cursor-pointer rounded-xl bg-[#6366f1] px-5 py-2.5 text-xs font-bold text-[#ffffff] hover:bg-[#818cf8] disabled:opacity-60"
+              className="cursor-pointer rounded-xl bg-accent px-5 py-2.5 text-xs font-bold text-white hover:bg-accent-2 disabled:opacity-60"
             >
               {isSaving
                 ? 'Salvando...'

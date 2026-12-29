@@ -1,14 +1,5 @@
-﻿import { useState } from 'react';
-import {
-  AlertCircle,
-  BookOpen,
-  Plus,
-  Sparkles,
-  Star,
-  Trophy,
-  Users,
-  X,
-} from 'lucide-react';
+import { useState } from 'react';
+import { AlertCircle, BookOpen, Plus, Star, Trophy, X } from 'lucide-react';
 import type { ChallengeStats } from '../../hooks/useChallenges';
 import type { ReadingChallenge } from '../../types/bookbox';
 import { ChallengeCard } from './ChallengeCard';
@@ -27,6 +18,13 @@ interface ChallengesViewProps {
   onSelectChallenge: (challenge: ReadingChallenge) => void;
   onOpenCreate: () => void;
 }
+
+const TABS: Array<{ id: ChallengeFilterTab; label: string }> = [
+  { id: 'all', label: 'Todos' },
+  { id: 'presets', label: 'Prontos' },
+  { id: 'community', label: 'Comunidade' },
+  { id: 'mine', label: 'Meus' },
+];
 
 export function ChallengesView({
   allChallenges,
@@ -52,86 +50,59 @@ export function ChallengesView({
     return true;
   });
 
-  const tabs: Array<{ id: ChallengeFilterTab; label: string; icon?: typeof Sparkles }> = [
-    { id: 'all', label: 'Todos' },
-    { id: 'presets', label: 'Prontos', icon: Sparkles },
-    { id: 'community', label: 'Comunidade', icon: Users },
-    { id: 'mine', label: 'Meus' },
-  ];
-
   return (
-    <section className="mx-auto max-w-6xl space-y-6">
-      {/* Cabeçalho com brilho atmosférico de troféu (estilo referência) */}
-      <div className="relative overflow-hidden rounded-3xl border border-white/[0.07] bg-gradient-to-br from-[#161b20] via-[#101417] to-[#0b0e11] p-5 sm:p-7">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-6 -top-6 h-40 w-40 rounded-full bg-[#f5b942]/12 blur-2xl"
-        />
-        <Trophy
-          aria-hidden="true"
-          className="pointer-events-none absolute right-5 top-5 h-20 w-20 text-[#f5b942]/10 sm:h-24 sm:w-24"
-        />
-
-        <div className="relative z-10 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight text-[#eef2f6] sm:text-3xl">
-              Desafios
-            </h1>
-            <p className="mt-1 max-w-xl text-sm text-[#98a4b3]">
-              Complete metas, descubra novos horizontes.
-            </p>
-          </div>
-
-          <button
-            type="button"
-            onClick={onOpenCreate}
-            className="inline-flex w-fit cursor-pointer items-center gap-1.5 rounded-full bg-[#6366f1] px-4 py-2 text-xs font-bold text-[#ffffff] transition-colors hover:bg-[#818cf8]"
-          >
-            <Plus className="h-4 w-4" />
-            Criar desafio
-          </button>
+    <section className="mx-auto max-w-6xl space-y-8">
+      <header className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="eyebrow">Metas de leitura</p>
+          <h1 className="mt-1 text-[2rem] font-semibold leading-none text-ink sm:text-[2.5rem]">
+            Desafios
+          </h1>
+          <p className="mt-2 max-w-xl text-sm text-ink-soft">
+            Complete metas, descubra novos horizontes.
+          </p>
         </div>
-      </div>
 
-      {/* Lista rápida: Desafios populares (estilo referência) */}
+        <button type="button" onClick={onOpenCreate} className="btn btn-primary h-10 px-4">
+          <Plus className="h-4 w-4" />
+          Criar desafio
+        </button>
+      </header>
+
       {allChallenges.length > 0 && (
         <div className="space-y-3">
-          <div className="flex items-center justify-between">
-            <h2 className="text-sm font-bold text-[#eef2f6]">Desafios populares</h2>
+          <div className="flex items-baseline justify-between gap-3">
+            <h2 className="text-xl font-semibold text-ink">Desafios populares</h2>
             <button
               type="button"
               onClick={() => setActiveTab('all')}
-              className="cursor-pointer text-xs font-semibold text-[#6366f1] hover:underline"
+              className="cursor-pointer text-[13px] font-medium text-accent-ink transition-colors hover:text-accent-2"
             >
-              Ver todos →
+              Ver todos
             </button>
           </div>
 
-          <div className="divide-y divide-white/[0.06] overflow-hidden rounded-2xl border border-white/[0.07] bg-[#121619]">
+          <div className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface">
             {allChallenges.slice(0, 3).map((ch, idx) => {
               const st = getChallengeStats(ch);
-              const Icon = idx === 0 ? BookOpen : idx === 1 ? Star : Sparkles;
+              const Icon = idx === 0 ? BookOpen : idx === 1 ? Star : Trophy;
               const iconColor =
-                idx === 0
-                  ? 'text-[#eef2f6]'
-                  : idx === 1
-                    ? 'text-[#f5b942]'
-                    : 'text-[#60a5fa]';
+                idx === 0 ? 'text-ink-soft' : idx === 1 ? 'text-gold' : 'text-accent-ink';
               return (
                 <button
                   key={`pop-${ch.id}`}
                   type="button"
                   onClick={() => onSelectChallenge(ch)}
-                  className="flex w-full cursor-pointer items-center justify-between gap-3 px-4 py-3.5 text-left transition-colors hover:bg-white/[0.03]"
+                  className="flex w-full cursor-pointer items-center justify-between gap-3 px-4 py-3.5 text-left transition-colors hover:bg-surface-2"
                 >
                   <span className="flex min-w-0 items-center gap-3">
-                    <Icon className={`h-4.5 w-4.5 shrink-0 ${iconColor}`} />
-                    <span className="truncate text-sm font-medium text-[#eef2f6]">
+                    <Icon className={`h-4 w-4 shrink-0 ${iconColor}`} />
+                    <span className="truncate font-serif-editorial text-[15px] font-semibold text-ink">
                       {ch.title}
                     </span>
                   </span>
-                  <span className="shrink-0 text-xs font-semibold tabular-nums text-[#667384]">
-                    {st.completedCount} / {ch.books.length}
+                  <span className="shrink-0 text-xs font-medium tabular-nums text-ink-faint">
+                    {st.completedCount} / {ch.books.length} livros
                   </span>
                 </button>
               );
@@ -141,15 +112,15 @@ export function ChallengesView({
       )}
 
       {error && (
-        <div className="flex items-center justify-between gap-3 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-xs text-rose-200">
+        <div className="flex items-center justify-between gap-3 rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-xs text-danger">
           <span className="inline-flex items-center gap-2">
-            <AlertCircle className="h-4 w-4 shrink-0 text-rose-400" />
+            <AlertCircle className="h-4 w-4 shrink-0 text-danger" />
             {error}
           </span>
           <button
             type="button"
             onClick={onClearError}
-            className="cursor-pointer rounded p-1 text-rose-300 hover:bg-rose-500/20"
+            className="cursor-pointer rounded p-1 text-danger hover:bg-danger/20"
             aria-label="Fechar aviso"
           >
             <X className="h-3.5 w-3.5" />
@@ -157,72 +128,69 @@ export function ChallengesView({
         </div>
       )}
 
-      {/* Resumo rápido */}
       {(inProgressCount > 0 || completedCount > 0) && (
-        <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-[#262e3d] bg-[#151a22] px-4 py-3 text-xs sm:px-5">
-          <span className="inline-flex items-center gap-2 font-medium text-[#eef2f6]">
-            <span className="inline-flex h-2 w-2 rounded-full bg-[#f5b942]" />
+        <div className="flex flex-wrap items-center gap-3 rounded-xl border border-line bg-surface px-4 py-3 text-xs sm:px-5">
+          <span className="inline-flex items-center gap-2 text-ink">
+            <span className="inline-flex h-2 w-2 rounded-full bg-gold" />
             <strong className="tabular-nums">{inProgressCount}</strong> em andamento
           </span>
-          <span className="h-3.5 w-px bg-[#262e3d]" aria-hidden="true" />
-          <span className="inline-flex items-center gap-2 font-medium text-[#eef2f6]">
-            <Trophy className="h-3.5 w-3.5 text-[#6366f1]" />
+          <span className="h-3.5 w-px bg-line" aria-hidden="true" />
+          <span className="inline-flex items-center gap-2 text-ink">
+            <Trophy className="h-3.5 w-3.5 text-accent-ink" />
             <strong className="tabular-nums">{completedCount}</strong>{' '}
             {completedCount === 1 ? 'concluído' : 'concluídos'}
           </span>
-          <span className="ml-auto hidden text-[11px] text-[#697586] sm:inline">
+          <span className="ml-auto hidden text-[11px] text-ink-faint sm:inline">
             Veja seu histórico completo na aba Desafios do Perfil
           </span>
         </div>
       )}
 
-      {/* Filtros */}
-      <div className="no-scrollbar touch-scroll-x -mx-4 flex items-center gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0">
-        {tabs.map(({ id, label, icon: Icon }) => {
+      <div
+        className="no-scrollbar touch-scroll-x -mx-4 flex items-center gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0"
+        role="group"
+        aria-label="Filtrar desafios"
+      >
+        {TABS.map(({ id, label }) => {
           const isActive = activeTab === id;
           return (
             <button
               key={id}
               type="button"
               onClick={() => setActiveTab(id)}
-              className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-all ${
+              aria-pressed={isActive}
+              className={`shrink-0 cursor-pointer rounded-full border px-3.5 py-1.5 text-[12.5px] font-medium transition-colors ${
                 isActive
-                  ? 'border-[#6366f1] bg-[#6366f1]/15 text-[#6366f1]'
-                  : 'border-[#262e3d] bg-[#151a22] text-[#9aa5b5] hover:border-[#344054] hover:text-[#eef2f6]'
+                  ? 'border-accent bg-accent text-accent-fg'
+                  : 'border-line bg-surface text-ink-soft hover:border-line-strong hover:text-ink'
               }`}
             >
-              {Icon && <Icon className="h-3.5 w-3.5" />}
               {label}
             </button>
           );
         })}
       </div>
 
-      {/* Grid de desafios */}
       {isLoading && filtered.length === 0 ? (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {[0, 1, 2].map((i) => (
-            <div key={i} className="skeleton-shimmer h-72 rounded-2xl border border-[#262e3d]" />
+            <div key={i} className="skeleton-shimmer h-72 rounded-2xl border border-line" />
           ))}
         </div>
       ) : filtered.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-[#262e3d] bg-[#151a22]/60 px-6 py-16 text-center">
-          <Trophy className="h-8 w-8 text-[#697586]" />
-          <h2 className="mt-3 text-base font-semibold text-[#eef2f6]">
+        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-line bg-surface/60 px-6 py-16 text-center">
+          <Trophy className="h-7 w-7 text-ink-faint" />
+          <h2 className="mt-3 text-xl font-semibold text-ink">
             {activeTab === 'community'
               ? 'Nenhum desafio da comunidade ainda'
               : activeTab === 'mine'
                 ? 'Você ainda não entrou ou criou desafios'
                 : 'Nenhum desafio encontrado'}
           </h2>
-          <p className="mt-1 max-w-sm text-sm text-[#9aa5b5]">
-            Crie o seu primeiro pack de livros e compartilhe o link com os amigos!
+          <p className="mt-1 max-w-sm text-sm text-ink-soft">
+            Crie o seu primeiro pacote de livros e compartilhe o link com os amigos.
           </p>
-          <button
-            type="button"
-            onClick={onOpenCreate}
-            className="mt-5 inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#6366f1] px-4 py-2 text-xs font-bold text-[#ffffff] hover:bg-[#818cf8]"
-          >
+          <button type="button" onClick={onOpenCreate} className="btn btn-primary mt-5 h-10 px-4">
             <Plus className="h-4 w-4" />
             Criar desafio
           </button>
