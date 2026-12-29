@@ -310,6 +310,7 @@ function renderHtml(meta: PreviewMeta): string {
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f3ecdf" />
     <title>${safeTitle}</title>
     <meta name="description" content="${safeDesc}" />
     <meta property="og:type" content="website" />
@@ -323,10 +324,11 @@ function renderHtml(meta: PreviewMeta): string {
     <meta name="twitter:title" content="${safeTitle}" />
     <meta name="twitter:description" content="${safeDesc}" />
     <meta name="twitter:image" content="${safeImage}" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta http-equiv="refresh" content="0;url=${safeUrl}" />
   </head>
-  <body style="background:#0e1116;color:#eef2f6;font-family:system-ui,sans-serif;padding:24px;">
-    <p><a href="${safeUrl}" style="color:#10e072;">Abrir no BookBoxd</a></p>
+  <body style="background:#f3ecdf;color:#241c14;font-family:Georgia,serif;padding:24px;">
+    <p><a href="${safeUrl}" style="color:#b8421f;">Abrir no BookBoxd</a></p>
     <script>window.location.replace(${JSON.stringify(meta.url)});</script>
   </body>
 </html>`;
