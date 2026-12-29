@@ -25,7 +25,7 @@ export function BookCard({ book, userState, onSelect }: BookCardProps) {
     <button
       type="button"
       onClick={() => onSelect(book)}
-      className="group flex w-full cursor-pointer flex-col text-left focus:outline-none"
+      className="group flex w-full cursor-pointer flex-col text-left transition-transform duration-150 active:scale-[0.97] focus:outline-none"
       aria-label={`Abrir detalhes de ${book.title}`}
     >
       {/* Frame da capa (foco visual principal, proporção 2:3) */}

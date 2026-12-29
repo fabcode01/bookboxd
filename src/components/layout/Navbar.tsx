@@ -4,13 +4,13 @@ import {
   Bell,
   BookOpen,
   Compass,
+  Flame,
   Home,
   Library,
   LogIn,
   LogOut,
   Search,
   ShieldCheck,
-  Sparkles,
   Trophy,
   User,
   Users,
@@ -239,7 +239,7 @@ export function Navbar({
             )}
           </div>
 
-          {/* Direita: Notificações + Busca rápida mobile + Diário + Avatar (Perfil) + Auth */}
+          {/* Direita: Notificações + Diário + Avatar (Perfil) + Auth */}
           <div className="flex shrink-0 items-center gap-2">
             {isAdmin && (
               <span
@@ -266,17 +266,6 @@ export function Navbar({
                     {unreadNotificationsCount > 99 ? '99+' : unreadNotificationsCount}
                   </span>
                 )}
-              </button>
-            )}
-
-            {activeSection !== 'discover' && (
-              <button
-                type="button"
-                onClick={() => onChangeSection('discover')}
-                aria-label="Buscar livros"
-                className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-[#98a4b3] transition-colors hover:bg-white/[0.06] hover:text-[#eef2f6] md:hidden"
-              >
-                <Search className="h-4.5 w-4.5" />
               </button>
             )}
 
@@ -364,7 +353,7 @@ export function Navbar({
             onClick={() => onChangeSection('feed')}
             aria-label="Feed"
             title="Feed"
-            className={`inline-flex h-11 cursor-pointer items-center justify-center rounded-xl transition-colors ${
+            className={`inline-flex h-11 cursor-pointer items-center justify-center rounded-xl transition-all active:scale-90 ${
               isBottomActive('feed') ? 'text-[#6366f1]' : 'text-[#667384] hover:text-[#98a4b3]'
             }`}
           >
@@ -377,7 +366,7 @@ export function Navbar({
             onClick={() => onChangeSection('discover')}
             aria-label="Descobrir"
             title="Descobrir"
-            className={`inline-flex h-11 cursor-pointer items-center justify-center rounded-xl transition-colors ${
+            className={`inline-flex h-11 cursor-pointer items-center justify-center rounded-xl transition-all active:scale-90 ${
               isBottomActive('discover') ? 'text-[#6366f1]' : 'text-[#667384] hover:text-[#98a4b3]'
             }`}
           >
@@ -394,17 +383,13 @@ export function Navbar({
               onClick={() => onChangeSection('challenges')}
               aria-label="Desafios"
               title="Desafios"
-              className={`-mt-4 inline-flex h-12 w-12 cursor-pointer items-center justify-center rounded-full border-[3px] border-[#0a0d10] transition-transform active:scale-95 ${
+              className={`-mt-5 inline-flex h-14 w-14 cursor-pointer items-center justify-center rounded-full border transition-all active:scale-95 ${
                 isBottomActive('challenges')
-                  ? 'glow-emerald bg-[#6366f1] text-[#ffffff]'
-                  : 'bg-[#171d22] text-[#f5b942] ring-1 ring-white/15'
+                  ? 'border-[#818cf8]/40 bg-[#6366f1] text-[#ffffff] shadow-[0_8px_24px_-4px_rgba(99,102,241,0.65)]'
+                  : 'border-white/12 bg-[#171d22] text-[#f5b942] shadow-[0_6px_18px_-4px_rgba(0,0,0,0.45)] hover:border-[#f5b942]/40'
               }`}
             >
-              {activeSection === 'challenges' ? (
-                <Trophy className="h-5 w-5" strokeWidth={2.2} />
-              ) : (
-                <Sparkles className="h-5 w-5" strokeWidth={2.2} />
-              )}
+              <Flame className="h-6 w-6" strokeWidth={2.2} />
             </button>
           </div>
 
@@ -414,7 +399,7 @@ export function Navbar({
             onClick={() => onChangeSection('social')}
             aria-label="Pessoas"
             title="Pessoas"
-            className={`inline-flex h-11 cursor-pointer items-center justify-center rounded-xl transition-colors ${
+            className={`inline-flex h-11 cursor-pointer items-center justify-center rounded-xl transition-all active:scale-90 ${
               isBottomActive('social') ? 'text-[#6366f1]' : 'text-[#667384] hover:text-[#98a4b3]'
             }`}
           >
@@ -427,21 +412,14 @@ export function Navbar({
             onClick={() => onChangeSection('library')}
             aria-label="Minha Biblioteca"
             title="Minha Biblioteca"
-            className={`relative inline-flex h-11 cursor-pointer items-center justify-center rounded-xl transition-colors ${
+            className={`relative inline-flex h-11 cursor-pointer items-center justify-center rounded-xl transition-all active:scale-90 ${
               isBottomActive('library') ? 'text-[#6366f1]' : 'text-[#667384] hover:text-[#98a4b3]'
             }`}
           >
-            <span className="relative">
-              <BarChart2
-                className="h-5.5 w-5.5"
-                strokeWidth={isBottomActive('library') ? 2.5 : 1.8}
-              />
-              {savedCount > 0 && (
-                <span className="absolute -right-2 -top-1.5 inline-flex min-w-3.5 items-center justify-center rounded-full bg-[#6366f1] px-1 text-[8px] font-bold leading-3 tabular-nums text-[#ffffff]">
-                  {savedCount > 99 ? '99+' : savedCount}
-                </span>
-              )}
-            </span>
+            <BarChart2
+              className="h-5.5 w-5.5"
+              strokeWidth={isBottomActive('library') ? 2.5 : 1.8}
+            />
           </button>
         </div>
       </nav>

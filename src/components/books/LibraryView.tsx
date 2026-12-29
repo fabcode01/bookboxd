@@ -1,8 +1,12 @@
-﻿import { useMemo, useState } from 'react';
+﻿import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  ArrowLeftRight,
+  ArrowDownAZ,
+  ArrowUpDown,
   BookOpen,
+  Check,
+  ChevronDown,
   ChevronRight,
+  Clock,
   Plus,
   Search,
   Star,
@@ -42,6 +46,17 @@ const FILTER_TABS: Array<{ id: LibraryFilter; label: string }> = [
   { id: 'want_to_read', label: 'Quero ler' },
 ];
 
+const SORT_OPTIONS: Array<{
+  id: SortOrder;
+  label: string;
+  shortLabel: string;
+  icon: typeof Clock;
+}> = [
+  { id: 'recent', label: 'Mais recentes', shortLabel: 'Recentes', icon: Clock },
+  { id: 'title', label: 'Título (A–Z)', shortLabel: 'A–Z', icon: ArrowDownAZ },
+  { id: 'rating', label: 'Maior nota', shortLabel: 'Nota', icon: Star },
+];
+
 export function LibraryView({
   userBooks,
   onSelectBook,
@@ -50,8 +65,28 @@ export function LibraryView({
 }: LibraryViewProps) {
   const [filter, setFilter] = useState<LibraryFilter>('all');
   const [sortOrder, setSortOrder] = useState<SortOrder>('recent');
+  const [isSortOpen, setIsSortOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [query, setQuery] = useState('');
+  const sortMenuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!isSortOpen) return;
+    const handleClickOutside = (event: MouseEvent) => {
+      if (sortMenuRef.current && !sortMenuRef.current.contains(event.target as Node)) {
+        setIsSortOpen(false);
+      }
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setIsSortOpen(false);
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isSortOpen]);
 
   const items = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -75,14 +110,7 @@ export function LibraryView({
     });
   }, [userBooks, filter, sortOrder, query]);
 
-  const cycleSort = () => {
-    setSortOrder((prev) =>
-      prev === 'recent' ? 'title' : prev === 'title' ? 'rating' : 'recent'
-    );
-  };
-
-  const sortLabel =
-    sortOrder === 'recent' ? 'Recentes' : sortOrder === 'title' ? 'A–Z' : 'Nota';
+  const currentSort = SORT_OPTIONS.find((opt) => opt.id === sortOrder) ?? SORT_OPTIONS[0];
 
   return (
     <section className="mx-auto max-w-5xl space-y-5">
@@ -104,16 +132,76 @@ export function LibraryView({
           >
             <Search className="h-4 w-4" />
           </button>
-          <button
-            type="button"
-            onClick={cycleSort}
-            title={`Ordenar: ${sortLabel}`}
-            aria-label={`Ordenar biblioteca (${sortLabel})`}
-            className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border border-white/[0.08] bg-[#121619] px-3 text-xs font-medium text-[#98a4b3] transition-colors hover:text-[#eef2f6]"
-          >
-            <ArrowLeftRight className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">{sortLabel}</span>
-          </button>
+
+          <div ref={sortMenuRef} className="relative">
+            <button
+              type="button"
+              onClick={() => setIsSortOpen((v) => !v)}
+              aria-haspopup="listbox"
+              aria-expanded={isSortOpen}
+              aria-label={`Ordenar biblioteca: ${currentSort.label}`}
+              className={`inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition-all ${
+                isSortOpen || sortOrder !== 'recent'
+                  ? 'border-[#6366f1]/50 bg-[#6366f1]/12 text-[#eef2f6]'
+                  : 'border-white/[0.08] bg-[#121619] text-[#98a4b3] hover:border-white/15 hover:text-[#eef2f6]'
+              }`}
+            >
+              <ArrowUpDown
+                className={`h-3.5 w-3.5 ${
+                  sortOrder !== 'recent' || isSortOpen ? 'text-[#6366f1]' : 'text-[#667384]'
+                }`}
+              />
+              <span>{currentSort.shortLabel}</span>
+              <ChevronDown
+                className={`h-3.5 w-3.5 text-[#667384] transition-transform ${
+                  isSortOpen ? 'rotate-180 text-[#6366f1]' : ''
+                }`}
+              />
+            </button>
+
+            {isSortOpen && (
+              <div
+                role="listbox"
+                aria-label="Opções de ordenação"
+                className="animate-dropdown-in absolute right-0 top-full z-30 mt-2 w-48 overflow-hidden rounded-2xl border border-white/10 bg-[#151a22]/95 p-1.5 shadow-xl shadow-black/20 backdrop-blur-xl"
+              >
+                <p className="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-[#667384]">
+                  Ordenar por
+                </p>
+                {SORT_OPTIONS.map((opt) => {
+                  const Icon = opt.icon;
+                  const isSelected = sortOrder === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      role="option"
+                      aria-selected={isSelected}
+                      onClick={() => {
+                        setSortOrder(opt.id);
+                        setIsSortOpen(false);
+                      }}
+                      className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-left text-xs font-medium transition-colors ${
+                        isSelected
+                          ? 'bg-[#6366f1]/15 text-[#eef2f6]'
+                          : 'text-[#98a4b3] hover:bg-white/[0.05] hover:text-[#eef2f6]'
+                      }`}
+                    >
+                      <span className="flex items-center gap-2">
+                        <Icon
+                          className={`h-3.5 w-3.5 ${
+                            isSelected ? 'text-[#6366f1]' : 'text-[#667384]'
+                          }`}
+                        />
+                        {opt.label}
+                      </span>
+                      {isSelected && <Check className="h-3.5 w-3.5 text-[#6366f1]" />}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
         </div>
       </div>
 

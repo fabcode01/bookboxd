@@ -60,6 +60,14 @@ service cloud.firestore {
         allow create: if isSignedIn() && request.resource.data.uid == request.auth.uid;
         allow update, delete: if isSignedIn() && resource.data.uid == request.auth.uid;
       }
+
+      match /likes/{likeUid} {
+        allow read: if isSignedIn();
+        allow create, update: if isSignedIn()
+          && request.auth.uid == likeUid
+          && request.resource.data.uid == request.auth.uid;
+        allow delete: if isSignedIn() && request.auth.uid == likeUid;
+      }
     }
 
     // Listas personalizadas e itens

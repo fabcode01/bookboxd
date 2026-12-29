@@ -1,4 +1,4 @@
-﻿import { useEffect, useMemo, useState } from 'react';
+﻿import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import {
   AlertCircle,
   BarChart2,
@@ -21,19 +21,50 @@ import {
   X,
 } from 'lucide-react';
 import { Navbar, type NavSection } from './components/layout/Navbar';
-import { BookDetailModal } from './components/books/BookDetailModal';
-import { LibraryView } from './components/books/LibraryView';
-import { ReadBooksView } from './components/books/ReadBooksView';
-import { ShelfBooksView } from './components/books/ShelfBooksView';
 import { DiscoverView } from './components/discover/DiscoverView';
-import { DiaryView } from './components/diary/DiaryView';
-import { FeedView } from './components/social/FeedView';
-import { SocialView } from './components/social/SocialView';
-import { UserProfileView } from './components/social/UserProfileView';
-import { NotificationsPanel } from './components/social/NotificationsPopover';
-import { ChallengesView } from './components/challenges/ChallengesView';
-import { ChallengeDetailModal } from './components/challenges/ChallengeDetailModal';
-import { CreateChallengeModal } from './components/challenges/CreateChallengeModal';
+
+const BookDetailModal = lazy(() =>
+  import('./components/books/BookDetailModal').then((m) => ({ default: m.BookDetailModal }))
+);
+const LibraryView = lazy(() =>
+  import('./components/books/LibraryView').then((m) => ({ default: m.LibraryView }))
+);
+const ReadBooksView = lazy(() =>
+  import('./components/books/ReadBooksView').then((m) => ({ default: m.ReadBooksView }))
+);
+const ShelfBooksView = lazy(() =>
+  import('./components/books/ShelfBooksView').then((m) => ({ default: m.ShelfBooksView }))
+);
+const DiaryView = lazy(() =>
+  import('./components/diary/DiaryView').then((m) => ({ default: m.DiaryView }))
+);
+const FeedView = lazy(() =>
+  import('./components/social/FeedView').then((m) => ({ default: m.FeedView }))
+);
+const SocialView = lazy(() =>
+  import('./components/social/SocialView').then((m) => ({ default: m.SocialView }))
+);
+const UserProfileView = lazy(() =>
+  import('./components/social/UserProfileView').then((m) => ({ default: m.UserProfileView }))
+);
+const NotificationsPanel = lazy(() =>
+  import('./components/social/NotificationsPopover').then((m) => ({
+    default: m.NotificationsPanel,
+  }))
+);
+const ChallengesView = lazy(() =>
+  import('./components/challenges/ChallengesView').then((m) => ({ default: m.ChallengesView }))
+);
+const ChallengeDetailModal = lazy(() =>
+  import('./components/challenges/ChallengeDetailModal').then((m) => ({
+    default: m.ChallengeDetailModal,
+  }))
+);
+const CreateChallengeModal = lazy(() =>
+  import('./components/challenges/CreateChallengeModal').then((m) => ({
+    default: m.CreateChallengeModal,
+  }))
+);
 import { useDebounce } from './hooks/useDebounce';
 import { useAuth } from './hooks/useAuth';
 import { useLibrary } from './hooks/useLibrary';
@@ -345,13 +376,17 @@ export default function App() {
         onSignOut={() => void logout()}
       />
 
-      <NotificationsPanel
-        isOpen={isNotificationsOpen}
-        notifications={notifications}
-        onClose={() => setIsNotificationsOpen(false)}
-        onOpenUser={openUserProfile}
-        onOpenDiary={() => setActiveSection('diary')}
-      />
+      {isNotificationsOpen && (
+        <Suspense fallback={null}>
+          <NotificationsPanel
+            isOpen={isNotificationsOpen}
+            notifications={notifications}
+            onClose={() => setIsNotificationsOpen(false)}
+            onOpenUser={openUserProfile}
+            onOpenDiary={() => setActiveSection('diary')}
+          />
+        </Suspense>
+      )}
 
       {activeBannerError && (
         <div className="mx-auto mt-4 w-full max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -375,6 +410,14 @@ export default function App() {
       )}
 
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 pb-24 pt-5 sm:px-6 sm:pt-8 md:pb-16 lg:px-8">
+        <Suspense
+          fallback={
+            <div className="flex min-h-[40vh] items-center justify-center">
+              <div className="h-7 w-7 animate-spin rounded-full border-2 border-[#6366f1]/30 border-t-[#6366f1]" />
+            </div>
+          }
+        >
+        <div key={activeSection} className="animate-view-in">
         {activeSection === 'discover' && (
           <DiscoverView
             searchQuery={effectiveSearchQuery}
@@ -1189,6 +1232,8 @@ export default function App() {
             )}
           </section>
         )}
+        </div>
+        </Suspense>
       </main>
 
       <footer className="border-t border-[#262e3d]/60 bg-[#0e1116] pb-[calc(5.25rem+env(safe-area-inset-bottom))] pt-6 md:py-6">
@@ -1198,55 +1243,63 @@ export default function App() {
         </div>
       </footer>
 
-      <BookDetailModal
-        book={selectedBook}
-        userState={selectedBook ? userBooks[selectedBook.id] : undefined}
-        existingLogs={selectedBook ? logs.filter((l) => l.bookId === selectedBook.id) : []}
-        syncError={syncError}
-        onClose={closeBookModal}
-        onSetStatus={setBookStatus}
-        onToggleFavorite={toggleFavorite}
-        onSetRating={setBookRating}
-        onSaveLog={addLog}
-      />
+      <Suspense fallback={null}>
+        {selectedBook && (
+          <BookDetailModal
+            book={selectedBook}
+            userState={userBooks[selectedBook.id]}
+            existingLogs={logs.filter((l) => l.bookId === selectedBook.id)}
+            syncError={syncError}
+            onClose={closeBookModal}
+            onSetStatus={setBookStatus}
+            onToggleFavorite={toggleFavorite}
+            onSetRating={setBookRating}
+            onSaveLog={addLog}
+          />
+        )}
 
-      <ChallengeDetailModal
-        challenge={activeChallenge}
-        stats={activeChallenge ? getChallengeStats(activeChallenge) : undefined}
-        currentUid={currentUid}
-        isAdmin={isAdmin}
-        isBookCompleted={isBookCompletedInChallenge}
-        onClose={closeChallengeModal}
-        onJoin={joinChallenge}
-        onLeave={leaveChallenge}
-        onToggleBook={handleToggleChallengeBook}
-        onEdit={(challenge) => {
-          closeChallengeModal();
-          setEditingChallenge(challenge);
-          setIsCreateChallengeOpen(true);
-        }}
-        onDelete={deleteChallenge}
-      />
+        {activeChallenge && (
+          <ChallengeDetailModal
+            challenge={activeChallenge}
+            stats={getChallengeStats(activeChallenge)}
+            currentUid={currentUid}
+            isAdmin={isAdmin}
+            isBookCompleted={isBookCompletedInChallenge}
+            onClose={closeChallengeModal}
+            onJoin={joinChallenge}
+            onLeave={leaveChallenge}
+            onToggleBook={handleToggleChallengeBook}
+            onEdit={(challenge) => {
+              closeChallengeModal();
+              setEditingChallenge(challenge);
+              setIsCreateChallengeOpen(true);
+            }}
+            onDelete={deleteChallenge}
+          />
+        )}
 
-      <CreateChallengeModal
-        isOpen={isCreateChallengeOpen}
-        editingChallenge={editingChallenge}
-        onClose={() => {
-          setIsCreateChallengeOpen(false);
-          setEditingChallenge(null);
-        }}
-        onSave={async (input, editingId) => {
-          if (editingId) {
-            return updateChallenge(editingId, input);
-          }
-          const created = await createChallenge(input);
-          if (created) {
-            openChallengeModal(created);
-            return true;
-          }
-          return false;
-        }}
-      />
+        {isCreateChallengeOpen && (
+          <CreateChallengeModal
+            isOpen={isCreateChallengeOpen}
+            editingChallenge={editingChallenge}
+            onClose={() => {
+              setIsCreateChallengeOpen(false);
+              setEditingChallenge(null);
+            }}
+            onSave={async (input, editingId) => {
+              if (editingId) {
+                return updateChallenge(editingId, input);
+              }
+              const created = await createChallenge(input);
+              if (created) {
+                openChallengeModal(created);
+                return true;
+              }
+              return false;
+            }}
+          />
+        )}
+      </Suspense>
     </div>
   );
 }

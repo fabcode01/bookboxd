@@ -275,8 +275,13 @@ export function useSocial(user: User | null, profile: UserProfile | null) {
             return next;
           });
         },
-        () => {
-          // Mantém o estado persistido localmente caso a subcoleção não tenha permissão no Firestore
+        (err) => {
+          const code = (err as { code?: string })?.code;
+          if (code === 'permission-denied') {
+            console.warn(
+              'Permissão negada ao ler logs/{logId}/likes. Publique as regras atualizadas de docs/firestore.rules no Firebase Console.'
+            );
+          }
         }
       )
     );
@@ -322,9 +327,26 @@ export function useSocial(user: User | null, profile: UserProfile | null) {
         }
       } catch (err) {
         console.error('Erro ao curtir review:', err);
+        // Reverte atualização otimista se a gravação no Firestore falhar
+        setLikedLogIds((prev) => {
+          const reverted = { ...prev, [log.id]: currentlyLiked };
+          writeLocalMap(`${STORAGE_LIKED_PREFIX}${user.uid}`, reverted);
+          return reverted;
+        });
+        setLikeCounts((prev) => {
+          const reverted = { ...prev, [log.id]: currentCount };
+          writeLocalMap(`${STORAGE_LIKE_COUNTS_PREFIX}${user.uid}`, reverted);
+          return reverted;
+        });
+        const code = (err as { code?: string })?.code;
+        setSocialError(
+          code === 'permission-denied'
+            ? 'Permissão negada ao salvar curtida. Publique as regras de docs/firestore.rules no Firebase Console.'
+            : 'Não foi possível salvar sua curtida no servidor.'
+        );
       }
     },
-    [user, likedLogIds, likeCounts]
+    [user, profile, likedLogIds, likeCounts]
   );
 
   // 3) Pesquisar pessoas por @usuario ou e-mail

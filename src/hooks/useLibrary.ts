@@ -43,6 +43,42 @@ function stripUndefined<T>(obj: T): T {
   return obj;
 }
 
+function buildBookStateAfterLogRemoval(
+  existing: UserBookState,
+  remainingForBook: ReadingLog[],
+  now: string
+): { action: 'delete' } | { action: 'update'; value: UserBookState } {
+  if (remainingForBook.length > 0) {
+    const latest = remainingForBook[0];
+    const latestRated = remainingForBook.find((l) => typeof l.rating === 'number');
+    return {
+      action: 'update',
+      value: stripUndefined({
+        ...existing,
+        status: 'read',
+        rating: latestRated?.rating,
+        lastReadDate: latest.readDate,
+        updatedAt: now,
+      }),
+    };
+  }
+
+  if (existing.isFavorite) {
+    return {
+      action: 'update',
+      value: stripUndefined({
+        ...existing,
+        status: 'want_to_read',
+        rating: undefined,
+        lastReadDate: undefined,
+        updatedAt: now,
+      }),
+    };
+  }
+
+  return { action: 'delete' };
+}
+
 export interface SaveLogInput {
   book: Book;
   rating?: number;
@@ -420,30 +456,6 @@ export function useLibrary(user: User | null) {
     [persistUserBook, user]
   );
 
-  const setBookRating = useCallback(
-    (book: Book, rating: number) => {
-      if (rating <= 0) {
-        const current = userBooks[book.id];
-        if (current && !current.isFavorite && !current.status) {
-          void removeBookStatus(book);
-          return;
-        }
-      }
-      void persistUserBook(book, (existing) => ({
-        id: `${user?.uid ?? DEMO_UID}_${book.id}`,
-        uid: user?.uid ?? DEMO_UID,
-        bookId: book.id,
-        status: existing?.status ?? 'read',
-        isFavorite: existing?.isFavorite ?? false,
-        rating: rating <= 0 || existing?.rating === rating ? undefined : rating,
-        lastReadDate: existing?.lastReadDate,
-        bookSnapshot: toSnapshot(book),
-        updatedAt: new Date().toISOString(),
-      }));
-    },
-    [persistUserBook, removeBookStatus, user, userBooks]
-  );
-
   const addLog = useCallback(
     async (input: SaveLogInput): Promise<SaveLogResult> => {
       const now = new Date().toISOString();
@@ -644,40 +656,6 @@ export function useLibrary(user: User | null) {
         : [];
       const now = new Date().toISOString();
 
-      const buildNextBookState = (
-        existing: UserBookState
-      ): { action: 'delete' } | { action: 'update'; value: UserBookState } => {
-        if (remainingForBook.length > 0) {
-          const latest = remainingForBook[0];
-          const latestRated = remainingForBook.find((l) => typeof l.rating === 'number');
-          return {
-            action: 'update',
-            value: stripUndefined({
-              ...existing,
-              status: 'read',
-              rating: latestRated?.rating,
-              lastReadDate: latest.readDate,
-              updatedAt: now,
-            }),
-          };
-        }
-
-        if (existing.isFavorite) {
-          return {
-            action: 'update',
-            value: stripUndefined({
-              ...existing,
-              status: 'want_to_read',
-              rating: undefined,
-              lastReadDate: undefined,
-              updatedAt: now,
-            }),
-          };
-        }
-
-        return { action: 'delete' };
-      };
-
       if (user && db) {
         setSyncError(null);
         const existingUserBook = target ? remoteBooks[target.bookId] : undefined;
@@ -685,7 +663,11 @@ export function useLibrary(user: User | null) {
           await deleteDoc(doc(db, COLLECTIONS.logs, logId));
 
           if (target && existingUserBook) {
-            const transition = buildNextBookState(existingUserBook);
+            const transition = buildBookStateAfterLogRemoval(
+              existingUserBook,
+              remainingForBook,
+              now
+            );
             if (transition.action === 'delete') {
               setRemoteBooks((prev) => {
                 const copy = { ...prev };
@@ -712,7 +694,11 @@ export function useLibrary(user: User | null) {
       if (target) {
         const existingLocalBook = localBooks[target.bookId];
         if (existingLocalBook) {
-          const transition = buildNextBookState(existingLocalBook);
+          const transition = buildBookStateAfterLogRemoval(
+            existingLocalBook,
+            remainingForBook,
+            now
+          );
           setLocalBooks((prev) => {
             if (transition.action === 'delete') {
               const copy = { ...prev };
@@ -725,6 +711,89 @@ export function useLibrary(user: User | null) {
       }
     },
     [user, logs, remoteBooks, localBooks]
+  );
+
+  const setBookRating = useCallback(
+    (book: Book, rating: number) => {
+      const current = userBooks[book.id];
+      const isClearing = rating <= 0 || current?.rating === rating;
+
+      if (isClearing) {
+        const logsForBook = logs.filter((l) => l.bookId === book.id);
+        if (logsForBook.length > 0) {
+          if (logsForBook.length === 1) {
+            void deleteLog(logsForBook[0].id);
+            return;
+          }
+
+          const now = new Date().toISOString();
+          if (user && db) {
+            setSyncError(null);
+            const existingUserBook = remoteBooks[book.id];
+            void (async () => {
+              try {
+                await Promise.all(
+                  logsForBook.map((l) => deleteDoc(doc(db!, COLLECTIONS.logs, l.id)))
+                );
+                if (existingUserBook) {
+                  const transition = buildBookStateAfterLogRemoval(existingUserBook, [], now);
+                  if (transition.action === 'delete') {
+                    setRemoteBooks((prev) => {
+                      const copy = { ...prev };
+                      delete copy[book.id];
+                      return copy;
+                    });
+                    await deleteDoc(doc(db!, COLLECTIONS.userBooks, existingUserBook.id));
+                  } else {
+                    setRemoteBooks((prev) => ({ ...prev, [book.id]: transition.value }));
+                    await setDoc(
+                      doc(db!, COLLECTIONS.userBooks, transition.value.id),
+                      transition.value
+                    );
+                  }
+                }
+              } catch (err) {
+                console.error('Erro ao remover avaliação no Firestore:', err);
+                setSyncError('Não foi possível remover a avaliação no Firestore.');
+              }
+            })();
+            return;
+          }
+
+          setLocalLogs((prev) => prev.filter((l) => l.bookId !== book.id));
+          if (current) {
+            const transition = buildBookStateAfterLogRemoval(current, [], now);
+            setLocalBooks((prev) => {
+              if (transition.action === 'delete') {
+                const copy = { ...prev };
+                delete copy[book.id];
+                return copy;
+              }
+              return { ...prev, [book.id]: transition.value };
+            });
+          }
+          return;
+        }
+
+        if (current && !current.isFavorite && (!current.status || current.status === 'read')) {
+          void removeBookStatus(book);
+          return;
+        }
+      }
+
+      void persistUserBook(book, (existing) => ({
+        id: `${user?.uid ?? DEMO_UID}_${book.id}`,
+        uid: user?.uid ?? DEMO_UID,
+        bookId: book.id,
+        status: existing?.status ?? 'read',
+        isFavorite: existing?.isFavorite ?? false,
+        rating: isClearing ? undefined : rating,
+        lastReadDate: existing?.lastReadDate,
+        bookSnapshot: toSnapshot(book),
+        updatedAt: new Date().toISOString(),
+      }));
+    },
+    [deleteLog, logs, persistUserBook, remoteBooks, removeBookStatus, user, userBooks]
   );
 
   const stats = useMemo(() => {

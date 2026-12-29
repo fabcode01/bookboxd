@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { onAuthStateChanged, signInWithPopup, signOut, type User } from 'firebase/auth';
-import { doc, getDoc, setDoc, updateDoc } from 'firebase/firestore';
+import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { auth, COLLECTIONS, db, googleProvider, isFirebaseConfigured } from '../services/firebase';
 import type { UserProfile } from '../types/bookbox';
 
@@ -126,6 +126,7 @@ export function useAuth() {
   const updateBio = useCallback(
     async (newBio: string) => {
       const cleaned = newBio.trim().slice(0, 120);
+      const previousBio = profile?.bio;
       if (user) {
         try {
           localStorage.setItem(`bookbox:bio:${user.uid}`, cleaned);
@@ -135,16 +136,29 @@ export function useAuth() {
       }
       setProfile((prev) => (prev ? { ...prev, bio: cleaned } : prev));
       if (!user || !db) return;
+      setAuthError(null);
       try {
-        await updateDoc(doc(db, COLLECTIONS.users, user.uid), {
-          bio: cleaned,
-          updatedAt: new Date().toISOString(),
-        });
+        await setDoc(
+          doc(db, COLLECTIONS.users, user.uid),
+          {
+            uid: user.uid,
+            bio: cleaned,
+            updatedAt: new Date().toISOString(),
+          },
+          { merge: true }
+        );
       } catch (err) {
         console.error('Erro ao salvar bio no Firestore:', err);
+        setProfile((prev) => (prev ? { ...prev, bio: previousBio } : prev));
+        const code = (err as { code?: string })?.code;
+        setAuthError(
+          code === 'permission-denied'
+            ? 'Permissão negada ao salvar bio. Confira as regras de users/{uid} no Firestore.'
+            : 'Não foi possível salvar sua bio no Firestore.'
+        );
       }
     },
-    [user]
+    [user, profile?.bio]
   );
 
   return {
