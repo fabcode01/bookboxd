@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { User } from 'firebase/auth';
-import { collection, onSnapshot } from 'firebase/firestore';
+import { collection, doc, onSnapshot, setDoc } from 'firebase/firestore';
 import { COLLECTIONS, db } from '../services/firebase';
 import type { LogComment, ReadingLog, SocialUserRef } from '../types/bookbox';
 
@@ -36,6 +36,18 @@ function writeLastSeen(uid: string, iso: string) {
   }
 }
 
+function parseTimestamp(iso?: string): number {
+  if (!iso) return 0;
+  const ms = Date.parse(iso);
+  return Number.isFinite(ms) ? ms : 0;
+}
+
+function pickNewerIso(a: string, b: string): string {
+  if (!a) return b;
+  if (!b) return a;
+  return parseTimestamp(a) >= parseTimestamp(b) ? a : b;
+}
+
 interface LikeDoc {
   uid?: string;
   displayName?: string;
@@ -54,9 +66,47 @@ export function useNotifications(
   const [lastSeenAt, setLastSeenAt] = useState<string>(() =>
     user ? readLastSeen(user.uid) : ''
   );
+  const [isLastSeenLoaded, setIsLastSeenLoaded] = useState<boolean>(
+    () => !user || !db || Boolean(readLastSeen(user.uid))
+  );
 
   useEffect(() => {
-    setLastSeenAt(user ? readLastSeen(user.uid) : '');
+    if (!user) {
+      setLastSeenAt('');
+      setIsLastSeenLoaded(true);
+      return;
+    }
+
+    const local = readLastSeen(user.uid);
+    setLastSeenAt(local);
+
+    if (!db) {
+      setIsLastSeenLoaded(true);
+      return;
+    }
+
+    setIsLastSeenLoaded(Boolean(local));
+    const userRef = doc(db, COLLECTIONS.users, user.uid);
+    const unsub = onSnapshot(
+      userRef,
+      (snap) => {
+        const remote = (snap.data()?.notificationsLastSeenAt as string | undefined) ?? '';
+        const currentLocal = readLastSeen(user.uid);
+        const merged = pickNewerIso(currentLocal, remote);
+        if (merged) {
+          setLastSeenAt(merged);
+          if (merged !== currentLocal) {
+            writeLastSeen(user.uid, merged);
+          }
+        }
+        setIsLastSeenLoaded(true);
+      },
+      () => {
+        setIsLastSeenLoaded(true);
+      }
+    );
+
+    return () => unsub();
   }, [user]);
 
   const myLogIdsKey = useMemo(
@@ -183,17 +233,34 @@ export function useNotifications(
   }, [followNotifs, likeNotifs, commentNotifs]);
 
   const unreadCount = useMemo(() => {
-    if (!user) return 0;
+    if (!user || !isLastSeenLoaded) return 0;
     if (!lastSeenAt) return notifications.length;
-    return notifications.filter((n) => n.createdAt > lastSeenAt).length;
-  }, [user, notifications, lastSeenAt]);
+    const seenMs = parseTimestamp(lastSeenAt);
+    return notifications.filter((n) => parseTimestamp(n.createdAt) > seenMs).length;
+  }, [user, isLastSeenLoaded, notifications, lastSeenAt]);
 
-  const markAllRead = () => {
+  const markAllRead = useCallback(() => {
     if (!user) return;
-    const now = new Date().toISOString();
-    setLastSeenAt(now);
-    writeLastSeen(user.uid, now);
-  };
+    const maxNotifMs = notifications.reduce((max, n) => {
+      const t = parseTimestamp(n.createdAt);
+      return t > max ? t : max;
+    }, 0);
+    const iso = new Date(Math.max(Date.now(), maxNotifMs)).toISOString();
+
+    setLastSeenAt(iso);
+    setIsLastSeenLoaded(true);
+    writeLastSeen(user.uid, iso);
+
+    if (db) {
+      void setDoc(
+        doc(db, COLLECTIONS.users, user.uid),
+        { notificationsLastSeenAt: iso },
+        { merge: true }
+      ).catch(() => {
+        // localStorage already updated as fallback
+      });
+    }
+  }, [user, notifications]);
 
   return {
     notifications,

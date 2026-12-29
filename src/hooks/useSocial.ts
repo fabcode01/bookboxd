@@ -47,7 +47,6 @@ export function useSocial(user: User | null, profile: UserProfile | null) {
   const [following, setFollowing] = useState<SocialUserRef[]>([]);
   const [followers, setFollowers] = useState<SocialUserRef[]>([]);
   const [feedLogs, setFeedLogs] = useState<ReadingLog[]>([]);
-  const [communityLogs, setCommunityLogs] = useState<ReadingLog[]>([]);
   const [communityUsers, setCommunityUsers] = useState<
     Array<SocialUserRef & { booksReadCount: number }>
   >([]);
@@ -59,7 +58,6 @@ export function useSocial(user: User | null, profile: UserProfile | null) {
   );
   const [isLoadingSocial, setIsLoadingSocial] = useState(false);
   const [isLoadingFeed, setIsLoadingFeed] = useState(false);
-  const [isLoadingCommunity, setIsLoadingCommunity] = useState(false);
   const [socialError, setSocialError] = useState<string | null>(null);
 
   // 1) Assina quem EU sigo e quem ME segue em tempo real
@@ -139,15 +137,15 @@ export function useSocial(user: User | null, profile: UserProfile | null) {
     [following]
   );
 
-  // 2) Feed em tempo real das reviews públicas de quem EU sigo
+  // 2) Feed em tempo real das reviews públicas minhas e de quem EU sigo
   useEffect(() => {
-    if (!user || !db || !followingUidsKey) {
+    if (!user || !db) {
       setFeedLogs([]);
       setIsLoadingFeed(false);
       return;
     }
 
-    const uids = followingUidsKey.split(',').filter(Boolean);
+    const uids = Array.from(new Set([user.uid, ...followingUidsKey.split(',').filter(Boolean)]));
     const batches = chunkArray(uids, 30);
     const batchResults = new Map<number, ReadingLog[]>();
 
@@ -186,7 +184,7 @@ export function useSocial(user: User | null, profile: UserProfile | null) {
         },
         (err) => {
           console.error('Erro ao carregar feed:', err);
-          setSocialError('Não foi possível carregar as reviews de quem você segue.');
+          setSocialError('Não foi possível carregar as reviews do feed.');
           setIsLoadingFeed(false);
         }
       );
@@ -197,52 +195,12 @@ export function useSocial(user: User | null, profile: UserProfile | null) {
     };
   }, [user, followingUidsKey]);
 
-  // 2b) Feed público da comunidade ("Para você" e "Popular")
-  useEffect(() => {
-    if (!user || !db) {
-      setCommunityLogs([]);
-      setIsLoadingCommunity(false);
-      return;
-    }
-
-    setIsLoadingCommunity(true);
-    const communityQuery = query(
-      collection(db, COLLECTIONS.logs),
-      where('visibility', '==', 'public'),
-      limit(40)
-    );
-
-    const unsub = onSnapshot(
-      communityQuery,
-      (snapshot) => {
-        const items: ReadingLog[] = [];
-        snapshot.forEach((docSnap) => {
-          const data = docSnap.data() as ReadingLog;
-          items.push({ ...data, id: docSnap.id });
-        });
-        items.sort((a, b) => {
-          const byDate = b.readDate.localeCompare(a.readDate);
-          return byDate !== 0 ? byDate : b.createdAt.localeCompare(a.createdAt);
-        });
-        setCommunityLogs(items);
-        setIsLoadingCommunity(false);
-      },
-      (err) => {
-        console.error('Erro ao carregar feed da comunidade:', err);
-        setIsLoadingCommunity(false);
-      }
-    );
-
-    return () => unsub();
-  }, [user]);
-
-  // 2c) Sincroniza curtidas dos posts visíveis (logs/{logId}/likes/{uid})
+  // 2b) Sincroniza curtidas dos posts visíveis (logs/{logId}/likes/{uid})
   const visibleLogIdsKey = useMemo(() => {
     const ids = new Set<string>();
     feedLogs.forEach((l) => ids.add(l.id));
-    communityLogs.forEach((l) => ids.add(l.id));
     return Array.from(ids).sort().join(',');
-  }, [feedLogs, communityLogs]);
+  }, [feedLogs]);
 
   useEffect(() => {
     if (!user) {
@@ -531,14 +489,12 @@ export function useSocial(user: User | null, profile: UserProfile | null) {
     following,
     followers,
     feedLogs,
-    communityLogs,
     suggestedReaders,
     topReaders,
     likedLogIds,
     likeCounts,
     isLoadingSocial,
     isLoadingFeed,
-    isLoadingCommunity,
     socialError,
     searchUsers,
     followUser,

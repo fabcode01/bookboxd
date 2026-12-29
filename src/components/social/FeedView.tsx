@@ -23,19 +23,15 @@ import type {
 } from '../../types/bookbox';
 import { CommentsSection } from '../friends/CommentsSection';
 
-type FeedTab = 'following' | 'popular';
-
 interface FeedViewProps {
   user: User | null;
   profile: UserProfile | null;
   followingCount: number;
   feedLogs: ReadingLog[];
-  communityLogs: ReadingLog[];
   userBooks: Record<string, UserBookState>;
   likedLogIds: Record<string, boolean>;
   likeCounts: Record<string, number>;
   isLoadingFeed: boolean;
-  isLoadingCommunity: boolean;
   socialError: string | null;
   onToggleLike: (log: ReadingLog) => Promise<void>;
   onToggleSaveBook: (book: Book) => void;
@@ -77,12 +73,10 @@ export function FeedView({
   profile,
   followingCount,
   feedLogs,
-  communityLogs,
   userBooks,
   likedLogIds,
   likeCounts,
   isLoadingFeed,
-  isLoadingCommunity,
   socialError,
   onToggleLike,
   onToggleSaveBook,
@@ -91,7 +85,6 @@ export function FeedView({
   onFindPeople,
   onSignIn,
 }: FeedViewProps) {
-  const [activeTab, setActiveTab] = useState<FeedTab>('following');
   const [revealedSpoilers, setRevealedSpoilers] = useState<Record<string, boolean>>({});
   const [openComments, setOpenComments] = useState<Record<string, boolean>>({});
 
@@ -105,8 +98,7 @@ export function FeedView({
           <p className="mt-4 eyebrow">Comunidade</p>
           <h1 className="mt-1 text-2xl font-semibold text-ink sm:text-3xl">Seu feed de leituras</h1>
           <p className="mt-2 max-w-md text-sm text-ink-soft">
-            Entre com sua conta Google para acompanhar as resenhas e avaliações de quem você segue e
-            da comunidade.
+            Entre com sua conta Google para acompanhar as suas resenhas e as de quem você segue.
           </p>
           <button type="button" onClick={onSignIn} className="btn btn-primary mt-6 h-10 px-4">
             <LogIn className="h-4 w-4" />
@@ -117,61 +109,19 @@ export function FeedView({
     );
   }
 
-  const basePopular = communityLogs.length > 0 ? communityLogs : feedLogs;
-  const displayedLogs =
-    activeTab === 'following'
-      ? feedLogs
-      : [...basePopular].sort((a, b) => {
-          const likesDiff =
-            (likeCounts[b.id] ?? b.likesCount ?? 0) -
-            (likeCounts[a.id] ?? a.likesCount ?? 0);
-          if (likesDiff !== 0) return likesDiff;
-          return (b.rating ?? 0) - (a.rating ?? 0);
-        });
-
-  const isLoadingCurrent =
-    activeTab === 'following' ? isLoadingFeed : isLoadingCommunity && basePopular.length === 0;
-
   return (
     <section className="mx-auto max-w-3xl space-y-5">
-      <div>
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <p className="eyebrow">Comunidade</p>
-            <h1 className="mt-1 text-[2rem] font-semibold leading-none text-ink sm:text-[2.5rem]">
-              Feed
-            </h1>
-          </div>
-          <button type="button" onClick={onFindPeople} className="btn btn-secondary h-9">
-            <Users className="h-3.5 w-3.5" />
-            Encontrar pessoas
-          </button>
+      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-line pb-4">
+        <div>
+          <p className="eyebrow">Comunidade</p>
+          <h1 className="mt-1 text-[2rem] font-semibold leading-none text-ink sm:text-[2.5rem]">
+            Feed
+          </h1>
         </div>
-
-        <div className="mt-3 flex items-center gap-6 border-b border-line">
-          {(
-            [
-              { id: 'following', label: 'Seguindo' },
-              { id: 'popular', label: 'Popular' },
-            ] as const
-          ).map((tab) => {
-            const isActive = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setActiveTab(tab.id)}
-                className={`cursor-pointer border-b-2 pb-2.5 text-sm font-semibold transition-colors ${
-                  isActive
-                    ? 'border-accent text-ink'
-                    : 'border-transparent text-ink-faint hover:text-ink-soft'
-                }`}
-              >
-                {tab.label}
-              </button>
-            );
-          })}
-        </div>
+        <button type="button" onClick={onFindPeople} className="btn btn-secondary h-9">
+          <Users className="h-3.5 w-3.5" />
+          Encontrar pessoas
+        </button>
       </div>
 
       {socialError && (
@@ -181,36 +131,36 @@ export function FeedView({
         </div>
       )}
 
-      {isLoadingCurrent ? (
+      {isLoadingFeed ? (
         <div className="space-y-4">
           {[0, 1].map((i) => (
             <div key={i} className="skeleton-shimmer h-44 rounded-2xl border border-line" />
           ))}
         </div>
-      ) : activeTab === 'following' && followingCount === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-line bg-surface/70 px-6 py-16 text-center">
-          <Users className="h-7 w-7 text-ink-faint" />
-          <h2 className="mt-3 text-xl font-semibold text-ink">Você ainda não segue ninguém</h2>
-          <p className="mt-1 max-w-sm text-sm text-ink-soft">
-            Vá na aba Pessoas, pesquise leitores pelo @ ou e-mail e siga perfis para preencher seu
-            feed.
-          </p>
-          <button type="button" onClick={onFindPeople} className="btn btn-primary mt-5 h-10 px-4">
-            Ir para Pessoas
-          </button>
-        </div>
-      ) : displayedLogs.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-line bg-surface/70 px-6 py-16 text-center">
-          <BookOpen className="h-8 w-8 text-ink-faint" />
-          <p className="mt-3 text-sm text-ink-soft">
-            {activeTab === 'following'
-              ? 'As pessoas que você segue ainda não publicaram reviews.'
-              : 'Nenhuma review pública encontrada ainda.'}
-          </p>
-        </div>
+      ) : feedLogs.length === 0 ? (
+        followingCount === 0 ? (
+          <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-line bg-surface/70 px-6 py-16 text-center">
+            <Users className="h-7 w-7 text-ink-faint" />
+            <h2 className="mt-3 text-xl font-semibold text-ink">Seu feed ainda está vazio</h2>
+            <p className="mt-1 max-w-sm text-sm text-ink-soft">
+              Publique uma review pública no seu diário ou siga outros leitores na aba Pessoas para
+              acompanhar tudo por aqui.
+            </p>
+            <button type="button" onClick={onFindPeople} className="btn btn-primary mt-5 h-10 px-4">
+              Ir para Pessoas
+            </button>
+          </div>
+        ) : (
+          <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-line bg-surface/70 px-6 py-16 text-center">
+            <BookOpen className="h-8 w-8 text-ink-faint" />
+            <p className="mt-3 text-sm text-ink-soft">
+              Você e as pessoas que você segue ainda não publicaram reviews.
+            </p>
+          </div>
+        )
       ) : (
         <div className="divide-y divide-line rounded-2xl border border-line bg-surface">
-          {displayedLogs.map((log) => {
+          {feedLogs.map((log) => {
             const isSpoilerHidden = log.containsSpoilers && !revealedSpoilers[log.id];
             const isLiked = Boolean(likedLogIds[log.id]);
             const displayLikes = likeCounts[log.id] ?? log.likesCount ?? 0;

@@ -53,6 +53,7 @@ export interface UserProfile {
   };
   followersCount: number;
   followingCount: number;
+  notificationsLastSeenAt?: string;
   createdAt: string; // ISO ou Firestore Timestamp
   updatedAt: string;
 }

@@ -124,14 +124,12 @@ export default function App() {
     following,
     followers,
     feedLogs,
-    communityLogs,
     suggestedReaders,
     topReaders,
     likedLogIds,
     likeCounts,
     isLoadingSocial,
     isLoadingFeed,
-    isLoadingCommunity,
     socialError,
     searchUsers,
     followUser,
@@ -367,11 +365,9 @@ export default function App() {
         onToggleTheme={toggleTheme}
         unreadNotificationsCount={unreadCount}
         onOpenNotifications={() => {
-          setIsNotificationsOpen((prev) => {
-            const next = !prev;
-            if (next) markAllRead();
-            return next;
-          });
+          const next = !isNotificationsOpen;
+          setIsNotificationsOpen(next);
+          if (next) markAllRead();
         }}
         onSignIn={() => void signInWithGoogle()}
         onSignOut={() => void logout()}
@@ -443,12 +439,10 @@ export default function App() {
             profile={profile}
             followingCount={following.length}
             feedLogs={feedLogs}
-            communityLogs={communityLogs}
             userBooks={userBooks}
             likedLogIds={likedLogIds}
             likeCounts={likeCounts}
             isLoadingFeed={isLoadingFeed}
-            isLoadingCommunity={isLoadingCommunity}
             socialError={socialError}
             onToggleLike={toggleLikeLog}
             onToggleSaveBook={(book) => {
