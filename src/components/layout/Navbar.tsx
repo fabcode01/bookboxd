@@ -1,16 +1,16 @@
-﻿import { useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import {
-  BarChart2,
   Bell,
   BookOpen,
   Compass,
-  Flame,
   Home,
   Library,
   LogIn,
   LogOut,
+  Moon,
   Search,
   ShieldCheck,
+  Sun,
   Trophy,
   User,
   Users,
@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import type { User as FirebaseUser } from 'firebase/auth';
 import { BrandLogo } from '../ui/BrandLogo';
+import type { ThemeMode } from '../../hooks/useTheme';
 
 export type NavSection =
   | 'discover'
@@ -38,7 +39,6 @@ interface NavbarProps {
   searchQuery: string;
   onSearchChange: (value: string) => void;
   onSearchSubmit: (value: string) => void;
-  savedCount: number;
   isFirebaseConfigured: boolean;
   isAdmin?: boolean;
   user: FirebaseUser | null;
@@ -46,14 +46,24 @@ interface NavbarProps {
   onOpenNotifications?: () => void;
   onSignIn: () => void;
   onSignOut: () => void;
+  theme: ThemeMode;
+  onToggleTheme: () => void;
 }
 
-const DESKTOP_NAV_ITEMS: Array<{ id: NavSection; label: string; icon: typeof Compass }> = [
-  { id: 'feed', label: 'Feed', icon: Home },
+const DESKTOP_NAV_ITEMS: Array<{ id: NavSection; label: string }> = [
+  { id: 'discover', label: 'Descobrir' },
+  { id: 'feed', label: 'Feed' },
+  { id: 'challenges', label: 'Desafios' },
+  { id: 'diary', label: 'Diário' },
+  { id: 'library', label: 'Biblioteca' },
+  { id: 'social', label: 'Pessoas' },
+];
+
+const MOBILE_NAV_ITEMS: Array<{ id: NavSection; label: string; icon: typeof Home }> = [
+  { id: 'feed', label: 'Início', icon: Home },
   { id: 'discover', label: 'Descobrir', icon: Compass },
   { id: 'challenges', label: 'Desafios', icon: Trophy },
-  { id: 'diary', label: 'Diário', icon: BookOpen },
-  { id: 'library', label: 'Biblioteca', icon: Library },
+  { id: 'library', label: 'Estante', icon: Library },
   { id: 'social', label: 'Pessoas', icon: Users },
 ];
 
@@ -63,7 +73,6 @@ export function Navbar({
   searchQuery,
   onSearchChange,
   onSearchSubmit,
-  savedCount,
   isFirebaseConfigured,
   isAdmin = false,
   user,
@@ -71,6 +80,8 @@ export function Navbar({
   onOpenNotifications,
   onSignIn,
   onSignOut,
+  theme,
+  onToggleTheme,
 }: NavbarProps) {
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -108,7 +119,7 @@ export function Navbar({
     blurSearchInput();
   };
 
-  const isBottomActive = (id: NavSection) => {
+  const isSectionActive = (id: NavSection) => {
     if (id === 'library') {
       return (
         activeSection === 'library' ||
@@ -117,166 +128,136 @@ export function Navbar({
         activeSection === 'want_to_read_books'
       );
     }
+    if (id === 'social') {
+      return activeSection === 'social' || activeSection === 'lists';
+    }
     return activeSection === id;
   };
 
+  const themeLabel = theme === 'dark' ? 'Mudar para modo claro' : 'Mudar para modo escuro';
+
   return (
     <>
-      <header className="sticky top-0 z-40 border-b border-white/[0.06] bg-[#080a0c]/88 pt-[env(safe-area-inset-top)] backdrop-blur-2xl">
-        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 md:h-16 md:gap-4 lg:px-8">
-          {/* Esquerda: Marca + Navegação desktop */}
-          <div className="flex shrink-0 items-center gap-5 lg:gap-7">
-            <button
-              type="button"
-              onClick={() => onChangeSection('discover')}
-              className="shrink-0 cursor-pointer focus:outline-none"
-              aria-label="Ir para o início do Bookboxd"
-            >
-              <BrandLogo />
-            </button>
+      <header className="sticky top-0 z-40 border-b border-line bg-paper/92 pt-[env(safe-area-inset-top)] backdrop-blur-md">
+        <div className="mx-auto flex h-14 max-w-7xl items-center gap-4 px-4 sm:px-6 md:h-16 lg:px-8">
+          <button
+            type="button"
+            onClick={() => onChangeSection('discover')}
+            className="shrink-0 cursor-pointer rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
+            aria-label="Ir para o início do Bookboxd"
+          >
+            <BrandLogo />
+          </button>
 
-            <nav className="hidden items-center gap-1 md:flex" aria-label="Principal">
-              {DESKTOP_NAV_ITEMS.map(({ id, label, icon: Icon }) => {
-                const isActive =
-                  activeSection === id ||
-                  (id === 'library' &&
-                    (activeSection === 'read_books' ||
-                      activeSection === 'reading_books' ||
-                      activeSection === 'want_to_read_books'));
-                return (
-                  <button
-                    key={id}
-                    type="button"
-                    onClick={() => onChangeSection(id)}
-                    className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium transition-all ${
-                      isActive
-                        ? 'bg-[#6366f1]/15 text-[#eef2f6] ring-1 ring-[#6366f1]/35'
-                        : 'text-[#98a4b3] hover:bg-white/[0.04] hover:text-[#eef2f6]'
-                    }`}
-                  >
-                    <Icon
-                      className={`h-4 w-4 ${isActive ? 'text-[#6366f1]' : 'text-[#667384]'}`}
-                    />
-                    {label}
-                    {id === 'diary' && savedCount > 0 && (
-                      <span className="ml-0.5 rounded-full bg-[#6366f1]/15 px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-[#6366f1]">
-                        {savedCount}
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
-            </nav>
-          </div>
-
-          {/* Centro (desktop): Busca rápida + Switch de tema ao lado */}
-          <div className="hidden w-full max-w-md items-center gap-2 md:flex">
-            <form
-              onSubmit={handleSubmit}
-              action="."
-              className="relative flex flex-1 items-center"
-              role="search"
-            >
-              <Search
-                className="pointer-events-none absolute left-3.5 h-4 w-4 text-[#667384]"
-                aria-hidden="true"
-              />
-              <input
-                ref={inputRef}
-                type="search"
-                enterKeyHint="search"
-                inputMode="search"
-                autoComplete="off"
-                autoCorrect="off"
-                autoCapitalize="none"
-                spellCheck={false}
-                value={searchQuery}
-                onChange={(e) => {
-                  onSearchChange(e.target.value);
-                  if (activeSection !== 'discover') {
-                    onChangeSection('discover');
-                  }
-                }}
-                placeholder="Buscar título, autor ou ISBN..."
-                aria-label="Buscar livros por título, autor ou ISBN"
-                className="h-9.5 w-full rounded-full border border-white/[0.08] bg-[#121619] pl-10 pr-16 text-sm text-[#eef2f6] placeholder-[#667384] outline-none transition-all focus:border-[#6366f1]/70 focus:bg-[#171d22] focus:ring-2 focus:ring-[#6366f1]/15 [&::-webkit-search-cancel-button]:hidden"
-              />
-              <button type="submit" className="sr-only" tabIndex={-1}>
-                Buscar
-              </button>
-              {searchQuery ? (
+          <nav className="hidden h-full items-stretch gap-6 pl-4 md:flex" aria-label="Principal">
+            {DESKTOP_NAV_ITEMS.map(({ id, label }) => {
+              const active = isSectionActive(id);
+              return (
                 <button
+                  key={id}
                   type="button"
-                  onClick={handleClear}
-                  aria-label="Limpar busca"
-                  className="absolute right-2.5 inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-full text-[#98a4b3] transition-colors hover:bg-white/10 hover:text-[#eef2f6]"
+                  onClick={() => onChangeSection(id)}
+                  aria-current={active ? 'page' : undefined}
+                  className={`relative inline-flex cursor-pointer items-center text-[13.5px] font-medium transition-colors after:absolute after:inset-x-0 after:bottom-0 after:h-[2px] after:bg-accent after:transition-opacity ${
+                    active
+                      ? 'text-ink after:opacity-100'
+                      : 'text-ink-soft after:opacity-0 hover:text-ink'
+                  }`}
                 >
-                  <X className="h-3.5 w-3.5" />
+                  {label}
                 </button>
-              ) : (
-                <kbd className="pointer-events-none absolute right-3 hidden rounded border border-white/10 bg-[#171d22] px-1.5 py-0.5 text-[10px] font-medium text-[#667384] lg:inline-block">
-                  Ctrl K
-                </kbd>
-              )}
-            </form>
+              );
+            })}
+          </nav>
 
-            {/* Notificações ao lado da barra de pesquisa (desktop) */}
-            {onOpenNotifications && (
+          <form
+            onSubmit={handleSubmit}
+            action="."
+            role="search"
+            className="relative ml-auto hidden w-full max-w-xs items-center lg:flex"
+          >
+            <Search
+              className="pointer-events-none absolute left-3 h-4 w-4 text-ink-faint"
+              aria-hidden="true"
+            />
+            <input
+              ref={inputRef}
+              type="search"
+              enterKeyHint="search"
+              inputMode="search"
+              autoComplete="off"
+              autoCorrect="off"
+              autoCapitalize="none"
+              spellCheck={false}
+              value={searchQuery}
+              onChange={(e) => {
+                onSearchChange(e.target.value);
+                if (activeSection !== 'discover') {
+                  onChangeSection('discover');
+                }
+              }}
+              placeholder="Título, autor ou ISBN"
+              aria-label="Buscar livros por título, autor ou ISBN"
+              className="input-field h-9 rounded-lg py-0 pl-9 pr-14 text-[13px] [&::-webkit-search-cancel-button]:hidden"
+            />
+            <button type="submit" className="sr-only" tabIndex={-1}>
+              Buscar
+            </button>
+            {searchQuery ? (
               <button
                 type="button"
-                onClick={onOpenNotifications}
-                title="Notificações"
-                aria-label="Abrir notificações"
-                className="relative inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/10 bg-[#121619] text-[#98a4b3] transition-colors hover:border-[#6366f1]/50 hover:text-[#eef2f6]"
+                onClick={handleClear}
+                aria-label="Limpar busca"
+                className="absolute right-2 inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-md text-ink-soft transition-colors hover:bg-surface-2 hover:text-ink"
               >
-                <Bell className="h-4.5 w-4.5" />
-                {unreadNotificationsCount > 0 && (
-                  <span className="absolute -right-1 -top-1 inline-flex min-w-4.5 items-center justify-center rounded-full bg-[#6366f1] px-1 text-[9px] font-bold leading-4 tabular-nums text-[#ffffff]">
-                    {unreadNotificationsCount > 99 ? '99+' : unreadNotificationsCount}
-                  </span>
-                )}
+                <X className="h-3.5 w-3.5" />
               </button>
+            ) : (
+              <kbd className="pointer-events-none absolute right-2.5 rounded border border-line bg-paper px-1.5 py-0.5 font-sans text-[10px] font-medium text-ink-faint">
+                Ctrl K
+              </kbd>
             )}
-          </div>
+          </form>
 
-          {/* Direita: Notificações + Diário + Avatar (Perfil) + Auth */}
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="ml-auto flex shrink-0 items-center gap-1.5 lg:ml-0">
             {isAdmin && (
               <span
                 title="Conta administradora"
-                className="hidden h-7 items-center gap-1 rounded-full border border-[#f5b942]/40 bg-[#f5b942]/12 px-2 text-[10px] font-bold uppercase tracking-wider text-[#f5b942] sm:inline-flex sm:px-2.5"
+                className="hidden h-8 items-center gap-1 rounded-lg border border-gold/40 bg-gold/10 px-2 text-[10px] font-bold uppercase tracking-wider text-gold sm:inline-flex"
               >
                 <ShieldCheck className="h-3 w-3 shrink-0" />
                 Admin
               </span>
             )}
 
-            {/* Notificações mobile */}
+            <button
+              type="button"
+              onClick={onToggleTheme}
+              title={themeLabel}
+              aria-label={themeLabel}
+              className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-ink-soft transition-colors hover:bg-surface-2 hover:text-ink"
+            >
+              {theme === 'dark' ? <Sun className="h-4.5 w-4.5" /> : <Moon className="h-4.5 w-4.5" />}
+            </button>
+
             {onOpenNotifications && (
               <button
                 type="button"
                 onClick={onOpenNotifications}
                 title="Notificações"
-                aria-label="Abrir notificações"
-                className="relative inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/10 bg-[#121619] text-[#98a4b3] transition-colors hover:border-[#6366f1]/50 hover:text-[#eef2f6] md:hidden"
+                aria-label={
+                  unreadNotificationsCount > 0
+                    ? `Abrir notificações (${unreadNotificationsCount} não lidas)`
+                    : 'Abrir notificações'
+                }
+                className="relative inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-ink-soft transition-colors hover:bg-surface-2 hover:text-ink"
               >
                 <Bell className="h-4.5 w-4.5" />
                 {unreadNotificationsCount > 0 && (
-                  <span className="absolute -right-1 -top-1 inline-flex min-w-4 items-center justify-center rounded-full bg-[#6366f1] px-1 text-[9px] font-bold leading-3.5 tabular-nums text-[#ffffff]">
+                  <span className="absolute right-0.5 top-0.5 inline-flex min-w-4 items-center justify-center rounded-full bg-accent px-1 text-[9px] font-bold leading-4 tabular-nums text-white">
                     {unreadNotificationsCount > 99 ? '99+' : unreadNotificationsCount}
                   </span>
                 )}
-              </button>
-            )}
-
-            {!user && isFirebaseConfigured && (
-              <button
-                type="button"
-                onClick={onSignIn}
-                className="inline-flex h-8.5 cursor-pointer items-center gap-1.5 rounded-full bg-[#6366f1] px-3.5 text-xs font-bold text-[#ffffff] transition-colors hover:bg-[#818cf8]"
-              >
-                <LogIn className="h-3.5 w-3.5" />
-                Entrar
               </button>
             )}
 
@@ -285,43 +266,55 @@ export function Navbar({
               onClick={() => onChangeSection('diary')}
               title="Diário de leitura"
               aria-label="Abrir diário de leitura"
-              className={`inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border transition-colors md:hidden ${
+              className={`inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg transition-colors md:hidden ${
                 activeSection === 'diary'
-                  ? 'border-[#6366f1]/60 bg-[#6366f1]/15 text-[#6366f1]'
-                  : 'border-white/10 bg-[#121619] text-[#98a4b3] hover:border-white/20 hover:text-[#6366f1]'
+                  ? 'bg-accent/10 text-accent-ink'
+                  : 'text-ink-soft hover:bg-surface-2 hover:text-ink'
               }`}
             >
               <BookOpen className="h-4.5 w-4.5" />
             </button>
+
+            {!user && isFirebaseConfigured && (
+              <button
+                type="button"
+                onClick={onSignIn}
+                className="btn btn-primary ml-1 h-9 px-3.5"
+              >
+                <LogIn className="h-3.5 w-3.5" />
+                Entrar
+              </button>
+            )}
 
             <button
               type="button"
               onClick={() => onChangeSection('profile')}
               title="Abrir perfil"
               aria-label="Abrir perfil"
-              className={`inline-flex h-9 cursor-pointer items-center gap-2 rounded-full border p-0.5 transition-all ${
+              aria-current={activeSection === 'profile' ? 'page' : undefined}
+              className={`inline-flex h-9 cursor-pointer items-center gap-2 rounded-lg border px-1.5 transition-colors ${
                 activeSection === 'profile'
-                  ? 'border-[#6366f1] bg-[#6366f1]/10 ring-2 ring-[#6366f1]/25'
-                  : 'border-white/10 bg-[#121619] hover:border-white/20 hover:bg-[#171d22]'
-              } ${user ? 'sm:pr-3' : 'pr-0.5 sm:pr-3'}`}
+                  ? 'border-accent bg-accent/10'
+                  : 'border-line bg-surface hover:border-line-strong'
+              } ${user ? 'sm:pr-3' : 'sm:pr-3'}`}
             >
               {user?.photoURL ? (
                 <img
                   src={user.photoURL}
                   alt={user.displayName ?? 'Avatar'}
-                  className="h-7.5 w-7.5 rounded-full object-cover"
+                  className="h-6.5 w-6.5 rounded-md object-cover"
                   referrerPolicy="no-referrer"
                 />
               ) : user ? (
-                <span className="inline-flex h-7.5 w-7.5 items-center justify-center rounded-full bg-[#6366f1]/20 text-[11px] font-bold text-[#6366f1]">
+                <span className="inline-flex h-6.5 w-6.5 items-center justify-center rounded-md bg-accent/15 text-[11px] font-bold text-accent-ink">
                   {(user.displayName ?? user.email ?? 'U')[0].toUpperCase()}
                 </span>
               ) : (
-                <span className="inline-flex h-7.5 w-7.5 items-center justify-center rounded-full bg-[#171d22] text-[#98a4b3]">
+                <span className="inline-flex h-6.5 w-6.5 items-center justify-center rounded-md text-ink-soft">
                   <User className="h-4 w-4" />
                 </span>
               )}
-              <span className="hidden max-w-28 truncate text-xs font-semibold text-[#eef2f6] sm:inline">
+              <span className="hidden max-w-28 truncate text-[13px] font-semibold text-ink sm:inline">
                 {user ? user.displayName?.split(' ')[0] ?? 'Perfil' : 'Perfil'}
               </span>
             </button>
@@ -332,95 +325,37 @@ export function Navbar({
                 onClick={onSignOut}
                 title="Sair"
                 aria-label="Sair da conta"
-                className="hidden h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/10 bg-[#121619] text-[#98a4b3] transition-colors hover:border-white/20 hover:text-[#eef2f6] sm:inline-flex"
+                className="hidden h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-ink-soft transition-colors hover:bg-surface-2 hover:text-ink sm:inline-flex"
               >
-                <LogOut className="h-3.5 w-3.5" />
+                <LogOut className="h-4 w-4" />
               </button>
             )}
           </div>
         </div>
       </header>
 
-      {/* Navegação mobile inferior minimalista (exatamente como na referência) */}
       <nav
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-white/[0.08] bg-[#0a0d10]/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-2xl md:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-paper/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden"
         aria-label="Navegação mobile"
       >
-        <div className="mx-auto grid h-15 max-w-md grid-cols-5 items-center px-3">
-          {/* Feed */}
-          <button
-            type="button"
-            onClick={() => onChangeSection('feed')}
-            aria-label="Feed"
-            title="Feed"
-            className={`inline-flex h-11 cursor-pointer items-center justify-center rounded-xl transition-all active:scale-90 ${
-              isBottomActive('feed') ? 'text-[#6366f1]' : 'text-[#667384] hover:text-[#98a4b3]'
-            }`}
-          >
-            <Home className="h-5.5 w-5.5" strokeWidth={isBottomActive('feed') ? 2.4 : 1.8} />
-          </button>
-
-          {/* Descobrir */}
-          <button
-            type="button"
-            onClick={() => onChangeSection('discover')}
-            aria-label="Descobrir"
-            title="Descobrir"
-            className={`inline-flex h-11 cursor-pointer items-center justify-center rounded-xl transition-all active:scale-90 ${
-              isBottomActive('discover') ? 'text-[#6366f1]' : 'text-[#667384] hover:text-[#98a4b3]'
-            }`}
-          >
-            <Search
-              className="h-5.5 w-5.5"
-              strokeWidth={isBottomActive('discover') ? 2.5 : 1.8}
-            />
-          </button>
-
-          {/* Botão central elevado: Desafios */}
-          <div className="flex items-center justify-center">
-            <button
-              type="button"
-              onClick={() => onChangeSection('challenges')}
-              aria-label="Desafios"
-              title="Desafios"
-              className={`-mt-5 inline-flex h-14 w-14 cursor-pointer items-center justify-center rounded-full border transition-all active:scale-95 ${
-                isBottomActive('challenges')
-                  ? 'border-[#818cf8]/40 bg-[#6366f1] text-[#ffffff] shadow-[0_8px_24px_-4px_rgba(99,102,241,0.65)]'
-                  : 'border-white/12 bg-[#171d22] text-[#f5b942] shadow-[0_6px_18px_-4px_rgba(0,0,0,0.45)] hover:border-[#f5b942]/40'
-              }`}
-            >
-              <Flame className="h-6 w-6" strokeWidth={2.2} />
-            </button>
-          </div>
-
-          {/* Pessoas */}
-          <button
-            type="button"
-            onClick={() => onChangeSection('social')}
-            aria-label="Pessoas"
-            title="Pessoas"
-            className={`inline-flex h-11 cursor-pointer items-center justify-center rounded-xl transition-all active:scale-90 ${
-              isBottomActive('social') ? 'text-[#6366f1]' : 'text-[#667384] hover:text-[#98a4b3]'
-            }`}
-          >
-            <Users className="h-5.5 w-5.5" strokeWidth={isBottomActive('social') ? 2.4 : 1.8} />
-          </button>
-
-          {/* Minha Biblioteca */}
-          <button
-            type="button"
-            onClick={() => onChangeSection('library')}
-            aria-label="Minha Biblioteca"
-            title="Minha Biblioteca"
-            className={`relative inline-flex h-11 cursor-pointer items-center justify-center rounded-xl transition-all active:scale-90 ${
-              isBottomActive('library') ? 'text-[#6366f1]' : 'text-[#667384] hover:text-[#98a4b3]'
-            }`}
-          >
-            <BarChart2
-              className="h-5.5 w-5.5"
-              strokeWidth={isBottomActive('library') ? 2.5 : 1.8}
-            />
-          </button>
+        <div className="mx-auto grid h-15 max-w-md grid-cols-5 px-2">
+          {MOBILE_NAV_ITEMS.map(({ id, label, icon: Icon }) => {
+            const active = isSectionActive(id);
+            return (
+              <button
+                key={id}
+                type="button"
+                onClick={() => onChangeSection(id)}
+                aria-current={active ? 'page' : undefined}
+                className={`flex cursor-pointer flex-col items-center justify-center gap-0.5 transition-colors active:scale-95 ${
+                  active ? 'text-accent-ink' : 'text-ink-soft hover:text-ink'
+                }`}
+              >
+                <Icon className="h-5 w-5" strokeWidth={active ? 2.2 : 1.7} />
+                <span className="text-[10px] font-medium leading-none">{label}</span>
+              </button>
+            );
+          })}
         </div>
       </nav>
     </>

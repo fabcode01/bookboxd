@@ -114,20 +114,28 @@ export function LibraryView({
 
   return (
     <section className="mx-auto max-w-5xl space-y-5">
-      {/* Cabeçalho estilo referência */}
-      <div className="flex items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold tracking-tight text-[#eef2f6] sm:text-3xl">
-          Minha Biblioteca
-        </h1>
-        <div className="flex items-center gap-1.5">
+      <header className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className="eyebrow">Sua estante</p>
+          <h1 className="mt-1 text-[2rem] font-semibold leading-none text-ink sm:text-[2.5rem]">
+            Minha Biblioteca
+          </h1>
+          <p className="mt-2 text-sm text-ink-soft">
+            {Object.keys(userBooks).length}{' '}
+            {Object.keys(userBooks).length === 1 ? 'livro guardado' : 'livros guardados'} entre
+            lidos, lendo e quero ler.
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={() => setIsSearchOpen((v) => !v)}
             aria-label="Filtrar minha biblioteca"
-            className={`inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border transition-colors ${
+            aria-pressed={isSearchOpen}
+            className={`inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border transition-colors ${
               isSearchOpen
-                ? 'border-[#6366f1]/50 bg-[#6366f1]/15 text-[#6366f1]'
-                : 'border-white/[0.08] bg-[#121619] text-[#98a4b3] hover:text-[#eef2f6]'
+                ? 'border-accent bg-accent/10 text-accent-ink'
+                : 'border-line bg-surface text-ink-soft hover:border-line-strong hover:text-ink'
             }`}
           >
             <Search className="h-4 w-4" />
@@ -140,21 +148,21 @@ export function LibraryView({
               aria-haspopup="listbox"
               aria-expanded={isSortOpen}
               aria-label={`Ordenar biblioteca: ${currentSort.label}`}
-              className={`inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition-all ${
+              className={`inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border px-3 text-[13px] font-medium transition-colors ${
                 isSortOpen || sortOrder !== 'recent'
-                  ? 'border-[#6366f1]/50 bg-[#6366f1]/12 text-[#eef2f6]'
-                  : 'border-white/[0.08] bg-[#121619] text-[#98a4b3] hover:border-white/15 hover:text-[#eef2f6]'
+                  ? 'border-accent bg-accent/10 text-ink'
+                  : 'border-line bg-surface text-ink-soft hover:border-line-strong hover:text-ink'
               }`}
             >
               <ArrowUpDown
                 className={`h-3.5 w-3.5 ${
-                  sortOrder !== 'recent' || isSortOpen ? 'text-[#6366f1]' : 'text-[#667384]'
+                  sortOrder !== 'recent' || isSortOpen ? 'text-accent-ink' : 'text-ink-faint'
                 }`}
               />
               <span>{currentSort.shortLabel}</span>
               <ChevronDown
-                className={`h-3.5 w-3.5 text-[#667384] transition-transform ${
-                  isSortOpen ? 'rotate-180 text-[#6366f1]' : ''
+                className={`h-3.5 w-3.5 text-ink-faint transition-transform ${
+                  isSortOpen ? 'rotate-180 text-accent-ink' : ''
                 }`}
               />
             </button>
@@ -163,9 +171,9 @@ export function LibraryView({
               <div
                 role="listbox"
                 aria-label="Opções de ordenação"
-                className="animate-dropdown-in absolute right-0 top-full z-30 mt-2 w-48 overflow-hidden rounded-2xl border border-white/10 bg-[#151a22]/95 p-1.5 shadow-xl shadow-black/20 backdrop-blur-xl"
+                className="animate-dropdown-in absolute right-0 top-full z-30 mt-2 w-48 overflow-hidden rounded-xl border border-line bg-surface p-1.5 shadow-lg shadow-black/10"
               >
-                <p className="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-[#667384]">
+                <p className="px-2.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-ink-faint">
                   Ordenar por
                 </p>
                 {SORT_OPTIONS.map((opt) => {
@@ -181,21 +189,21 @@ export function LibraryView({
                         setSortOrder(opt.id);
                         setIsSortOpen(false);
                       }}
-                      className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-left text-xs font-medium transition-colors ${
+                      className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-[13px] font-medium transition-colors ${
                         isSelected
-                          ? 'bg-[#6366f1]/15 text-[#eef2f6]'
-                          : 'text-[#98a4b3] hover:bg-white/[0.05] hover:text-[#eef2f6]'
+                          ? 'bg-accent/10 text-ink'
+                          : 'text-ink-soft hover:bg-surface-2 hover:text-ink'
                       }`}
                     >
                       <span className="flex items-center gap-2">
                         <Icon
                           className={`h-3.5 w-3.5 ${
-                            isSelected ? 'text-[#6366f1]' : 'text-[#667384]'
+                            isSelected ? 'text-accent-ink' : 'text-ink-faint'
                           }`}
                         />
                         {opt.label}
                       </span>
-                      {isSelected && <Check className="h-3.5 w-3.5 text-[#6366f1]" />}
+                      {isSelected && <Check className="h-3.5 w-3.5 text-accent-ink" />}
                     </button>
                   );
                 })}
@@ -203,26 +211,26 @@ export function LibraryView({
             )}
           </div>
         </div>
-      </div>
+      </header>
 
       {/* Campo de busca rápido */}
       {isSearchOpen && (
         <div className="relative">
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#667384]" />
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-faint" />
           <input
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Filtrar por título ou autor..."
             autoFocus
-            className="h-11 w-full rounded-2xl border border-white/[0.08] bg-[#121619] pl-10 pr-10 text-sm text-[#eef2f6] placeholder-[#667384] outline-none focus:border-[#6366f1]/60"
+            className="input-field h-11 rounded-xl pl-10 pr-10"
           />
           {query && (
             <button
               type="button"
               onClick={() => setQuery('')}
               aria-label="Limpar filtro"
-              className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer text-[#667384] hover:text-[#eef2f6]"
+              className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer text-ink-faint hover:text-ink"
             >
               <X className="h-4 w-4" />
             </button>
@@ -239,10 +247,11 @@ export function LibraryView({
               key={tab.id}
               type="button"
               onClick={() => setFilter(tab.id)}
-              className={`shrink-0 cursor-pointer rounded-full px-4 py-1.5 text-xs font-semibold transition-all ${
+              aria-pressed={isActive}
+              className={`shrink-0 cursor-pointer rounded-full border px-3.5 py-1.5 text-[12.5px] font-medium transition-colors ${
                 isActive
-                  ? 'bg-[#6366f1] text-[#ffffff] shadow-[0_0_20px_-6px_rgba(99,102,241,0.6)]'
-                  : 'border border-white/[0.08] bg-[#121619] text-[#98a4b3] hover:border-white/15 hover:text-[#eef2f6]'
+                  ? 'border-accent bg-accent text-accent-fg'
+                  : 'border-line bg-surface text-ink-soft hover:border-line-strong hover:text-ink'
               }`}
             >
               {tab.label}
@@ -251,65 +260,94 @@ export function LibraryView({
         })}
       </div>
 
-      {/* Grid de capas 3 colunas no mobile + slot "+ Adicionar" */}
-      <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 sm:gap-4 md:grid-cols-5 lg:grid-cols-6">
-        {items.map((item) => (
-          <button
-            key={item.bookId}
-            type="button"
-            onClick={() => onSelectBook(toBookObject(item))}
-            className="group relative flex flex-col text-left focus:outline-none"
-          >
-            <div className="book-cover-frame relative aspect-[2/3] w-full border border-white/[0.08] bg-[#121619]">
-              {item.bookSnapshot.coverUrl ? (
-                <img
-                  src={item.bookSnapshot.coverUrl}
-                  alt={item.bookSnapshot.title}
-                  loading="lazy"
-                  className="h-full w-full object-cover"
-                />
-              ) : (
-                <div className="flex h-full w-full items-center justify-center p-2.5 text-center">
-                  <span className="font-serif-editorial line-clamp-3 text-xs font-semibold text-[#c3cdd9]">
-                    {item.bookSnapshot.title}
-                  </span>
-                </div>
-              )}
-
-              {item.rating ? (
-                <span className="absolute bottom-1.5 left-1.5 inline-flex items-center gap-0.5 rounded-md bg-black/75 px-1.5 py-0.5 text-[10px] font-bold text-[#f5b942] backdrop-blur-sm">
-                  <Star className="h-2.5 w-2.5 fill-[#f5b942]" />
-                  {item.rating.toFixed(1)}
-                </span>
-              ) : null}
-            </div>
+      {items.length === 0 ? (
+        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-line bg-surface/60 px-6 py-14 text-center">
+          <BookOpen className="h-6 w-6 text-ink-faint" />
+          <p className="mt-3 font-serif-editorial text-xl font-semibold text-ink">
+            {query.trim()
+              ? 'Nada encontrado com esse filtro'
+              : filter === 'read'
+                ? 'Nenhum livro lido ainda'
+                : filter === 'reading'
+                  ? 'Nenhuma leitura em andamento'
+                  : filter === 'want_to_read'
+                    ? 'Sua lista de desejos está vazia'
+                    : 'Sua estante está vazia'}
+          </p>
+          <p className="mt-1 max-w-sm text-sm text-ink-soft">
+            {query.trim()
+              ? 'Tente outro título ou autor.'
+              : 'Descubra livros e adicione à sua estante para acompanhar suas leituras.'}
+          </p>
+          <button type="button" onClick={onExplore} className="btn btn-primary mt-5 h-10 px-4">
+            <Plus className="h-4 w-4" />
+            Explorar livros
           </button>
-        ))}
+        </div>
+      ) : (
+        <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 sm:gap-5 md:grid-cols-5 lg:grid-cols-6">
+          {items.map((item) => (
+            <button
+              key={item.bookId}
+              type="button"
+              onClick={() => onSelectBook(toBookObject(item))}
+              className="group relative flex flex-col text-left"
+              aria-label={`Abrir ${item.bookSnapshot.title}`}
+            >
+              <div className="book-cover-frame relative aspect-[2/3] w-full">
+                {item.bookSnapshot.coverUrl ? (
+                  <img
+                    src={item.bookSnapshot.coverUrl}
+                    alt={item.bookSnapshot.title}
+                    loading="lazy"
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  <div className="flex h-full w-full items-center justify-center p-2.5 text-center">
+                    <span className="font-serif-editorial line-clamp-3 text-xs font-semibold text-ink-2">
+                      {item.bookSnapshot.title}
+                    </span>
+                  </div>
+                )}
 
-        {/* Card "+ Adicionar" exatamente como na referência */}
-        <button
-          type="button"
-          onClick={onExplore}
-          className="flex aspect-[2/3] cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-white/15 bg-[#121619]/70 p-3 text-center text-[#98a4b3] transition-colors hover:border-[#6366f1]/60 hover:bg-[#121619] hover:text-[#6366f1]"
-        >
-          <Plus className="h-6 w-6" />
-          <span className="text-xs font-semibold">Adicionar</span>
-        </button>
-      </div>
+                {item.rating ? (
+                  <span className="absolute bottom-2 right-2 z-10 inline-flex items-center gap-1 rounded-md border border-line bg-surface/95 px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-ink">
+                    <Star className="h-2.5 w-2.5 fill-gold text-gold" />
+                    {item.rating.toFixed(1)}
+                  </span>
+                ) : null}
+              </div>
+            </button>
+          ))}
 
-      {/* Card inferior "Organize sua estante" */}
+          <button
+            type="button"
+            onClick={onExplore}
+            className="flex aspect-[2/3] cursor-pointer flex-col items-center justify-center gap-2 rounded-[4px] border border-dashed border-line-strong bg-transparent p-3 text-center text-ink-soft transition-colors hover:border-accent hover:bg-surface hover:text-accent-ink"
+          >
+            <Plus className="h-5 w-5" />
+            <span className="text-xs font-medium">Adicionar</span>
+          </button>
+        </div>
+      )}
+
       <button
         type="button"
         onClick={onOpenDiary}
-        className="flex w-full cursor-pointer items-center justify-between gap-3 rounded-2xl border border-white/[0.07] bg-[#121619] px-4 py-3.5 text-left transition-colors hover:border-white/15 hover:bg-[#171d22]"
+        className="flex w-full cursor-pointer items-center justify-between gap-3 rounded-2xl border border-line bg-surface px-4 py-4 text-left transition-colors hover:border-line-strong hover:bg-surface-2"
       >
-        <span className="flex items-center gap-3">
-          <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[#f5b942]/15 text-[#f5b942]">
+        <span className="flex items-center gap-3.5">
+          <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-gold/10 text-gold">
             <BookOpen className="h-4 w-4" />
           </span>
-          <span className="text-sm font-semibold text-[#eef2f6]">Organize sua estante</span>
+          <span>
+            <span className="block text-sm font-semibold text-ink">Organize sua estante</span>
+            <span className="block text-xs text-ink-soft">
+              Abra o diário e registre suas leituras
+            </span>
+          </span>
         </span>
-        <ChevronRight className="h-4 w-4 text-[#667384]" />
+        <ChevronRight className="h-4 w-4 text-ink-faint" />
       </button>
     </section>
   );

@@ -14,7 +14,7 @@ export const PRESET_CHALLENGES: ReadingChallenge[] = [
     creatorUid: 'bookboxd_official',
     creatorUsername: 'bookboxd',
     creatorDisplayName: 'Bookboxd',
-    accentColor: '#f5b942',
+    accentColor: '#b8421f',
     createdAt: PRESET_CREATED_AT,
     updatedAt: PRESET_CREATED_AT,
     books: [
@@ -85,7 +85,7 @@ export const PRESET_CHALLENGES: ReadingChallenge[] = [
     creatorUid: 'bookboxd_official',
     creatorUsername: 'bookboxd',
     creatorDisplayName: 'Bookboxd',
-    accentColor: '#10e072',
+    accentColor: '#3c6b4f',
     createdAt: PRESET_CREATED_AT,
     updatedAt: PRESET_CREATED_AT,
     books: [

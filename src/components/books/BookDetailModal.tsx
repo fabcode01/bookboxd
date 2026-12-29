@@ -236,114 +236,103 @@ export function BookDetailModal({
         type="button"
         aria-label="Fechar detalhes do livro"
         onClick={onClose}
-        className="absolute inset-0 cursor-default bg-black/75 backdrop-blur-sm"
+        className="absolute inset-0 cursor-default bg-black/60 backdrop-blur-sm"
       />
 
-      {/* Container (bottom sheet cinematográfico no mobile, modal no desktop) */}
-      <div className="animate-modal-in relative z-10 max-h-[94dvh] w-full max-w-2xl overflow-y-auto overscroll-contain rounded-t-3xl border border-b-0 border-white/10 bg-[#0b0f13] shadow-2xl sm:max-h-[90vh] sm:rounded-3xl sm:border-b">
-        {/* Hero atmosférico com capa de fundo */}
-        <div className="relative overflow-hidden">
-          {coverUrl && (
-            <img
-              src={coverUrl}
-              alt=""
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover opacity-35 blur-2xl"
-            />
-          )}
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#080a0c]/50 via-[#080a0c]/75 to-[#0b0f13]" />
+      {/* Container (bottom sheet no mobile, modal no desktop) */}
+      <div className="animate-modal-in relative z-10 max-h-[94dvh] w-full max-w-2xl overflow-y-auto overscroll-contain rounded-t-2xl border border-b-0 border-line bg-paper shadow-2xl sm:max-h-[90vh] sm:rounded-2xl sm:border-b">
+        <div className="sticky top-0 z-20 flex items-center justify-between border-b border-line bg-paper/95 px-3 py-2.5 backdrop-blur-md sm:px-5">
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Fechar detalhes do livro"
+            className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-ink-soft transition-colors hover:bg-surface-2 hover:text-ink"
+          >
+            <ArrowLeft className="h-4.5 w-4.5 sm:hidden" />
+            <X className="hidden h-4.5 w-4.5 sm:block" />
+          </button>
 
-          {/* Barra superior dentro do hero (Voltar à esquerda, Share + Favorito à direita) */}
-          <div className="relative z-10 flex items-center justify-between px-4 pt-3.5 sm:px-6 sm:pt-5">
+          <div className="flex items-center gap-1.5">
             <button
               type="button"
-              onClick={onClose}
-              aria-label="Voltar"
-              className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-black/45 text-[#eef2f6] backdrop-blur-md transition-colors hover:bg-black/70"
+              onClick={() => void handleShareBook()}
+              aria-label="Compartilhar livro"
+              title={shareFeedback === 'copied' ? 'Link copiado!' : 'Compartilhar'}
+              className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-ink-soft transition-colors hover:bg-surface-2 hover:text-ink"
             >
-              <ArrowLeft className="h-4.5 w-4.5 sm:hidden" />
-              <X className="hidden h-4.5 w-4.5 sm:block" />
+              <Share2 className="h-4 w-4" />
+              {shareFeedback === 'copied' && <span>Link copiado!</span>}
+              {shareFeedback === 'error' && <span>Erro ao copiar</span>}
             </button>
+            <button
+              type="button"
+              aria-pressed={Boolean(userState?.isFavorite)}
+              onClick={() => onToggleFavorite(book)}
+              aria-label={userState?.isFavorite ? 'Remover dos favoritos' : 'Adicionar aos favoritos'}
+              title={userState?.isFavorite ? 'Remover dos favoritos' : 'Adicionar aos favoritos'}
+              className={`inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border transition-colors ${
+                userState?.isFavorite
+                  ? 'border-gold/50 bg-gold/10 text-gold'
+                  : 'border-line text-ink-soft hover:border-line-strong hover:text-ink'
+              }`}
+            >
+              <Heart
+                className={`h-4 w-4 ${userState?.isFavorite ? 'fill-gold' : ''}`}
+              />
+            </button>
+          </div>
+        </div>
 
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => void handleShareBook()}
-                aria-label="Compartilhar livro"
-                title={shareFeedback === 'copied' ? 'Link copiado!' : 'Compartilhar'}
-                className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full bg-black/45 px-3 text-xs font-medium text-[#eef2f6] backdrop-blur-md transition-colors hover:bg-black/70"
-              >
-                <Share2 className="h-4 w-4" />
-                {shareFeedback === 'copied' && <span>Copiado!</span>}
-                {shareFeedback === 'error' && <span>Erro</span>}
-              </button>
-              <button
-                type="button"
-                aria-pressed={Boolean(userState?.isFavorite)}
-                onClick={() => onToggleFavorite(book)}
-                aria-label={userState?.isFavorite ? 'Remover favorito' : 'Favoritar'}
-                className={`inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-black/45 backdrop-blur-md transition-colors hover:bg-black/70 ${
-                  userState?.isFavorite ? 'text-[#f5b942]' : 'text-[#eef2f6]'
-                }`}
-              >
-                <Heart
-                  className={`h-4.5 w-4.5 ${userState?.isFavorite ? 'fill-[#f5b942]' : ''}`}
-                />
-              </button>
-            </div>
+        {/* Capa + título */}
+        <div className="flex items-start gap-4 px-5 pb-3 pt-5 sm:gap-7 sm:px-7 sm:pt-6">
+          <div className="book-cover-frame aspect-[2/3] w-24 shrink-0 sm:w-36">
+            {coverUrl ? (
+              <img
+                src={coverUrl}
+                alt={`Capa de ${book.title}`}
+                className="h-full w-full object-cover"
+              />
+            ) : (
+              <div className="flex h-full w-full flex-col justify-between bg-gradient-to-br from-surface-2 to-paper p-2.5 sm:p-3.5">
+                <span className="text-[9px] font-semibold uppercase tracking-widest text-accent-ink">
+                  Bookboxd
+                </span>
+                <p className="font-serif-editorial line-clamp-3 text-xs font-semibold text-ink">
+                  {book.title}
+                </p>
+                <p className="line-clamp-1 text-[10px] text-ink-soft">{book.authors[0]}</p>
+              </div>
+            )}
           </div>
 
-          {/* Capa + Título dentro do hero */}
-          <div className="relative z-10 flex items-end gap-4 px-5 pb-5 pt-5 sm:gap-6 sm:px-7 sm:pb-6">
-            <div className="aspect-[2/3] w-24 shrink-0 overflow-hidden rounded-xl border border-white/15 bg-[#080a0c] shadow-2xl sm:w-32">
-              {coverUrl ? (
-                <img
-                  src={coverUrl}
-                  alt={`Capa de ${book.title}`}
-                  className="h-full w-full object-cover"
-                />
-              ) : (
-                <div className="flex h-full w-full flex-col justify-between p-2.5 sm:p-3.5">
-                  <span className="text-[9px] font-semibold uppercase tracking-widest text-[#6366f1]">
-                    Bookboxd
-                  </span>
-                  <p className="font-serif-editorial line-clamp-3 text-xs font-semibold text-[#eef2f6]">
-                    {book.title}
-                  </p>
-                  <p className="line-clamp-1 text-[10px] text-[#98a4b3]">{book.authors[0]}</p>
-                </div>
+          <div className="min-w-0 flex-1">
+            <h2
+              id="book-modal-title"
+              className="text-[1.5rem] font-semibold leading-[1.1] text-ink sm:text-[2rem]"
+            >
+              {book.title}
+            </h2>
+            <p className="mt-1.5 text-sm text-ink-2">{book.authors.join(', ')}</p>
+
+            <div className="mt-3 flex flex-wrap items-center gap-1.5 text-[11px] text-ink-soft">
+              {book.publishedYear && (
+                <span className="rounded-md border border-line bg-surface px-2 py-1 tabular-nums">
+                  {book.publishedYear}
+                </span>
               )}
-            </div>
-
-            <div className="min-w-0 flex-1">
-              <h2
-                id="book-modal-title"
-                className="font-serif-editorial text-2xl font-bold leading-tight text-[#eef2f6] sm:text-3xl"
-              >
-                {book.title}
-              </h2>
-              <p className="mt-1 text-sm text-[#c3cdd9]">{book.authors.join(', ')}</p>
-
-              <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-[11px] text-[#c3cdd9]">
-                {book.publishedYear && (
-                  <span className="rounded-full bg-black/45 px-2.5 py-0.5 tabular-nums ring-1 ring-white/10">
-                    {book.publishedYear}
-                  </span>
-                )}
-                {book.pageCount && (
-                  <span className="rounded-full bg-black/45 px-2.5 py-0.5 tabular-nums ring-1 ring-white/10">
-                    {book.pageCount} págs
-                  </span>
-                )}
-                {book.categories.slice(0, 1).map((cat) => (
-                  <span
-                    key={cat}
-                    className="rounded-full bg-[#6366f1]/15 px-2.5 py-0.5 text-[#6366f1] ring-1 ring-[#6366f1]/25"
-                  >
-                    {cat}
-                  </span>
-                ))}
-              </div>
+              {book.pageCount && (
+                <span className="rounded-md border border-line bg-surface px-2 py-1 tabular-nums">
+                  {book.pageCount} págs
+                </span>
+              )}
+              {book.categories.slice(0, 1).map((cat) => (
+                <span
+                  key={cat}
+                  className="rounded-md bg-accent/10 px-2 py-1 font-medium text-accent-ink"
+                >
+                  {cat}
+                </span>
+              ))}
             </div>
           </div>
         </div>
@@ -351,7 +340,7 @@ export function BookDetailModal({
         {/* Corpo do modal */}
         <div className="space-y-4 px-5 pb-[calc(1.75rem+env(safe-area-inset-bottom))] pt-2 sm:px-7 sm:pb-7">
           {/* Meta linha estilo referência: ★ nota + páginas/status */}
-          <div className="flex items-center justify-between gap-3 border-y border-white/[0.06] py-2.5 text-xs">
+          <div className="flex items-center justify-between gap-3 border-y border-line py-2.5 text-xs">
             <div className="flex items-center gap-2">
               <StarRating
                 value={userState?.rating ?? rating}
@@ -361,14 +350,14 @@ export function BookDetailModal({
                 }}
                 size="sm"
               />
-              <span className="font-bold tabular-nums text-[#eef2f6]">
+              <span className="font-bold tabular-nums text-ink">
                 {(userState?.rating ?? rating) > 0
                   ? (userState?.rating ?? rating).toFixed(1)
                   : 'Sem nota'}
               </span>
             </div>
-            <div className="flex items-center gap-1.5 text-[#98a4b3]">
-              <BookOpen className="h-3.5 w-3.5 text-[#667384]" />
+            <div className="flex items-center gap-1.5 text-ink-soft">
+              <BookOpen className="h-3.5 w-3.5 text-ink-faint" />
               <span>
                 {userState?.status === 'read'
                   ? 'Lido por você'
@@ -385,8 +374,8 @@ export function BookDetailModal({
 
           {/* Aviso de erro de sincronização */}
           {syncError && (
-            <div className="flex items-start gap-2 rounded-xl border border-rose-500/35 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-200">
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
+            <div className="flex items-start gap-2 rounded-xl border border-danger/35 bg-danger/10 px-3.5 py-2.5 text-xs text-danger">
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-danger" />
               <span>{syncError}</span>
             </div>
           )}
@@ -396,10 +385,10 @@ export function BookDetailModal({
             <button
               type="button"
               onClick={() => onSetStatus(book, 'reading')}
-              className={`flex h-11.5 w-full cursor-pointer items-center justify-center gap-2 rounded-full px-5 text-sm font-bold transition-colors ${
+              className={`btn h-11 w-full text-sm ${
                 userState?.status === 'reading'
-                  ? 'bg-[#6366f1]/20 text-[#6366f1] ring-1 ring-[#6366f1]/50'
-                  : 'bg-[#6366f1] text-[#ffffff] hover:bg-[#818cf8]'
+                  ? 'border border-accent/50 bg-accent/10 text-accent-ink'
+                  : 'btn-primary'
               }`}
             >
               {userState?.status === 'reading' ? (
@@ -418,14 +407,14 @@ export function BookDetailModal({
             <button
               type="button"
               onClick={() => onSetStatus(book, 'want_to_read')}
-              className={`flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-full border px-5 text-sm font-semibold transition-colors ${
+              className={`btn h-11 w-full text-sm ${
                 userState?.status === 'want_to_read'
-                  ? 'border-[#6366f1]/60 bg-[#6366f1]/15 text-[#6366f1]'
-                  : 'border-white/10 bg-[#121619] text-[#eef2f6] hover:border-white/20 hover:bg-[#171d22]'
+                  ? 'border border-accent/50 bg-accent/10 text-accent-ink'
+                  : 'btn-secondary'
               }`}
             >
               <Bookmark
-                className={`h-4 w-4 ${userState?.status === 'want_to_read' ? 'fill-[#6366f1]' : 'text-[#6366f1]'}`}
+                className={`h-4 w-4 ${userState?.status === 'want_to_read' ? 'fill-accent' : 'text-accent-ink'}`}
               />
               {userState?.status === 'want_to_read'
                 ? 'Salvo em Quero ler (toque para remover)'
@@ -439,7 +428,7 @@ export function BookDetailModal({
                   setRating(0);
                   onSetRating(book, 0);
                 }}
-                className="flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-rose-500/35 bg-rose-500/10 px-5 text-sm font-semibold text-rose-400 transition-colors hover:bg-rose-500/20"
+                className="btn h-11 w-full border-danger/35 bg-danger/5 text-sm text-danger hover:bg-danger/10"
               >
                 <X className="h-4 w-4" />
                 Remover avaliação
@@ -456,9 +445,9 @@ export function BookDetailModal({
                     openCreateForm();
                   }
                 }}
-                className="flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-white/10 bg-[#121619] px-5 text-sm font-semibold text-[#eef2f6] transition-colors hover:border-white/20 hover:bg-[#171d22]"
+                className="btn btn-secondary h-11 w-full text-sm"
               >
-                <Star className="h-4 w-4 fill-[#f5b942] text-[#f5b942]" />
+                <Star className="h-4 w-4 fill-gold text-gold" />
                 {formMode !== 'closed'
                   ? 'Fechar avaliação'
                   : isAlreadyLogged
@@ -468,7 +457,7 @@ export function BookDetailModal({
             )}
 
             {savedMessage && (
-              <p className="text-center text-xs font-medium text-[#6366f1]">{savedMessage}</p>
+              <p className="text-center text-xs font-medium text-accent-ink">{savedMessage}</p>
             )}
           </div>
 
@@ -476,9 +465,9 @@ export function BookDetailModal({
           {formMode !== 'closed' && (
             <form
               onSubmit={(e) => void handleSubmitLog(e)}
-              className="space-y-3 rounded-2xl border border-white/10 bg-[#11151a] p-4"
+              className="space-y-3 rounded-2xl border border-line bg-surface p-4"
             >
-              <span className="block text-xs font-semibold text-[#eef2f6]">
+              <span className="block text-xs font-semibold text-ink">
                 {formMode === 'edit'
                   ? 'Editar entrada no diário'
                   : formMode === 'reread'
@@ -487,21 +476,21 @@ export function BookDetailModal({
               </span>
 
               {formError && (
-                <p className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-200">
+                <p className="rounded-lg border border-danger/30 bg-danger/10 px-3 py-2 text-xs text-danger">
                   {formError}
                 </p>
               )}
 
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <label className="flex items-center gap-2 text-xs text-[#98a4b3]">
-                  <Calendar className="h-3.5 w-3.5 text-[#667384]" />
+                <label className="flex items-center gap-2 text-xs text-ink-soft">
+                  <Calendar className="h-3.5 w-3.5 text-ink-faint" />
                   <span>Lido em</span>
                   <input
                     type="date"
                     value={readDate}
                     onChange={(e) => setReadDate(e.target.value)}
                     required
-                    className="rounded-lg border border-white/10 bg-[#080a0c] px-2.5 py-1.5 text-base text-[#eef2f6] outline-none focus:border-[#6366f1] sm:py-1 sm:text-xs"
+                    className="rounded-lg border border-line bg-paper px-2.5 py-1.5 text-base text-ink outline-none focus:border-accent sm:py-1 sm:text-xs"
                   />
                 </label>
 
@@ -513,18 +502,18 @@ export function BookDetailModal({
                 onChange={(e) => setReviewText(e.target.value)}
                 rows={3}
                 placeholder="Escreva suas impressões sobre a leitura (opcional)..."
-                className="font-serif-editorial w-full resize-none rounded-xl border border-white/10 bg-[#080a0c] p-3 text-base text-[#eef2f6] placeholder-[#667384] outline-none focus:border-[#6366f1] sm:text-sm"
+                className="font-serif-editorial w-full resize-none rounded-xl border border-line bg-paper p-3 text-base text-ink placeholder-ink-faint outline-none focus:border-accent sm:text-sm"
               />
 
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="flex flex-wrap items-center gap-4 text-xs text-[#98a4b3]">
+                <div className="flex flex-wrap items-center gap-4 text-xs text-ink-soft">
                   <label className="inline-flex cursor-pointer items-center gap-1.5">
                     <input
                       type="checkbox"
                       checked={formMode === 'reread' ? true : isReread}
                       disabled={formMode === 'reread'}
                       onChange={(e) => setIsReread(e.target.checked)}
-                      className="accent-[#6366f1] disabled:opacity-60"
+                      className="accent-accent disabled:opacity-60"
                     />
                     <RotateCcw className="h-3.5 w-3.5" />
                     Releitura
@@ -534,18 +523,14 @@ export function BookDetailModal({
                       type="checkbox"
                       checked={containsSpoilers}
                       onChange={(e) => setContainsSpoilers(e.target.checked)}
-                      className="accent-[#f5b942]"
+                      className="accent-gold"
                     />
                     <EyeOff className="h-3.5 w-3.5" />
                     Contém spoilers
                   </label>
                 </div>
 
-                <button
-                  type="submit"
-                  disabled={isSaving}
-                  className="cursor-pointer rounded-full bg-[#6366f1] px-5 py-2 text-xs font-bold text-[#ffffff] transition-colors hover:bg-[#818cf8] disabled:cursor-not-allowed disabled:opacity-60"
-                >
+                <button type="submit" disabled={isSaving} className="btn btn-primary h-9 px-4">
                   {isSaving
                     ? 'Salvando...'
                     : formMode === 'edit'
@@ -558,7 +543,7 @@ export function BookDetailModal({
 
           {/* Abas Sobre / Resenhas / Estatísticas */}
           <div className="pt-1">
-            <div className="flex items-center gap-6 border-b border-white/[0.08]">
+            <div className="flex items-center gap-6 border-b border-line">
               {(
                 [
                   { id: 'about', label: 'Sobre' },
@@ -570,10 +555,10 @@ export function BookDetailModal({
                   key={tab.id}
                   type="button"
                   onClick={() => setDetailTab(tab.id)}
-                  className={`cursor-pointer border-b-2 pb-2 text-xs font-semibold transition-colors ${
+                  className={`cursor-pointer border-b-2 pb-2 text-[13px] font-medium transition-colors ${
                     detailTab === tab.id
-                      ? 'border-[#6366f1] text-[#eef2f6]'
-                      : 'border-transparent text-[#667384] hover:text-[#98a4b3]'
+                      ? 'border-accent text-ink'
+                      : 'border-transparent text-ink-faint hover:text-ink-soft'
                   }`}
                 >
                   {tab.label}
@@ -583,13 +568,13 @@ export function BookDetailModal({
 
             {detailTab === 'about' && (
               <div className="pt-3">
-                <p className="font-serif-editorial text-sm leading-relaxed text-[#c3cdd9]">
+                <p className="font-serif-editorial text-sm leading-relaxed text-ink-2">
                   {isLoadingDescription
                     ? 'Carregando sinopse...'
                     : loadedDescription ||
                       'Sinopse não disponível para esta edição. Tente outra edição pela busca para mais detalhes.'}
                 </p>
-                <p className="mt-4 text-[11px] text-[#667384]">
+                <p className="mt-4 text-[11px] text-ink-faint">
                   Fonte: {book.source === 'google_books' ? 'Google Books API' : 'Open Library'}
                   {book.publisher ? ` · Editora ${book.publisher}` : ''}
                   {book.isbn13 ? ` · ISBN ${book.isbn13}` : ''}
@@ -600,15 +585,11 @@ export function BookDetailModal({
             {detailTab === 'reviews' && (
               <div className="space-y-3 pt-3">
                 {existingLogs.length === 0 ? (
-                  <div className="rounded-2xl border border-dashed border-white/10 bg-[#121619] p-5 text-center">
-                    <p className="text-xs text-[#98a4b3]">
+                  <div className="rounded-xl border border-dashed border-line bg-surface p-5 text-center">
+                    <p className="text-sm text-ink-soft">
                       Você ainda não escreveu uma resenha para este livro.
                     </p>
-                    <button
-                      type="button"
-                      onClick={openCreateForm}
-                      className="mt-3 cursor-pointer rounded-full bg-[#6366f1] px-4 py-1.5 text-xs font-bold text-[#ffffff] hover:bg-[#818cf8]"
-                    >
+                    <button type="button" onClick={openCreateForm} className="btn btn-primary mt-3 h-9">
                       Escrever resenha
                     </button>
                   </div>
@@ -616,30 +597,30 @@ export function BookDetailModal({
                   existingLogs.map((log) => (
                     <div
                       key={log.id}
-                      className="rounded-2xl border border-white/[0.07] bg-[#121619] p-3.5"
+                      className="rounded-2xl border border-line bg-surface p-3.5"
                     >
-                      <div className="flex items-center justify-between text-xs text-[#667384]">
+                      <div className="flex items-center justify-between text-xs text-ink-faint">
                         <span>
                           {new Date(`${log.readDate}T12:00:00`).toLocaleDateString('pt-BR')}
                         </span>
                         <div className="flex items-center gap-2">
                           {log.rating ? (
-                            <span className="inline-flex items-center gap-1 font-bold text-[#f5b942]">
-                              <Star className="h-3 w-3 fill-[#f5b942]" />
+                            <span className="inline-flex items-center gap-1 font-bold text-gold">
+                              <Star className="h-3 w-3 fill-gold" />
                               {log.rating.toFixed(1)}
                             </span>
                           ) : null}
                           <button
                             type="button"
                             onClick={() => openEditForm(log)}
-                            className="cursor-pointer text-[#98a4b3] hover:text-[#6366f1]"
+                            className="cursor-pointer text-ink-soft hover:text-accent-ink"
                             aria-label="Editar"
                           >
                             <PencilLine className="h-3.5 w-3.5" />
                           </button>
                         </div>
                       </div>
-                      <p className="mt-2 whitespace-pre-line text-sm text-[#dbe3ec]">
+                      <p className="mt-2 whitespace-pre-line text-sm text-ink-2">
                         {log.reviewText || 'Sem texto de resenha.'}
                       </p>
                     </div>
@@ -651,15 +632,15 @@ export function BookDetailModal({
             {detailTab === 'stats' && (
               <div className="space-y-3 pt-3">
                 <div className="grid grid-cols-2 gap-2.5">
-                  <div className="rounded-2xl border border-white/[0.07] bg-[#121619] p-3">
-                    <p className="text-[11px] text-[#667384]">Páginas</p>
-                    <p className="mt-0.5 text-base font-bold tabular-nums text-[#eef2f6]">
+                  <div className="rounded-xl border border-line bg-surface p-3.5">
+                    <p className="eyebrow">Páginas</p>
+                    <p className="mt-1.5 font-serif-editorial text-2xl font-semibold tabular-nums leading-none text-ink">
                       {book.pageCount ?? '—'}
                     </p>
                   </div>
-                  <div className="rounded-2xl border border-white/[0.07] bg-[#121619] p-3">
-                    <p className="text-[11px] text-[#667384]">Publicação</p>
-                    <p className="mt-0.5 text-base font-bold tabular-nums text-[#eef2f6]">
+                  <div className="rounded-xl border border-line bg-surface p-3.5">
+                    <p className="eyebrow">Publicação</p>
+                    <p className="mt-1.5 font-serif-editorial text-2xl font-semibold tabular-nums leading-none text-ink">
                       {book.publishedYear ?? '—'}
                     </p>
                   </div>
@@ -673,10 +654,10 @@ export function BookDetailModal({
                         key={id}
                         type="button"
                         onClick={() => onSetStatus(book, id)}
-                        className={`inline-flex h-10 cursor-pointer items-center justify-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition-all ${
+                        className={`inline-flex h-10 cursor-pointer items-center justify-center gap-1.5 rounded-lg border px-3 text-[13px] font-medium transition-colors ${
                           isActive
-                            ? 'border-[#6366f1]/60 bg-[#6366f1]/15 text-[#6366f1]'
-                            : 'border-white/[0.08] bg-[#121619] text-[#c3cdd9] hover:border-white/20'
+                            ? 'border-accent bg-accent/10 text-accent-ink'
+                            : 'border-line bg-surface text-ink-2 hover:border-line-strong'
                         }`}
                       >
                         <Icon className="h-3.5 w-3.5" />
@@ -687,7 +668,7 @@ export function BookDetailModal({
                   <button
                     type="button"
                     onClick={openRereadForm}
-                    className="inline-flex h-10 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-white/[0.08] bg-[#121619] px-3 text-xs font-semibold text-[#c3cdd9] transition-colors hover:border-white/20 hover:text-[#eef2f6]"
+                    className="inline-flex h-10 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-line bg-surface px-3 text-[13px] font-medium text-ink-2 transition-colors hover:border-line-strong hover:text-ink"
                   >
                     <RotateCcw className="h-3.5 w-3.5" />
                     Registrar releitura

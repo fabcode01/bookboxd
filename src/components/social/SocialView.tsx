@@ -66,22 +66,19 @@ export function SocialView({
   if (!user) {
     return (
       <section className="mx-auto max-w-2xl">
-        <div className="flex flex-col items-center justify-center rounded-2xl border border-[#262e3d] bg-[#151a22] px-6 py-16 text-center">
-          <span className="inline-flex h-14 w-14 items-center justify-center rounded-full bg-[#6366f1]/10 text-[#6366f1]">
-            <Users className="h-7 w-7" />
+        <div className="flex flex-col items-center justify-center rounded-2xl border border-line bg-surface px-6 py-16 text-center">
+          <span className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-accent/10 text-accent-ink">
+            <Users className="h-5.5 w-5.5" />
           </span>
-          <h1 className="font-serif-editorial mt-4 text-2xl font-bold text-[#eef2f6]">
-            Encontre pessoas no Bookbox
+          <p className="mt-4 eyebrow">Comunidade</p>
+          <h1 className="mt-1 text-2xl font-semibold text-ink sm:text-3xl">
+            Encontre pessoas no Bookboxd
           </h1>
-          <p className="mt-2 max-w-md text-sm text-[#9aa5b5]">
+          <p className="mt-2 max-w-md text-sm text-ink-soft">
             Entre com sua conta Google para pesquisar leitores pelo @ ou e-mail, visitar perfis e
             seguir quem você curte.
           </p>
-          <button
-            type="button"
-            onClick={onSignIn}
-            className="mt-6 inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#6366f1] px-5 py-2.5 text-sm font-bold text-[#ffffff] transition-colors hover:bg-[#818cf8]"
-          >
+          <button type="button" onClick={onSignIn} className="btn btn-primary mt-6 h-10 px-4">
             <LogIn className="h-4 w-4" />
             Entrar com Google
           </button>
@@ -116,7 +113,7 @@ export function SocialView({
     return (
       <div
         key={person.uid}
-        className="flex items-center justify-between gap-3 rounded-2xl border border-white/[0.06] bg-[#121619] p-3.5 transition-colors hover:border-white/15"
+        className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-surface p-3.5 transition-colors hover:border-line-strong"
       >
         <button
           type="button"
@@ -131,16 +128,16 @@ export function SocialView({
               referrerPolicy="no-referrer"
             />
           ) : (
-            <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#6366f1]/15 text-sm font-bold text-[#6366f1]">
+            <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-accent/15 text-sm font-bold text-accent-ink">
               {person.displayName[0]?.toUpperCase() ?? 'L'}
             </span>
           )}
           <div className="min-w-0">
-            <p className="truncate text-sm font-bold text-[#eef2f6]">
+            <p className="truncate text-sm font-bold text-ink">
               {person.displayName}
-              {isMe && <span className="ml-1.5 text-[10px] font-normal text-[#667384]">(você)</span>}
+              {isMe && <span className="ml-1.5 text-[10px] font-normal text-ink-faint">(você)</span>}
             </p>
-            <p className="truncate text-xs text-[#667384]">@{person.username}</p>
+            <p className="truncate text-xs text-ink-faint">@{person.username}</p>
           </div>
         </button>
 
@@ -150,8 +147,8 @@ export function SocialView({
             onClick={() => (followed ? void onUnfollow(person.uid) : void onFollow(person))}
             className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold transition-all ${
               followed
-                ? 'border border-white/15 bg-[#171d22] text-[#98a4b3] hover:border-rose-500/50 hover:bg-rose-500/10 hover:text-rose-300'
-                : 'border border-[#6366f1]/40 bg-[#6366f1]/15 text-[#6366f1] hover:bg-[#6366f1] hover:text-[#ffffff]'
+                ? 'border border-line bg-surface-2 text-ink-soft hover:border-danger/50 hover:bg-danger/10 hover:text-danger'
+                : 'border border-accent/40 bg-accent/15 text-accent-ink hover:bg-accent hover:text-white'
             }`}
           >
             {followed ? (
@@ -177,30 +174,30 @@ export function SocialView({
         <button
           type="button"
           onClick={onBack}
-          className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-medium text-[#9aa5b5] transition-colors hover:text-[#eef2f6]"
+          className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-medium text-ink-soft transition-colors hover:text-ink"
         >
           <ArrowLeft className="h-4 w-4" />
           Voltar
         </button>
       )}
-      {/* Cabeçalho */}
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+      <header className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-[#eef2f6] sm:text-3xl">
+          <p className="eyebrow">Comunidade</p>
+          <h1 className="mt-1 text-[2rem] font-semibold leading-none text-ink sm:text-[2.5rem]">
             Pessoas
           </h1>
-          <p className="mt-0.5 text-sm text-[#98a4b3]">Conecte-se com outros leitores.</p>
+          <p className="mt-2 text-sm text-ink-soft">Conecte-se com outros leitores.</p>
         </div>
         {profile?.username && (
-          <span className="inline-flex w-fit items-center gap-1.5 rounded-full border border-white/[0.08] bg-[#121619] px-3 py-1 text-xs text-[#98a4b3]">
-            Seu @: <strong className="text-[#6366f1]">@{profile.username}</strong>
+          <span className="inline-flex w-fit items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-1.5 text-xs text-ink-soft">
+            Seu @: <strong className="text-accent-ink">@{profile.username}</strong>
           </span>
         )}
-      </div>
+      </header>
 
       {socialError && (
-        <div className="flex items-start gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-xs text-rose-200">
-          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
+        <div className="flex items-start gap-2 rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-xs text-danger">
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-danger" />
           <span>{socialError}</span>
         </div>
       )}
@@ -209,7 +206,7 @@ export function SocialView({
       <div className="space-y-3">
         <form onSubmit={(e) => void handleSearch(e)} action="." className="flex gap-2">
           <div className="relative flex-1">
-            <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#667384]" />
+            <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-faint" />
             <input
               ref={searchInputRef}
               type="search"
@@ -225,29 +222,29 @@ export function SocialView({
                 if (!e.target.value.trim()) setSearchResults(null);
               }}
               placeholder="Buscar pessoas..."
-              className="h-11.5 w-full rounded-2xl border border-white/[0.08] bg-[#121619] pl-11 pr-4 text-base text-[#eef2f6] placeholder-[#667384] outline-none transition-colors focus:border-[#6366f1]/70 sm:h-11 sm:text-sm [&::-webkit-search-cancel-button]:hidden"
+              className="input-field h-11 rounded-xl pl-10 pr-4 [&::-webkit-search-cancel-button]:hidden"
             />
           </div>
           <button
             type="submit"
             disabled={!searchTerm.trim() || isSearching}
-            className="inline-flex h-11.5 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-2xl bg-[#6366f1] px-5 text-sm font-bold text-[#ffffff] transition-colors hover:bg-[#818cf8] disabled:cursor-not-allowed disabled:opacity-50 sm:h-11"
+            className="btn btn-primary h-11 shrink-0 px-5"
           >
             {isSearching ? 'Buscando...' : 'Buscar'}
           </button>
         </form>
 
-        {searchError && <p className="text-xs text-rose-300">{searchError}</p>}
+        {searchError && <p className="text-xs text-danger">{searchError}</p>}
 
         {searchResults !== null && (
           <div className="space-y-2 pt-1">
             {searchResults.length === 0 ? (
-              <p className="text-xs text-[#667384]">
+              <p className="text-xs text-ink-faint">
                 Nenhum usuário encontrado. Lembre a pessoa de entrar no Bookboxd ao menos uma vez.
               </p>
             ) : (
               <>
-                <p className="text-[11px] font-medium uppercase tracking-wider text-[#667384]">
+                <p className="text-[11px] font-medium uppercase tracking-wider text-ink-faint">
                   Resultados ({searchResults.length}) · clique para ver o perfil
                 </p>
                 <div className="grid gap-2.5 sm:grid-cols-2">
@@ -274,10 +271,11 @@ export function SocialView({
               key={tab.id}
               type="button"
               onClick={() => setActiveTab(tab.id)}
-              className={`shrink-0 cursor-pointer rounded-full px-4 py-1.5 text-xs font-semibold transition-all ${
+              aria-pressed={isActive}
+              className={`shrink-0 cursor-pointer rounded-full border px-3.5 py-1.5 text-[12.5px] font-medium transition-colors ${
                 isActive
-                  ? 'bg-[#6366f1] text-[#ffffff] shadow-[0_0_20px_-6px_rgba(99,102,241,0.6)]'
-                  : 'border border-white/[0.08] bg-[#121619] text-[#98a4b3] hover:border-white/15 hover:text-[#eef2f6]'
+                  ? 'border-accent bg-accent text-accent-fg'
+                  : 'border-line bg-surface text-ink-soft hover:border-line-strong hover:text-ink'
               }`}
             >
               {tab.label}
@@ -291,7 +289,7 @@ export function SocialView({
         {isLoadingSocial ? (
           <div className="grid gap-3 sm:grid-cols-2">
             {[0, 1].map((i) => (
-              <div key={i} className="skeleton-shimmer h-18 rounded-2xl border border-white/[0.06]" />
+              <div key={i} className="skeleton-shimmer h-18 rounded-2xl border border-line" />
             ))}
           </div>
         ) : activeTab === 'suggestions' ? (
@@ -299,7 +297,7 @@ export function SocialView({
             const fallback = followers.filter((f) => !isFollowing(f.uid));
             const list = suggestedReaders.length > 0 ? suggestedReaders : fallback;
             return list.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-white/[0.1] bg-[#121619]/60 py-12 text-center text-xs text-[#667384]">
+              <div className="rounded-2xl border border-dashed border-line bg-surface/60 py-12 text-center text-xs text-ink-faint">
                 Nenhum leitor novo para sugerir no momento. Pesquise pelo @ ou e-mail acima.
               </div>
             ) : (
@@ -307,7 +305,7 @@ export function SocialView({
             );
           })()
         ) : (activeTab === 'following' ? following : followers).length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-white/[0.1] bg-[#121619]/60 py-12 text-center text-xs text-[#667384]">
+          <div className="rounded-2xl border border-dashed border-line bg-surface/60 py-12 text-center text-xs text-ink-faint">
             {activeTab === 'following'
               ? 'Você ainda não segue ninguém.'
               : 'Você ainda não tem seguidores.'}
@@ -321,16 +319,16 @@ export function SocialView({
 
       {/* Ranking Top leitores da semana */}
       <div className="space-y-3 pt-2">
-        <div className="flex items-center justify-between">
-          <span className="inline-flex items-center gap-2 text-xs font-bold text-[#eef2f6]">
-            <Crown className="h-4 w-4 text-[#f5b942]" />
+        <div className="flex items-baseline justify-between">
+          <h2 className="flex items-center gap-2 font-serif-editorial text-xl font-semibold text-ink">
+            <Crown className="h-4 w-4 text-gold" />
             Top leitores da semana
-          </span>
+          </h2>
           {topReaders.length > 3 && (
             <button
               type="button"
               onClick={() => setShowAllTopReaders((v) => !v)}
-              className="cursor-pointer text-xs font-semibold text-[#6366f1] hover:underline"
+              className="cursor-pointer text-xs font-semibold text-accent-ink hover:underline"
             >
               {showAllTopReaders ? 'Mostrar menos' : 'Ver todos →'}
             </button>
@@ -338,7 +336,7 @@ export function SocialView({
         </div>
 
         {topReaders.length > 0 && (
-          <div className="divide-y divide-white/[0.06] overflow-hidden rounded-2xl border border-white/[0.07] bg-[#121619]">
+          <div className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface">
             {(showAllTopReaders ? topReaders : topReaders.slice(0, 3)).map((reader, idx) => {
               const isMe = reader.uid === user.uid;
               const followed = isFollowing(reader.uid);
@@ -354,7 +352,7 @@ export function SocialView({
                   >
                     <span
                       className={`w-5 text-center text-xs font-bold tabular-nums ${
-                        idx === 0 ? 'text-[#f5b942]' : 'text-[#667384]'
+                        idx === 0 ? 'text-gold' : 'text-ink-faint'
                       }`}
                     >
                       #{idx + 1}
@@ -367,15 +365,15 @@ export function SocialView({
                         referrerPolicy="no-referrer"
                       />
                     ) : (
-                      <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#6366f1]/15 text-xs font-bold text-[#6366f1]">
+                      <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent/15 text-xs font-bold text-accent-ink">
                         {reader.displayName[0]?.toUpperCase() ?? 'L'}
                       </span>
                     )}
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold text-[#eef2f6]">
+                      <p className="truncate text-sm font-semibold text-ink">
                         {reader.displayName}
                       </p>
-                      <p className="text-[11px] text-[#667384]">
+                      <p className="text-[11px] text-ink-faint">
                         @{reader.username} · {reader.booksReadCount}{' '}
                         {reader.booksReadCount === 1 ? 'livro lido' : 'livros lidos'}
                       </p>
@@ -390,8 +388,8 @@ export function SocialView({
                       }
                       className={`shrink-0 cursor-pointer rounded-full px-3.5 py-1 text-xs font-semibold transition-colors ${
                         followed
-                          ? 'border border-white/15 bg-[#171d22] text-[#98a4b3]'
-                          : 'border border-[#6366f1]/40 bg-[#6366f1]/15 text-[#6366f1] hover:bg-[#6366f1] hover:text-white'
+                          ? 'border border-line bg-surface-2 text-ink-soft'
+                          : 'border border-accent/40 bg-accent/15 text-accent-ink hover:bg-accent hover:text-white'
                       }`}
                     >
                       {followed ? 'Seguindo' : 'Seguir'}
