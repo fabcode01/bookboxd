@@ -126,7 +126,6 @@ export default function App() {
     followers,
     feedLogs,
     suggestedReaders,
-    topReaders,
     likedLogIds,
     likeCounts,
     isLoadingSocial,
@@ -586,7 +585,6 @@ export default function App() {
               following={following}
               followers={followers}
               suggestedReaders={suggestedReaders}
-              topReaders={topReaders}
               isLoadingSocial={isLoadingSocial}
               socialError={socialError}
               initialTab={socialInitialTab}

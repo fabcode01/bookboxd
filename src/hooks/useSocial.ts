@@ -47,9 +47,7 @@ export function useSocial(user: User | null, profile: UserProfile | null) {
   const [following, setFollowing] = useState<SocialUserRef[]>([]);
   const [followers, setFollowers] = useState<SocialUserRef[]>([]);
   const [feedLogs, setFeedLogs] = useState<ReadingLog[]>([]);
-  const [communityUsers, setCommunityUsers] = useState<
-    Array<SocialUserRef & { booksReadCount: number }>
-  >([]);
+  const [communityUsers, setCommunityUsers] = useState<SocialUserRef[]>([]);
   const [likedLogIds, setLikedLogIds] = useState<Record<string, boolean>>(() =>
     user ? readLocalMap<boolean>(`${STORAGE_LIKED_PREFIX}${user.uid}`) : {}
   );
@@ -434,7 +432,7 @@ export function useSocial(user: User | null, profile: UserProfile | null) {
     [followingSet]
   );
 
-  // 2d) Carrega leitores da comunidade para Sugestões e Top Leitores
+  // 2d) Carrega leitores da comunidade para Sugestões
   useEffect(() => {
     if (!user || !db) {
       setCommunityUsers([]);
@@ -445,7 +443,7 @@ export function useSocial(user: User | null, profile: UserProfile | null) {
     void getDocs(query(collection(db, COLLECTIONS.users), limit(25)))
       .then((snap) => {
         if (cancelled) return;
-        const list: Array<SocialUserRef & { booksReadCount: number }> = [];
+        const list: SocialUserRef[] = [];
         snap.forEach((docSnap) => {
           const data = docSnap.data() as UserProfile;
           list.push({
@@ -455,7 +453,6 @@ export function useSocial(user: User | null, profile: UserProfile | null) {
             email: data.email,
             ...(data.avatarUrl ? { avatarUrl: data.avatarUrl } : {}),
             createdAt: data.createdAt,
-            booksReadCount: data.stats?.totalRead ?? 0,
           });
         });
         setCommunityUsers(list);
@@ -477,20 +474,11 @@ export function useSocial(user: User | null, profile: UserProfile | null) {
     [communityUsers, user?.uid, followingSet]
   );
 
-  const topReaders = useMemo(
-    () =>
-      [...communityUsers]
-        .sort((a, b) => b.booksReadCount - a.booksReadCount)
-        .slice(0, 10),
-    [communityUsers]
-  );
-
   return {
     following,
     followers,
     feedLogs,
     suggestedReaders,
-    topReaders,
     likedLogIds,
     likeCounts,
     isLoadingSocial,

@@ -3,7 +3,6 @@ import type { User } from 'firebase/auth';
 import {
   AlertCircle,
   ArrowLeft,
-  Crown,
   LogIn,
   Search,
   UserCheck,
@@ -12,17 +11,12 @@ import {
 } from 'lucide-react';
 import type { SocialUserRef, UserProfile } from '../../types/bookbox';
 
-interface TopReader extends SocialUserRef {
-  booksReadCount: number;
-}
-
 interface SocialViewProps {
   user: User | null;
   profile: UserProfile | null;
   following: SocialUserRef[];
   followers: SocialUserRef[];
   suggestedReaders?: SocialUserRef[];
-  topReaders?: TopReader[];
   isLoadingSocial: boolean;
   socialError: string | null;
   initialTab?: 'following' | 'followers';
@@ -41,7 +35,6 @@ export function SocialView({
   following,
   followers,
   suggestedReaders = [],
-  topReaders = [],
   isLoadingSocial,
   socialError,
   initialTab = 'following',
@@ -60,7 +53,6 @@ export function SocialView({
   const [searchResults, setSearchResults] = useState<SocialUserRef[] | null>(null);
   const [isSearching, setIsSearching] = useState(false);
   const [searchError, setSearchError] = useState<string | null>(null);
-  const [showAllTopReaders, setShowAllTopReaders] = useState(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
 
   if (!user) {
@@ -313,91 +305,6 @@ export function SocialView({
         ) : (
           <div className="grid gap-2.5 sm:grid-cols-2">
             {(activeTab === 'following' ? following : followers).map(renderPersonCard)}
-          </div>
-        )}
-      </div>
-
-      {/* Ranking Top leitores da semana */}
-      <div className="space-y-3 pt-2">
-        <div className="flex items-baseline justify-between">
-          <h2 className="flex items-center gap-2 font-serif-editorial text-xl font-semibold text-ink">
-            <Crown className="h-4 w-4 text-gold" />
-            Top leitores da semana
-          </h2>
-          {topReaders.length > 3 && (
-            <button
-              type="button"
-              onClick={() => setShowAllTopReaders((v) => !v)}
-              className="cursor-pointer text-xs font-semibold text-accent-ink hover:underline"
-            >
-              {showAllTopReaders ? 'Mostrar menos' : 'Ver todos →'}
-            </button>
-          )}
-        </div>
-
-        {topReaders.length > 0 && (
-          <div className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface">
-            {(showAllTopReaders ? topReaders : topReaders.slice(0, 3)).map((reader, idx) => {
-              const isMe = reader.uid === user.uid;
-              const followed = isFollowing(reader.uid);
-              return (
-                <div
-                  key={`top-${reader.uid}`}
-                  className="flex items-center justify-between gap-3 px-4 py-3"
-                >
-                  <button
-                    type="button"
-                    onClick={() => onOpenUserProfile(reader)}
-                    className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 text-left"
-                  >
-                    <span
-                      className={`w-5 text-center text-xs font-bold tabular-nums ${
-                        idx === 0 ? 'text-gold' : 'text-ink-faint'
-                      }`}
-                    >
-                      #{idx + 1}
-                    </span>
-                    {reader.avatarUrl ? (
-                      <img
-                        src={reader.avatarUrl}
-                        alt={reader.displayName}
-                        className="h-9 w-9 shrink-0 rounded-full object-cover"
-                        referrerPolicy="no-referrer"
-                      />
-                    ) : (
-                      <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent/15 text-xs font-bold text-accent-ink">
-                        {reader.displayName[0]?.toUpperCase() ?? 'L'}
-                      </span>
-                    )}
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold text-ink">
-                        {reader.displayName}
-                      </p>
-                      <p className="text-[11px] text-ink-faint">
-                        @{reader.username} · {reader.booksReadCount}{' '}
-                        {reader.booksReadCount === 1 ? 'livro lido' : 'livros lidos'}
-                      </p>
-                    </div>
-                  </button>
-
-                  {!isMe && (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        followed ? void onUnfollow(reader.uid) : void onFollow(reader)
-                      }
-                      className={`shrink-0 cursor-pointer rounded-full px-3.5 py-1 text-xs font-semibold transition-colors ${
-                        followed
-                          ? 'border border-line bg-surface-2 text-ink-soft'
-                          : 'border border-accent/40 bg-accent/15 text-accent-ink hover:bg-accent hover:text-white'
-                      }`}
-                    >
-                      {followed ? 'Seguindo' : 'Seguir'}
-                    </button>
-                  )}
-                </div>
-              );
-            })}
           </div>
         )}
       </div>
